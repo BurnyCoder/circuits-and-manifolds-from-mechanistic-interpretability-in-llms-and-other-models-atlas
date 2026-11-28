@@ -5,7 +5,8 @@
   "ours": "Qwen3-1.7B layer 22: E_BC 1.648 [1.580, 1.717] (manifold) vs 1.504 [1.412, 1.599] (linear) over 112 paths from 28 source prompts (95% CIs over source prompts)",
   "criterion": "manifold E_BC < 0.7 \u00d7 linear E_BC",
   "verdict": "fail",
-  "post_hoc": "layers 22\u201326 chosen after failing full-mode runs at layers 12\u201320"
+  "post_hoc": "layers 22\u201326 chosen after failing full-mode runs at layers 12\u201320",
+  "retest": "fail"
  },
  {
   "claim": "Manifold paths pass through the intermediate days",

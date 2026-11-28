@@ -18,7 +18,7 @@ Do solid colours occupy a 3-D, HSL-like subspace of the FLUX.1 VAE latent (Pach 
 | Claim | Published | Ours | Criterion | Verdict |
 |---|---|---|---|---|
 | Solid colors occupy a 3-D subspace of the FLUX VAE latent | first three PCs explain essentially 100% of variance (Pach et al. 2026, §3) | top-3 PCs explain 96.14% over 400 colors (random-noise images: 60.1%) | ≥ 95% | ✅ pass |
-| The subspace is HSL-like: lightness axis, hue angle, saturation radius | PC1 = lightness; PC2–PC3 angle = hue; radius = saturation (bicone, Fig. 2) | corr(PC1, lightness) 0.98; circular corr(angle, hue) 0.99; corr(radius, chroma) 0.93 | all three ≥ 0.8 | ✅ pass |
+| The subspace is HSL-like: lightness axis, hue angle, saturation radius | PC1 = lightness; PC2–PC3 angle = hue; radius = saturation (bicone, Fig. 2) | corr(PC1, lightness) 0.98; circular corr(angle, hue) 0.99; corr(radius, chroma) 0.93 | all three ≥ 0.8 | ✅ pass · confirmatory re-test: ✅ pass |
 | Confirmatory control: the HSL bicone is learned (random-init VAE) | the bicone reflects the trained VAE's colour representation | min(r_light, r_hue, r_sat): trained 0.93 vs random-init VAE 0.08 (0.51 / 0.75 / 0.08); PCA of the RGB values themselves 0.40 (reported) | trained ≥ random-init + 0.2 (pre-stated 2026-11-28) | ✅ pass |
 <!-- /table:replication -->
 

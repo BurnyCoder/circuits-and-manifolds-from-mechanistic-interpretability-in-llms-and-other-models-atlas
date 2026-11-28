@@ -18,7 +18,8 @@
   "published": "worked examples, e.g. 'All's fair in love and' (Table 1)",
   "ours": "negative direct effect on 8/8 prompts; ablation raises the copied token's probability on 5/8",
   "criterion": "negative direct effect on \u2265 75% of prompts",
-  "verdict": "pass"
+  "verdict": "pass",
+  "retest": "partial"
  },
  {
   "claim": "Confirmatory: L10H7 suppresses the copied token specifically",

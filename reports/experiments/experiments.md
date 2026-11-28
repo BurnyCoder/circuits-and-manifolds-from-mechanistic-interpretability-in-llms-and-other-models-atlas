@@ -29,7 +29,7 @@ from `results/<slug>/replication.json`. Do not edit it by hand.
 | [emotions](emotions/experiment.md) | Qwen/Qwen3-1.7B | 5 | 2 | 1 | 2 | 0 | 539 | 2026-11-28 06:45 UTC |
 | [greater-than](greater-than/experiment.md) | gpt2 | 3 | 3 | 0 | 0 | 0 | 98 | 2026-11-27 17:57 UTC |
 | [grokking](grokking/experiment.md) | 1L transformer (trained here) | 5 | 5 | 0 | 0 | 0 | 1585 | 2026-11-27 18:23 UTC |
-| [grokking-runs](grokking-runs/experiment.md) | BurnyCoder/grokking-modular-addition-runs | 2 | 2 | 0 | 0 | 3 | 131 | 2026-11-27 19:07 UTC |
+| [grokking-runs](grokking-runs/experiment.md) | BurnyCoder/grokking-modular-addition-runs | 0 | 0 | 0 | 0 | 5 | 131 | 2026-11-27 19:07 UTC |
 | [induction-heads](induction-heads/experiment.md) | attn-only-2l, gpt2, EleutherAI/pythia-160m | 4 | 4 | 0 | 0 | 0 | 341 | 2026-11-28 05:42 UTC |
 | [ioi](ioi/experiment.md) | gpt2 | 6 | 6 | 0 | 0 | 0 | 106 | 2026-11-28 05:36 UTC |
 | [jlens](jlens/experiment.md) | Qwen/Qwen3-1.7B, neuronpedia/jacobian-lens | 2 | 0 | 1 | 1 | 2 | 95 | 2026-11-28 05:52 UTC |
@@ -43,7 +43,7 @@ from `results/<slug>/replication.json`. Do not edit it by hand.
 | [sae-manifolds](sae-manifolds/experiment.md) | TopK SAEs on synthetic manifolds (trained here) | 2 | 1 | 0 | 1 | 2 | 1434 | 2026-11-28 07:32 UTC |
 | [stories-in-space](stories-in-space/experiment.md) | Qwen/Qwen2.5-1.5B-Instruct, SimpleStories | 3 | 1 | 1 | 1 | 1 | 767 | 2026-11-28 07:55 UTC |
 | [world-model](world-model/experiment.md) | mountain-car world model (trained here) | 2 | 1 | 0 | 1 | 1 | 1113 | 2026-11-28 06:15 UTC |
-| **Total (26 entries)** | | **78** | **52** | **10** | **16** | **19** | | |
+| **Total (26 entries)** | | **76** | **50** | **10** | **16** | **21** | | |
 <!-- /table:scoreboard -->
 
 ## Networks used

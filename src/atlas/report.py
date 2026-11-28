@@ -77,13 +77,22 @@ def scoreboard_table(res: dict[str, dict], from_dir: Path = ROOT) -> str:
 
 
 def verdict_cell(row: dict) -> str:
-    """Verdict with icon; post-hoc rows are marked with their reason."""
+    """Verdict with icon, plus the annotations of common/post_hoc.py: the post-hoc reason (row not counted), the verdict
+    of the confirmatory re-test of the same claim, and a note on what the verdict does not show."""
     v = VERDICT_ICON.get(row.get("verdict", "n/a"), row.get("verdict"))
-    return f"{v} (post-hoc: {_cell(row['post_hoc'])})" if row.get("post_hoc") else v
+    if row.get("post_hoc"):
+        v += f" (post-hoc: {_cell(row['post_hoc'])})"
+    if row.get("retest"):
+        v += f" · confirmatory re-test: {VERDICT_ICON.get(row['retest'], row['retest'])}"
+    if row.get("note"):
+        v += f" · ⚠ {_cell(row['note'])}"
+    return v
 
 
 def headline_table(res: dict[str, dict]) -> str:
-    """One row per entry: its first (headline) claim, the published value, ours, and the verdict."""
+    """One row per entry: its first (headline) claim, the published value, ours, and the verdict. The verdict cell also
+    shows the confirmatory re-test of the same claim and any note (independent audit 2026-11-28: a bare row-0 verdict
+    overstated five entries whose confirmatory re-tests were weaker)."""
     lines = ["| Entry | Headline claim | Published | Ours | Verdict |", "|---|---|---|---|---|"]
     for slug, r in res.items():
         row = r["replication"][0]

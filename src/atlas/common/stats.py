@@ -41,7 +41,8 @@ def ci_rule(lo: float, hi: float, threshold: float) -> tuple[bool, bool]:
 
 
 def perm_pvalue(observed: float, null) -> float:
-    """One-sided permutation p-value P(null ≥ observed) with the +1 correction (Phipson & Smyth 2010)."""
+    """One-sided permutation p-value P(null ≥ observed) with the +1 correction (Phipson & Smyth 2010,
+    https://arxiv.org/abs/1603.05766): never 0, and its smallest possible value is 1 / (len(null) + 1)."""
     null = np.asarray(null, dtype=float)
     return float((1 + (null >= observed - 1e-12).sum()) / (1 + len(null)))
 

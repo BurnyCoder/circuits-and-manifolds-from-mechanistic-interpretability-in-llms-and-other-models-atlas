@@ -11,7 +11,8 @@
   "published": "PC1 = lightness; PC2\u2013PC3 angle = hue; radius = saturation (bicone, Fig. 2)",
   "ours": "corr(PC1, lightness) 0.98; circular corr(angle, hue) 0.99; corr(radius, chroma) 0.93",
   "criterion": "all three \u2265 0.8",
-  "verdict": "pass"
+  "verdict": "pass",
+  "retest": "pass"
  },
  {
   "claim": "Confirmatory control: the HSL bicone is learned (random-init VAE)",

@@ -17,6 +17,22 @@ def test_cyclic_order_shuffled_is_rarely_perfect():
     assert p < 0.01  # 2 of 720 arrangements up to rotation are perfect
 
 
+def test_cyclic_order_pvalue_exact_for_perfect_score():
+    # Audit 2026-11-28: 2n of n! arrangements score 1.0, so p is exact and never 0 (months used to print p = 0.0000).
+    assert abs(cyclic_order_pvalue(1.0, 7) - 14 / 5040) < 1e-12
+    assert 0 < cyclic_order_pvalue(1.0, 12) < 1e-7
+    # Brute force over all 7! arrangements agrees with the closed form.
+    from itertools import permutations
+
+    perfect = sum(cyclic_order_score(np.array(p, float)) == 1.0 for p in permutations(range(7)))
+    assert perfect == 2 * 7
+
+
+def test_cyclic_order_pvalue_monte_carlo_is_never_zero():
+    # An imperfect score that no random arrangement reaches still gets p >= 1 / (n_perm + 1) (Phipson & Smyth 2010).
+    assert cyclic_order_pvalue(0.99, 12, n_perm=200) >= 1 / 201
+
+
 def test_pca_circle_plane():
     t = np.linspace(0, 2 * np.pi, 50, endpoint=False)
     X = np.stack([np.cos(t), np.sin(t), np.zeros_like(t), np.zeros_like(t)], 1) @ np.linalg.qr(np.random.default_rng(0).normal(size=(4, 4)))[0]

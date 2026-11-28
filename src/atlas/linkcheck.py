@@ -1,8 +1,12 @@
-"""Check every http(s) link cited in README, docs, reports and site entry pages; write reports/linkcheck.md.
+"""Check every http(s) link and every arXiv ID cited in README, docs, reports, site entries and code; write reports/linkcheck.md.
 
 Local context: GET with a generic user agent (some hosts reject HEAD), redirects followed, 20 s timeout, 8 threads.
 A link is "ok" for status < 400; 403/429 are reported separately because many publishers block scripted requests
-even when the page exists (those are checked by hand). Global context: part of the fact-check pass before release.
+even when the page exists (those are checked by hand). arXiv IDs (cited as arxiv.org/abs|pdf|html/ID, "arXiv ID",
+comma lists after "arXiv", or huggingface.co/papers/ID) are resolved with the arXiv API
+(https://info.arxiv.org/help/api/user-manual.html, ``id_list`` query) and listed with their official title, so a wrong
+or invented ID shows up as "not found" and a mislabelled one as a title mismatch (added by the independent audit,
+2026-11-28). Global context: part of the fact-check pass before release.
 
 Usage: ``uv run python -m atlas.linkcheck``
 """
@@ -10,6 +14,7 @@ Usage: ``uv run python -m atlas.linkcheck``
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
@@ -18,6 +23,10 @@ import requests
 from .common.env import ROOT
 
 SOURCES = ["README.md", "docs", "reports", "site/src/content/entries"]
+ARXIV_SOURCES = SOURCES + ["src", "site/src/viz", "site/src/pages"]
+# "arxiv.org/abs/2405.14860", "arXiv 2601.04480", "arXiv: 2608.25347, 2610.31955", "huggingface.co/papers/2609.22208".
+ARXIV_RE = re.compile(r"(?:arxiv\.org/(?:abs|pdf|html)/|arXiv:?\s*|huggingface\.co/papers/)((?:\d{4}\.\d{4,5}(?:v\d+)?(?:,\s*(?=\d{4}\.))?)+)")
+ATOM = {"a": "http://www.w3.org/2005/Atom"}
 URL_RE = re.compile(r"https?://[^\s<>\"'`)\]|]+")
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; atlas-linkcheck/1.0)"}
 # Links that are templates or local-only, not real citations.
@@ -38,6 +47,35 @@ def collect() -> dict[str, set[str]]:
                 if not any(s in url for s in SKIP):
                     found[url].add(str(f.relative_to(ROOT)).replace("\\", "/"))
     return found
+
+
+def collect_arxiv() -> dict[str, set[str]]:
+    """Map arXiv ID (version stripped) -> set of files citing it."""
+    found: dict[str, set[str]] = defaultdict(set)
+    for src in ARXIV_SOURCES:
+        path = ROOT / src
+        files = [path] if path.is_file() else [p for p in path.rglob("*") if p.suffix in (".md", ".py", ".tsx", ".ts")]
+        for f in files:
+            if f.name == "linkcheck.md":
+                continue
+            for group in ARXIV_RE.findall(f.read_text(encoding="utf-8")):
+                for aid in re.findall(r"\d{4}\.\d{4,5}", group):
+                    found[aid].add(str(f.relative_to(ROOT)).replace("\\", "/"))
+    return found
+
+
+def arxiv_titles(ids: list[str]) -> dict[str, tuple[str, str, str]]:
+    """ID -> (title, first author, published date) from the arXiv API, 100 IDs per request; missing IDs are absent."""
+    out = {}
+    for i in range(0, len(ids), 100):
+        r = requests.get("https://export.arxiv.org/api/query", params={"id_list": ",".join(ids[i : i + 100]), "max_results": 100},
+                         headers=HEADERS, timeout=60)
+        for e in ET.fromstring(r.text).findall("a:entry", ATOM):
+            m = re.search(r"abs/(\d{4}\.\d{4,5})", e.findtext("a:id", "", ATOM))
+            if m:
+                out[m.group(1)] = (" ".join(e.findtext("a:title", "", ATOM).split()), e.findtext("a:author/a:name", "", ATOM),
+                                   e.findtext("a:published", "", ATOM)[:10])
+    return out
 
 
 def status(url: str) -> tuple[str, int | str]:

@@ -18,7 +18,8 @@
   "published": "'afraid' rises and 'calm' falls with the Tylenol dose (Fig. 3)",
   "ours": "slope per decade of dose: afraid +4.74, calm -7.28",
   "criterion": "afraid slope > 0 and calm slope < 0",
-  "verdict": "pass"
+  "verdict": "pass",
+  "retest": "partial"
  },
  {
   "claim": "Steering with emotion vectors shifts preferences",

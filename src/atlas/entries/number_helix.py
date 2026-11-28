@@ -268,8 +268,9 @@ def compute(ctx) -> None:
         verdict_row(
             "Numbers lie on a generalized helix (T = 2, 5, 10, 100)",
             "helix fits the residual stream of GPT-J / Pythia-6.9B / Llama-3.1-8B",
-            f"{summary['largest']}: 5-fold CV R² over a, max over layers for each basis: helix {cvmax['helix']:.2f} (layer {cv_layer}) vs "
-            f"{cvmax['shuffled helix (control)']:.2f} for a shuffled helix, {cvmax['linear only']:.2f} linear-only, {cvmax['circles only (no linear term)']:.2f} circles only",
+            # 3 decimals (independent audit 2026-11-28): 2 decimals printed "helix 0.50" next to a partial verdict for 0.4998 < 0.5.
+            f"{summary['largest']}: 5-fold CV R² over a, max over layers for each basis: helix {cvmax['helix']:.3f} (layer {cv_layer}) vs "
+            f"{cvmax['shuffled helix (control)']:.3f} for a shuffled helix, {cvmax['linear only']:.3f} linear-only, {cvmax['circles only (no linear term)']:.3f} circles only",
             "held-out helix R² ≥ 0.5 and ≥ 0.2 above the shuffled control (control fix 2026-11-28: CV, controls max-selected too)",
             cvmax["helix"] >= 0.5 and cvmax["helix"] - cvmax["shuffled helix (control)"] >= 0.2,
             partial=cvmax["helix"] - cvmax["shuffled helix (control)"] >= 0.1,

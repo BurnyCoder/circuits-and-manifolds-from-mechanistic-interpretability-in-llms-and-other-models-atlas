@@ -5,7 +5,8 @@
   "ours": "GPT-2 small layer 8, feature #17608: completions mentioning the bridge 0% [0, 7] \u2192 77% [63, 87] at \u03b1 = 40 (random direction 0% [0, 7]); 'Golden Gate' or 'San Francisco' named in 0% [0, 7] (n = 48 per cell; Wilson 95% CIs)",
   "criterion": "\u2265 50% on-topic and \u2265 30 points above baseline and random",
   "verdict": "pass",
-  "post_hoc": "feature-selection rule changed twice after smoke tests that showed steering outcomes"
+  "post_hoc": "feature-selection rule changed twice after smoke tests that showed steering outcomes",
+  "note": "the on-topic count includes generic 'bridge' mentions; no completion names the Golden Gate or San Francisco"
  },
  {
   "claim": "Feature steering generalizes across concepts",

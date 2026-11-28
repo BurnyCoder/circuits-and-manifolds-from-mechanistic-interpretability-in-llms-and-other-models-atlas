@@ -4,7 +4,8 @@
   "published": "Fourier peaks at T = 2, 5, 10 in GPT-J (Kantamneni & Tegmark Fig. 2); 2, 2.5, 5, 10 (Zhou et al. 2024)",
   "ours": "pythia-2.8b: strongest embedding periods 100, 50, 33.3, 2",
   "criterion": "at least two of {2, 5, 10} among the top-4 periods (\u00b15%)",
-  "verdict": "fail"
+  "verdict": "fail",
+  "note": "the pre-stated top-4 counts low-frequency periods (100, 50, 33) that the paper sets aside, and uses raw embeddings over 0-99 instead of the layer-0 output; see the audit re-analysis row"
  },
  {
   "claim": "Numbers lie on a generalized helix (T = 2, 5, 10, 100)",
@@ -18,7 +19,8 @@
   "published": "GPT-J: helix 7.21 vs full 8.34 logit diff (86%); PCA 6.13",
   "ours": "pythia-2.8b layer 1: median recovery helix 76%, full layer 100%, PCA-9 80%, linear-only 4% (n = 80 correct prompts; accuracy 85%)",
   "criterion": "helix \u2265 50% of the full-layer recovery and \u2265 linear-only; full-layer recovery \u2265 50% (m7 guard, 2026-11-28) (needs \u2265 20 correctly solved prompts, else n/a)",
-  "verdict": "pass"
+  "verdict": "pass",
+  "retest": "partial"
  },
  {
   "claim": "Confirmatory: patching along the helix beats generic 9-D subspaces",

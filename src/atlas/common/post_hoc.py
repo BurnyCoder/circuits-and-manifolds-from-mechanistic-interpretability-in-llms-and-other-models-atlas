@@ -1,10 +1,12 @@
-"""Which verdict rows are post-hoc, and why — one auditable list instead of flags scattered across modules.
+"""Which verdict rows are post-hoc, and why; plus notes and re-test links (one auditable list, not flags in modules).
 
 Local context: a row is *post-hoc* when the analysis behind it (metric, layer choice, selection rule or criterion) was
 defined or changed after results for that claim had been seen, in a smoke test or a full run. Fixes of demonstrable
 bugs that do not depend on the outcome (tokenization, attention-sink outliers, train/test leakage, out-of-memory) do not
 make a row post-hoc; they are listed as amendments in reports/planned-runs.md. Post-hoc rows stay visible everywhere but
 are excluded from the pre-stated tally (atlas.report, the site's Replications page).
+Notes (NOTES) and re-test links (RETESTS) were added by the independent audit (2026-11-28): they annotate rows without
+changing verdicts or the tally.
 Global context: applied to every entry's replication rows by common.io.write_entry; `python -m atlas.common.post_hoc`
 re-applies it to existing results without re-running models. Added 2026-11-28 after the independent methods review
 (reports/reviews/methods-review.md).
@@ -59,24 +61,99 @@ POST_HOC: dict[str, dict[str, str]] = {
         "Grokking replicates across seeds": "descriptive row: no pre-stated criterion; companion results known in advance",
         "A handful of key frequencies": "descriptive row: no pre-stated criterion; companion results known in advance",
         "Controls: no weight decay": "descriptive row: no pre-stated criterion; companion results known in advance",
+        # Independent audit 2026-11-28: planned-runs.md ("Grokking progress measures") states these criteria were written
+        # after the companion's 11/11 verdicts for H1 and H2 had been read, the same reason that makes rows 1-3 post-hoc.
+        "Restricted loss falls": "not blind: the companion's 11/11 verdict was known before the criterion was written",
+        "Excluded loss rises": "not blind: the companion's 11/11 verdict was known before the criterion was written",
     },
+}
+
+# slug -> {claim prefix -> note}. Notes never change a verdict or the tally. They say what a verdict does *not* show:
+# a pass that a later control undercuts, or a fail whose test could not have detected the claimed effect. Added by the
+# independent audit (reports/reviews/independent-audit-2026-11-28.md), where each note's evidence is listed.
+NOTES: dict[str, dict[str, str]] = {
+    "block-sparse-featurizers": {
+        "InceptionV1 curve responses": "undermined by controls: the shuffled-orientation null cannot fail by construction, and "
+        "an untrained InceptionV1 is at least as harmonic (confirmatory control row), so this measure tracks stimulus smoothness",
+    },
+    "world-model": {
+        "Distances along the manifold": "undermined by control: the untrained encoder's latents give an equally isometric "
+        "position curve (control row)",
+        "The world model's latents encode": "the frame-encoder latent sees one frame, which cannot show velocity; the "
+        "velocity probe on the recurrent (GRU) state is in the summary (r2_velocity_gru)",
+    },
+    "belief-fractal": {
+        "Belief states are linearly decodable": "criterion near ceiling: the current token alone determines most of the belief, "
+        "so the untrained network already decodes it well; the fail shows the test was insensitive, not that beliefs are absent",
+    },
+    "number-helix": {
+        "Number embeddings are periodic": "the pre-stated top-4 counts low-frequency periods (100, 50, 33) that the paper sets "
+        "aside, and uses raw embeddings over 0-99 instead of the layer-0 output; see the audit re-analysis row",
+    },
+    "calculator-probes": {
+        "Addition results are encoded": "periods longer than the range of a+b act as a monotone magnitude code and win a global "
+        "ranking (amendment 2026-11-27), so this fail says little about base-10 peaks; see the confirmatory row",
+    },
+    "linebreak-manifold": {
+        "Character count since": "layer chosen as the best on the test documents (optimistic); see the confirmatory row",
+        "The count is represented in the very": "layer chosen as the best on the test documents; see the confirmatory row",
+    },
+    "stories-in-space": {
+        "The model's running emotional": "layer chosen as the best on the test stories (optimistic); see the confirmatory row",
+    },
+    "sae-features": {
+        "Adding an SAE": "the on-topic count includes generic 'bridge' mentions; no completion names the Golden Gate or San Francisco",
+    },
+}
+
+# slug -> {claim prefix of an earlier row -> claim prefix of the "Confirmatory" row that re-tests the same claim}. The
+# earlier row then carries `retest` = the confirmatory verdict, shown next to its own verdict in every table, so a
+# headline never reads as stronger than the re-test of the same claim.
+RETESTS: dict[str, dict[str, str]] = {
+    "attribution-graphs": {"Two-hop": "Confirmatory: the two-hop path", "Multilingual": "Confirmatory: middle-layer overlap"},
+    "jlens": {"The J-lens surfaces": "Confirmatory: on 24 fresh"},
+    "linebreak-manifold": {"Character count since": "Confirmatory: character count",
+                           "The count is represented in the very": "Confirmatory: the count is already"},
+    "stories-in-space": {"The model's running emotional": "Confirmatory: the running emotional",
+                         "Behaviour and activation": "Confirmatory: behaviour and activation"},
+    "sae-manifolds": {"Subspace capture": "Confirmatory: subspace capture", "Sparsity moves": "Confirmatory: low k shatters"},
+    "manifold-steering": {"Steering along the manifold": "Confirmatory: the smooth manifold path"},
+    "calculator-probes": {"Addition results are encoded": "Confirmatory: base-10 periods",
+                          "Base-10 periods stand out": "Confirmatory: base-10 periods"},
+    "number-helix": {"Patching along the helix": "Confirmatory: patching along the helix"},
+    "emotions": {"Emotion vectors track danger": "Confirmatory: emotion vectors track danger"},
+    "copy-suppression": {"On natural prompts": "Confirmatory: L10H7 suppresses"},
+    "ioi": {"The 26-head circuit is faithful": "Confirmatory: the circuit is faithful"},
+    "block-sparse-featurizers": {"Blocks capture": "Confirmatory: blocks beat",
+                                 "InceptionV1 curve responses": "Confirmatory control: the orientation ring"},
+    "colour-bicone": {"The subspace is HSL-like": "Confirmatory control: the HSL bicone"},
 }
 
 
 def mark(slug: str, rows: list[dict]) -> list[dict]:
-    """Set row['post_hoc'] = reason for every row of `slug` whose claim starts with a listed prefix (in place)."""
+    """Annotate `rows` of `slug` in place: `post_hoc` (reason; excluded from the tally), `note` (what the verdict does
+    not show) and `retest` (verdict of the confirmatory row that re-tests the same claim). Claims match by prefix."""
+    by_prefix = lambda p: next((r for r in rows if r.get("claim", "").startswith(p)), None)  # noqa: E731
     for row in rows:
+        claim = row.get("claim", "")
         for prefix, why in POST_HOC.get(slug, {}).items():
-            if row.get("claim", "").startswith(prefix):
+            if claim.startswith(prefix):
                 row["post_hoc"] = why
+        for prefix, note in NOTES.get(slug, {}).items():
+            if claim.startswith(prefix):
+                row["note"] = note
+        for prefix, conf in RETESTS.get(slug, {}).items():
+            target = by_prefix(conf)
+            if claim.startswith(prefix) and target is not None:
+                row["retest"] = target.get("verdict", "n/a")
     return rows
 
 
 def main() -> None:
-    """Re-apply the list to results/<slug>/replication.json and site/public/data/<slug>.json (no model re-runs)."""
+    """Re-apply the lists to results/<slug>/replication.json and site/public/data/<slug>.json (no model re-runs)."""
     from .env import RESULTS, SITE_DATA
 
-    for slug in POST_HOC:
+    for slug in sorted(set(POST_HOC) | set(NOTES) | set(RETESTS)):
         rep = RESULTS / slug / "replication.json"
         rows = mark(slug, json.loads(rep.read_text(encoding="utf-8")))
         rep.write_text(json.dumps(rows, indent=1), encoding="utf-8")
@@ -84,7 +161,8 @@ def main() -> None:
         d = json.loads(site.read_text(encoding="utf-8"))
         mark(slug, d.get("replication", []))
         site.write_text(json.dumps(d, separators=(",", ":")), encoding="utf-8")
-        print(slug, sum(1 for r in rows if r.get("post_hoc")), "post-hoc rows")
+        print(slug, sum(1 for r in rows if r.get("post_hoc")), "post-hoc rows,", sum(1 for r in rows if r.get("note")), "notes,",
+              sum(1 for r in rows if r.get("retest")), "re-test links")
 
 
 if __name__ == "__main__":

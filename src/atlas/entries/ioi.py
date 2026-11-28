@@ -245,6 +245,11 @@ def compute(ctx) -> None:
     full = bootstrap_ci(ld_clean)
     circ = bootstrap_ci(faithful)
     circ_pos = bootstrap_ci(faithful_pos)
+    # Faithfulness fractions with paired bootstrap CIs of the ratio of means (numerator and denominator resampled together
+    # over prompts). Independent audit 2026-11-28: the earlier CI divided the numerator's CI by the point denominator.
+    ratio = lambda a: a[:, 0].mean() / a[:, 1].mean()  # noqa: E731
+    frac = bootstrap_ci(np.c_[faithful, ld_clean], stat=ratio)
+    frac_pos = bootstrap_ci(np.c_[faithful_pos, ld_clean], stat=ratio)
     all_ablated = combo_ld[-1]  # every class ablated
     nm = {k: {kk: float(np.mean(v)) for kk, v in d.items()} for k, d in nm_attn.items()}
     nm_io = np.mean([nm[f"{l}.{h}"]["IO"] for l, h in CLASSES["Name mover"]])
@@ -259,11 +264,13 @@ def compute(ctx) -> None:
         "ld_abc": float(ld_abc.mean()),
         "io_win": float(io_win.mean()),
         "faithful_ld": circ[0],
-        "faithful_frac": circ[0] / full[0],
+        "faithful_frac": frac[0],
+        "faithful_frac_lo": frac[1],
+        "faithful_frac_hi": frac[2],
         "faithful_pos_ld": circ_pos[0],
-        "faithful_pos_frac": circ_pos[0] / full[0],
-        "faithful_pos_frac_lo": circ_pos[1] / full[0],
-        "faithful_pos_frac_hi": circ_pos[2] / full[0],
+        "faithful_pos_frac": frac_pos[0],
+        "faithful_pos_frac_lo": frac_pos[1],
+        "faithful_pos_frac_hi": frac_pos[2],
         "all_classes_ablated_ld": float(all_ablated),
         "rand_ablated_ld_median": float(np.median(rand_ld)),
         "nm_attn_io": float(nm_io),
@@ -297,7 +304,7 @@ def compute(ctx) -> None:
         verdict_row(
             "The 26-head circuit is faithful",
             "circuit keeps 87% of the logit difference (§4)",
-            f"circuit-only logit diff {ci_str(*circ)} = {circ[0] / full[0] * 100:.0f}% of full model",
+            f"circuit-only logit diff {ci_str(*circ)} = {ci_str(*frac, digits=1, pct=True)} of full model (paired bootstrap 95% CI of the ratio)",
             "between 60% and 120% of the full model",
             0.6 <= circ[0] / full[0] <= 1.2,
             partial=0.4 <= circ[0] / full[0] < 0.6,
@@ -313,7 +320,7 @@ def compute(ctx) -> None:
             "Confirmatory: the circuit is faithful with (head, position) nodes",
             "circuit keeps 87% of the logit difference (§4), nodes = heads at their class positions (§2.1)",
             f"circuit heads kept only at S1+1 / S2 / END by class, everything else mean-ablated: logit diff {ci_str(*circ_pos)} = "
-            f"{circ_pos[0] / full[0] * 100:.0f}% of full model (all-position circuit: {circ[0] / full[0] * 100:.0f}%)",
+            f"{ci_str(*frac_pos, digits=1, pct=True)} of full model (paired bootstrap 95% CI of the ratio; all-position circuit: {frac[0] * 100:.0f}%)",
             "between 60% and 120% of the full model; partial 40–60% (pre-stated 2026-11-28)",
             0.6 <= circ_pos[0] / full[0] <= 1.2,
             partial=0.4 <= circ_pos[0] / full[0] < 0.6,

@@ -8,7 +8,7 @@ each finding. Current numbers are in the regenerated tables ([README](../../READ
 Status: **fixed** = code or text changed and the entry rerun where needed · **flagged** = row marked post-hoc (shown,
 not counted; list in [`src/atlas/common/post_hoc.py`](../../src/atlas/common/post_hoc.py)) and the write-up corrected ·
 **re-tested** = a new confirmatory row was pre-stated in [`planned-runs.md`](../planned-runs.md) and pushed before it ran
-(review follow-ups, commit `3090314`, 2026-11-28 04:40 UTC; code `b4059db`) · **to do** = on the README to-do list.
+(review follow-ups, commit `3090314`, 2026-11-28 04:38:59 UTC; code `b4059db`) · **to do** = on the README to-do list.
 
 ## Methods review
 

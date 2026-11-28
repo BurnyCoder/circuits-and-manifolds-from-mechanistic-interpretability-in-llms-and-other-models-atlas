@@ -25,7 +25,8 @@
   "published": "circuit keeps 87% of the logit difference (\u00a74)",
   "ours": "circuit-only logit diff 3.29 [3.12, 3.46] = 93% of full model",
   "criterion": "between 60% and 120% of the full model",
-  "verdict": "pass"
+  "verdict": "pass",
+  "retest": "pass"
  },
  {
   "claim": "Knocking out the circuit breaks the task; random heads don't",

@@ -54,3 +54,18 @@ def test_ci_rule_and_perm_pvalue():
     assert ci_rule(0.65, 0.75, 0.7) == (False, True)  # crosses: partial (inconclusive)
     assert ci_rule(0.50, 0.69, 0.7) == (False, False)  # whole CI below: fail
     assert perm_pvalue(5.0, [1.0, 2.0, 3.0]) == 0.25  # (1 + 0) / (1 + 3)
+
+
+def test_bootstrap_ci_of_a_ratio_of_means_is_paired():
+    """A ratio of means (e.g. IOI faithfulness = circuit logit diff / full logit diff) gets its CI by resampling numerator
+    and denominator together (audit 2026-11-28; the old CI divided the numerator's CI by the point denominator)."""
+    from atlas.common.stats import bootstrap_ci
+
+    rng = np.random.default_rng(0)
+    den = rng.normal(3.5, 1.0, 400)
+    num = 0.9 * den + rng.normal(0, 0.1, 400)  # strongly correlated, as per-prompt logit differences are
+    est, lo, hi = bootstrap_ci(np.c_[num, den], stat=lambda a: a[:, 0].mean() / a[:, 1].mean())
+    assert lo < 0.9 < hi and est == pytest.approx(num.mean() / den.mean())
+    # Pairing removes the shared prompt-to-prompt variation, so the ratio CI is much narrower than the naive one.
+    _, nlo, nhi = bootstrap_ci(num)
+    assert (hi - lo) < 0.5 * ((nhi - nlo) / den.mean())

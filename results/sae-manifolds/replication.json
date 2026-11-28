@@ -5,7 +5,8 @@
   "ours": "mean restricted R\u00b2 peaks at k = 6 (0.53; 0.42 at k = 3, 0.48 at k = 25); regime label 'capture' for up to 100% of 48 manifolds",
   "criterion": "restricted-R\u00b2 peak at k \u2208 {3, 4, 6} (amendment 2026-11-27: the paper's capture score; was 'capture fraction')",
   "verdict": "pass",
-  "post_hoc": "metric switched to restricted R\u00b2 after a full run whose log showed its peak"
+  "post_hoc": "metric switched to restricted R\u00b2 after a full run whose log showed its peak",
+  "retest": "pass"
  },
  {
   "claim": "Sparsity moves the SAE from shattering (small k) to dilution (large k)",
@@ -13,7 +14,8 @@
   "ours": "shattering 0% at k = 3 \u2192 0% at k = 25; dilution 0% \u2192 100%",
   "criterion": "dilution at the largest k \u2265 30 points above the smallest k and shattering higher at the smallest k (amendment: the pre-stated claim had the direction reversed relative to the paper)",
   "verdict": "fail",
-  "post_hoc": "claim restated (direction corrected) after a full run"
+  "post_hoc": "claim restated (direction corrected) after a full run",
+  "retest": "fail"
  },
  {
   "claim": "Confirmatory: subspace capture has an interior sparsity optimum (fresh seeds)",

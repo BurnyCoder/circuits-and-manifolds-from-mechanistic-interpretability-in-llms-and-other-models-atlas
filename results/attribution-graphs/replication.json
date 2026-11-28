@@ -5,7 +5,8 @@
   "ours": "positive embedding \u2192 intermediate \u2192 answer path in 3/3 public Gemma-2-2B graphs (Dallas, Oakland, Shanghai)",
   "criterion": "path present in all checked graphs",
   "verdict": "pass",
-  "post_hoc": "criteria written after three runs had moved this result from 0/3 to 3/3"
+  "post_hoc": "criteria written after three runs had moved this result from 0/3 to 3/3",
+  "retest": "fail"
  },
  {
   "claim": "Multilingual circuits share language-independent features in the middle",
@@ -13,7 +14,8 @@
   "ours": "feature overlap (Jaccard of the 3 graphs): early 0.06, middle 0.17, late 0.07",
   "criterion": "middle-layer overlap higher than both early and late",
   "verdict": "pass",
-  "post_hoc": "criteria written after the runs had been seen"
+  "post_hoc": "criteria written after the runs had been seen",
+  "retest": "pass"
  },
  {
   "claim": "Confirmatory: the two-hop path runs through the right intermediate",
