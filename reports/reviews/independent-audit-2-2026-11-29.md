@@ -4,12 +4,14 @@ Author: Libor "Burny" Burian · Date: 2026-11-29 · Base: `main` at `3614d7d` (m
 
 ## Summary
 
-- **Hypothesis evaluation.** Every one of the 106 stored verdicts follows from its code and stored numbers. After all
+- **Hypothesis evaluation.** Every one of the 106 verdict rows stored at the start of the audit follows from its code and stored numbers. After all
   fixes and reruns, no pre-stated verdict changed. The counted tally stays at 76 rows: 50 pass, 12 partial, 14 fail. One
   post-hoc row changed (the block-sparse audit row, partial → fail), and one post-hoc audit row was added (calendar
   circularity: partial). Post-hoc rows: 30 → 31. The 76 counted rows cover 67 distinct claims (65 if the two
   confirmatory controls are read as re-tests).
-- **Verdict logic and code.** Three rows had drifted from their pre-stated wording (fixed). Errors on the way to
+- **Verdict logic and code.** In six entries the verdict logic or criterion text had drifted from the pre-stated wording (fixed): calendar, two-hop
+  attribution, neuron-basis and block-sparse in the code; sae-manifolds an unstated, never-fired branch; refusal only a
+  string. Errors on the way to
   reported numbers were also fixed:
   - the Othello error was half the papers' scale;
   - the SAE-features background was truncated to 1,024 tokens;
@@ -21,11 +23,11 @@ Author: Libor "Burny" Burian · Date: 2026-11-29 · Base: `main` at `3614d7d` (m
   The fixes were pre-registered and pushed before reruns. 16 entries were rerun from clean commits (attribution graphs and calendar twice, the second time after the code review), and all reproduce
   their earlier numbers except where a fix applied.
 - **Tests weaker than their claims.**
-  - The calendar cyclic-order test cannot tell a circle from an ordered arc. A new audit row finds the days close into
-    a circle (wrap ratio 1.50 vs about 3 for ordered word sets); months are not decided.
+  - The calendar cyclic-order test cannot tell a circle from an ordered arc. A new post-hoc audit row finds the day code consistent with a closed circle (wrap
+    ratio 1.50 vs about 3 for ordered word sets; one comparison, no null or CI); months are not decided.
   - The copy-suppression and Othello controls do not discriminate.
   - The neuron-basis test compared a cell set ~110× larger than the paper's. At the paper's set sizes the gate-open
-    shares match or exceed it.
+    shares match or exceed the paper's (different attribution method and model).
   - The J-lens partial holds at one of six layers only.
   - Two valid equal-slope tests disagree for the emotions dose row.
   - IOI and greater-than CIs ignored clustering.
@@ -47,7 +49,7 @@ results and the primary sources.
 1. **Code vs criterion.** Three read-only passes compared every `verdict_row` in `src/atlas/entries/*.py` with its
    pre-stated criterion in `reports/planned-runs.md`. They also recomputed every stored verdict from
    `results/<slug>/metrics.json`.
-2. **Evidence collection.** Eight independent auditors had disjoint slices: four sets of recomputed entries, the
+2. **Evidence collection.** Eight independent auditors had disjoint slices: five sets of recomputed entries, the
    closed-model redraws and quotes, the cross-cutting documents, and the literature reviews. They read the primary
    sources in full on the web, checked every number in prose against `results/`, and returned ledgers with evidence.
 3. **Adjudication.** Every candidate finding was re-verified against the code line, the stored result and the source
@@ -133,7 +135,7 @@ amendments were pre-registered in `reports/planned-runs.md` ("Independent audit 
 | copy-suppression, audit row (F) | The paper's effective embedding (App. I; the default of `get_effective_embedding`) ablates layer-0 attention. Our main rows and the audit row use the self-attention variant that some of the paper's scripts use. | Both variants reported. Neither reproduces both published numbers (attention: OV 84.0%, QK 80.3%; App. I: OV 92.6%, QK 85.1%; paper: 84.70%, 95.72%). |
 | othello-gpt, row 3 (V) | The random-direction control (same displacement) leaves the mean error unchanged, so the "< random-direction error" half of the criterion is nearly vacuous. The intervention layer is chosen by test-set probe accuracy. | Note; row text. |
 | jlens, swap rows (V) | The partial verdict uses the best of 6 swap layers. Only layer 9 reaches the partial bar (2/8 vs 0/8, overlapping Wilson CIs); the other layers fall short. | Note; every layer in the row text (rule pre-dates the results, so not post-hoc). |
-| neuron-basis, row 3 (V) | The pre-stated top-1% cell set is about 880,000 cells per sequence. That is 110× Goodfire's largest set, and their ≥ 80% gate-open figure is for the top 100, so the comparison was not like for like. "About 8,800 cells" in the prose was wrong. | Gate-open shares at Goodfire's set sizes reported: 99% / 97% / 90% for the top 100 / 800 / 8,000 cells per sequence, at least as high as Goodfire's 87–99% / 80–87% / 52–57%. The pre-stated fail therefore reflects the set size, not a weaker pattern. Note; prose corrected. |
+| neuron-basis, row 3 (V) | The pre-stated top-1% cell set is about 880,000 cells per sequence. That is 110× Goodfire's largest set, and their ≥ 80% gate-open figure is for the top 100, so the comparison was not like for like. "About 8,800 cells" in the prose was wrong. | Gate-open shares at Goodfire's set sizes reported: 99% / 97% / 90% for the top 100 / 800 / 8,000 cells per sequence, at least as high as Goodfire's 87–99% / 80–87% / 52–57%. That is consistent with the set size explaining the pre-stated fail, though the attribution method (gradient × activation vs RelP) and the model (dense vs MoE) also differ. Note; prose corrected. |
 | belief-fractal, row 1 (V) | "Near its ceiling" understated the problem: once the untrained control reached R² 0.932, a pass needed R² ≥ 1.23, which is impossible. | Note corrected. |
 | attribution-graphs, multilingual rows (V) | Where the shared middle-band features act was never reported. The control graphs differ in task, template and pruning threshold as well as language. The label-permutation p-values varied between runs because nodes were grouped in hash-seed-dependent set order (found by the independent code review). | Position breakdown reported (adjective / final position / first token / mixed: the generated row text). An earlier draft of this audit misread all non-adjective positions as "template tokens"; the review corrected it. Sorted grouping makes the p-values reproducible. Note on the confirmatory row. |
 | greater-than, ioi (M) | CIs treated clustered prompts as independent: 97 start years × 12 nouns; 8 templates. | Year- and template-clustered CIs reported. IOI's confirmatory faithfulness still excludes 87% when templates are resampled, but only just ([89, 100]). |
@@ -172,7 +174,7 @@ amendments were pre-registered in `reports/planned-runs.md` ("Independent audit 
 | J-lens report | "the sign test lands just above p < 0.05" | p = 0.383 |
 | J-lens page, report | ours "at or above the paper's 76/192" | not comparable (the paper's is cross-function generalisation over 16 templates) |
 | Methods glossary | J-lens "Jacobian to a late layer"; no logit-lens source | the final-layer Jacobian averaged over prompts and positions (Gurnee et al.); logit lens from nostalgebraist 2020 |
-| induction page | the jump "matches" Olsson et al.; Pythia checkpoints "sparse after step 1,000" | consistent with, and slightly earlier than, 2.5–5B tokens; the gap is between steps 512 and 1,000 |
+| induction page | the jump "matches" Olsson et al.; Pythia checkpoints "sparse after step 1,000" | consistent with Olsson et al.'s small models (about 1–3B tokens; 2.5–5B in larger ones); the gap is between steps 512 and 1,000 |
 | induction learnings | numbers "directly comparable" to ARENA | ARENA uses a different 2-layer model (12 heads, d 768) |
 | greater-than README | circuit-only test "is an upper bound" | lenient, likely an overestimate (patching effects are not monotone) |
 | stories page | r = .92 "over 15 pairs"; "UMAP"; "about 8% melancholic" | The pair count is inferred (6 concepts) and the paper uses UMAP and PCA. The 8% had no source and was removed. |
@@ -261,8 +263,10 @@ Notes from `src/atlas/common/post_hoc.py` were re-applied with `python -m atlas.
 The reviewer found no bug that changes a counted verdict. It found five problems with this audit's own additions, all
 fixed and pre-registered before rerunning (`cc84a01`):
 - **Attribution graphs.** This audit's first version of the shared-feature count called every non-adjective position a
-  "template token". 9 of the 22 shared features sit on the final position, where the answer is predicted. The count is
-  now by position, and the notes were rewritten.
+  "template token". 9 of the 22 shared features sit on the final position, where the answer is predicted, so that
+  reading was unsupported. A later text review added that the final position is also the same quote token in all three
+  prompts, so these features cannot be classed as concept or template without a same-template control. The count is
+  now by position, and the notes and pages say so.
 - **Attribution p-value drift.** Its cause was hash-seed-dependent set order, not live Neuronpedia labels, as this
   audit had first assumed. Grouping is now sorted, and rerunning with another `PYTHONHASHSEED` gives identical rows.
 - **Wrap ratio.** It checks only the last→first gap. The order-free largest-gap ratio is now reported; it equals the
@@ -288,7 +292,7 @@ These looked like errors and were checked; each turned out right as stored, or t
 | grokking-runs counts a seed with no test-loss drop as a pass, and accepts 9 of 10 | This matches the companion project's pre-registered rule and its Deviations section. With 11 runs loaded, the rule equals "≥ 10 of 11". The branch never fired. |
 | grokking's Fourier-sparsity denominator drops the constant term | The constant term holds ≤ 3.7 × 10⁻⁵ of ‖W_E‖² in every seed; the 90% frequency count is the same with or without it. |
 | Othello's random-direction control is not applied | It is applied (`othello_gpt.py`, `intervene`), with the same displacement as the probe edit. It changed the error in 18 of 150 cases (9 up, 9 down), so the means coincide. The control is uninformative, not broken (now noted). |
-| Pythia-160M step 143,000 was loaded wrongly (2026 safetensors conversion) | The original `.bin` weights, the safetensors and `main` give identical repeated-token losses (24.65 / 5.97) and logit scale. The rise is gradual over late training: logit standard deviation 2.5 at step 80k, 61 at 120k, 127 at 140k, 129 at 143k. |
+| Pythia-160M step 143,000 was loaded wrongly (2026 safetensors conversion) | The original `.bin` weights, the safetensors and `main` give identical repeated-token losses (24.65 / 5.97) and logit scale. The rise is gradual over late training: logit standard deviation 2.5 at step 80k and 129 at 143k (stored per checkpoint since the rerun), rising through steps 120k–142k in a one-off check. |
 | the J-lens swap verdict is post-hoc because it uses the best layer | The best-of-6 rule was in `jlens.py` from its first commit (`aa0bb72`), the same commit as the pre-stated criteria, before any full result. It is an uncorrected selection, now noted with every layer shown, but not post-hoc by the protocol's definition. |
 | the refusal distinct-3 check "could not fail" | It can fail: repetition loops push the distinct-3 ratio below 0.8 × baseline. It cannot detect non-repetitive incoherence. (An earlier text said "could not fail"; corrected.) |
 | the emotions dose-shuffle null is conservative for the Tylenol − sugar difference | Not in this case. The pre-stated null gives p = 0.104, while a condition-swap test of equal slopes gives p ≈ 0.21 and a paired sign-flip over templates gives p ≈ 0.027. The nulls answer different questions; all three are now reported. |

@@ -35,8 +35,9 @@ the BSF (`abs_topk_r2_median`, `abs_topk_sup` vs `bsf_r2_median`, `sup_bsf`), be
 3-D subspace. The toy passes (rows 1 and 4) therefore depended on the weaker baseline, and this toy cannot test the
 paper's claim. The audit row's "partial" in the table above rested on median R² 1.00 vs 0.999998 (`bsf_r2_median` vs
 `abs_topk_r2_median`), a float-precision difference. Since the second independent audit (2026-11-29), R² differences
-below 0.001 count as ties (`TIE` in the code), so with the rerun this post-hoc row reads fail: the BSF does not beat
-the absolute-TopK baseline on this toy. The InceptionV1 claim passes its pre-stated criterion,
+below 0.001 count as ties (`TIE` in the code), so with the rerun this post-hoc row reads fail: against the
+absolute-TopK baseline the BSF ties on isolated concepts and is ahead by only 0.03 R² on superposed inputs (1.00 vs
+0.97), far short of the 0.2 margin. The InceptionV1 claim passes its pre-stated criterion,
 but that criterion cannot fail: the stimuli vary only in orientation and radius, so any smooth network's responses are
 periodic in orientation, and the shuffled-orientation null destroys that smoothness. The control added after the
 methods review confirms this: orientation harmonics explain almost as much of 10 random non-curve channels' responses

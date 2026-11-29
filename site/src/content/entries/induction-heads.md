@@ -92,9 +92,8 @@ nats on average over every same-size set (the review asked for all sets instead 
 
 **Phase change.** Across Pythia-160M checkpoints, the strongest induction score rises from {{pythia_init_ind}} at
 initialization to {{pythia_final_ind}}, with the largest single jump between {{pythia_jump_lo_B}}B and
-{{pythia_jump_hi_B}}B training tokens — early in a 300B-token run. This is consistent with, and slightly earlier than,
-the abrupt early formation Olsson et al. report (their Argument 1: roughly 2.5–5B tokens, about 1–3B in their small
-models).
+{{pythia_jump_hi_B}}B training tokens — early in a 300B-token run. This is consistent with the abrupt early formation
+Olsson et al. report (their Argument 1): about 1–3B tokens in their small models, 2.5–5B in larger ones.
 
 ## Limitations
 

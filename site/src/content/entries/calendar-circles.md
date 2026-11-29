@@ -7,7 +7,7 @@ models: [GPT-2 small, Qwen3-1.7B]
 fidelity: recomputed
 evidence: mixed
 order: 100
-summary: Days of the week and months of the year are stored on circles in GPT-2 small; in Qwen3-1.7B, moving a day along its circle shifts date arithmetic in a minority of prompts (a post-hoc, partial result).
+summary: Days of the week and months of the year are stored in cyclic order in GPT-2 small (the day code looks like a closed circle; our test cannot decide for months); in Qwen3-1.7B, moving a day along its circle shifts date arithmetic in a minority of prompts (a post-hoc, partial result).
 viz: calendar-circles
 data: calendar-circles.json
 locations:
@@ -91,7 +91,7 @@ modular day/month arithmetic.
   is the gap from the last item back to the first. Relative to the median gap between neighbours, it is
   {{g2_days_wrap_ratio}} for days and {{g2_months_wrap_ratio}} for months (1 = evenly closed). Ordered 7-word sets
   (number words, ordinals, digits) also score a perfect 1.0 but have wrap ratios near 3, i.e. open arcs. So the day
-  code closes into a circle where ordered sets do not. No 12-word ordered set came out in monotone order, so months
+  code is consistent with a closed circle where the ordered sets are not (one post-hoc comparison, with no null or CI). No 12-word ordered set came out in monotone order, so months
   cannot be judged this way (a post-hoc audit row, second audit; the verdict table lists every set). An order-free
   version, the largest gap ÷ the median of the others, gives the same values, because for both days and months the
   largest gap is the wrap gap.
@@ -106,8 +106,9 @@ modular day/month arithmetic.
   day's position makes the answer move to the corresponding day in {{q_causal_best|pct}} of {{q_causal_n}} prompts,
   versus {{q_causal_best_rand|pct}} for a move of the same size in a random plane (norm-matched after the methods review;
   a random-plane patch never changes the answer, so the second audit also counts answers moved to some other day:
-  {{q_causal_best_other_day|pct}}; a patch that merely scrambled the answer would land on the target only 1/6 as often
-  as on another day, so the moves are directed;
+  {{q_causal_best_other_day|pct}}; a patch that merely scrambled the answer among the six other days would land on the
+  target only 1/5 as often as on all other days combined, while here the target gets more answers than the other days
+  together, so the moves are directed;
 the causal row is post-hoc because its templates changed after the smoke test).
 
 ## Limitations

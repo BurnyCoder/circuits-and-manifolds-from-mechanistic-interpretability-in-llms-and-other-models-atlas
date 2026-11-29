@@ -41,7 +41,7 @@ drawn like the main one, the RGB baseline's min_r ranges from `rgb_min_r_8sample
 it is about 0.99 in 7 of the 8. PCA of raw RGB therefore already has the HSL bicone: the
 bicone is the geometry of RGB itself. "The subspace is HSL-like" is consistent with the trained VAE mapping solid
 colours close to affinely from RGB, but that is inferred, not measured: the VAE's top 3 PCs hold 96.14% of the variance
-(`var3`; the paper reports essentially 100%), whereas PCA of RGB holds exactly 100%, so about 3.9% of the latent
+(`var3`; the paper reports essentially 100%), whereas PCA of RGB holds exactly 100%, so at least 3.9% of the latent
 variance lies outside any affine image of RGB. (An earlier version of this report said the RGB hue
 angle breaks down at 400 colours and the VAE does more than copy RGB; both statements were wrong.)
 

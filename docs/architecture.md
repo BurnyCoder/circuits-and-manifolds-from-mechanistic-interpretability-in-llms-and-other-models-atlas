@@ -67,7 +67,7 @@ flowchart LR
   table is typed by hand. The scoreboard also states how many counted rows re-test the same claim (distinct claims).
 - **`src/atlas/verdict_diff.py`**: lists every row whose verdict, post-hoc status or measured value changed between two
   git revisions. `report.py` keeps one entry per audit (`AUDITS`: report file, base revision, end revision). A finished
-  audit's tables are read at its end revision (its merge commit), so later reruns cannot rewrite its record, while the
+  audit's tables are read at its end revision (the commit with its final results), so later reruns cannot rewrite its record, while the
   open audit compares its base with the working tree.
 
 ## Website

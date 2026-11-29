@@ -10,7 +10,7 @@ Can features of an open SAE steer generation toward their concept, as in Golden 
 
 ## Setup
 
-GPT-2 small, `gpt2-small-res-jb` layer 8. Features chosen by Neuronpedia's explanation search over auto-interp labels (cached; activation-based fallback). Top WikiText activations (until the second independent audit, 2026-11-29, these came from only the first 1,024 tokens of one article, because TransformerLens's `to_tokens` truncates by default, so the stored contexts are mostly zero-activation ones; fixed in code with `truncate=False`, rerun pending) and logit effects; steering by adding α·W_dec[f] at all positions for α ∈ {0…80}, keyword-based topic adherence, norm-matched random direction as control.
+GPT-2 small, `gpt2-small-res-jb` layer 8. Features chosen by Neuronpedia's explanation search over auto-interp labels (cached; activation-based fallback). Top WikiText activations (until the second independent audit, 2026-11-29, these came from only the first 1,024 tokens of one article, because TransformerLens's `to_tokens` truncates by default, so the stored contexts are mostly zero-activation ones; fixed in code with `truncate=False`; the stored contexts come from the audit's rerun with the full background) and logit effects; steering by adding α·W_dec[f] at all positions for α ∈ {0…80}, keyword-based topic adherence, norm-matched random direction as control.
 
 ## Results vs published claims
 

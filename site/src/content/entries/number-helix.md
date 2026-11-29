@@ -11,7 +11,7 @@ summary: Larger models store numbers on a spiral (a line wound around circles of
 viz: number-helix
 data: number-helix.json
 locations:
-  - { model: pythia-160m, part: embed, label: number-token embeddings are periodic (T ≈ 2, 5, 10) }
+  - { model: pythia-160m, part: embed, label: "number-token embeddings are periodic (T ≈ 2, 5, 10)" }
   - { model: pythia-160m, part: resid, layers: [1, 11], label: generalized helix fit per layer (see entry) }
   - { model: llama-3.1-8b, part: resid, layers: [9, 18], label: "helix(a), helix(b) moved and combined into helix(a+b): GPT-J layers 9–18 (Kantamneni & Tegmark), drawn on Llama-3.1-8B" }
 tags: [numbers, Fourier features, helix, activation patching, scaling]

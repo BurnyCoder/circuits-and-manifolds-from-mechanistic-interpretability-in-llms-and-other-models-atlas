@@ -90,7 +90,7 @@ features, and showed clamping changes behaviour.
   generic bridge feature; Bay Area / San Francisco features (e.g. #9752, #23937) were not steered.
 - We add α·(decoder direction) at every position (additive steering, α = 40 ≈ 0.7× the feature's maximum activation),
   while Templeton et al. clamp a feature to 10× its maximum, a different intervention.
-- The "top-activating WikiText contexts" in the visualization are not yet the strongest activations in WikiText. The
-  code read only the first 1,024 tokens of one article (TransformerLens's `to_tokens` truncates to the context length
-  by default), so the contexts shown were mostly ones where the feature does not fire (activation 0). The second
-  independent audit (2026-11-29) fixed this in the code (`truncate=False`); the rerun was pending when this was written.
+- Until the second independent audit (2026-11-29), the "top-activating WikiText contexts" in the visualization came from
+  only the first 1,024 tokens of one article (TransformerLens's `to_tokens` truncates to the context length by default),
+  so they were mostly contexts where the feature does not fire. The code now passes `truncate=False`, and the contexts
+  shown come from the full WikiText background of the audit's rerun.

@@ -65,7 +65,7 @@ the seven days only, and the audit row adds the "other" class.
 - $E_{BC}$ = {{E_manifold}} along the manifold vs {{E_linear}} along the straight line: the manifold path stays closer to
   natural outputs (ratio ≈ 0.6 at all three layers; Llama-3.1-8B in the paper: 0.34 / 0.93 ≈ 0.37). With the paper's "other" class (audit row): {{E_manifold_other}} vs
   {{E_linear_other}}.
-- Only the ratio is comparable with the paper, not the magnitudes: our $E_{BC}$ values are about 10× smaller than
+- Only the ratio is comparable with the paper, not the magnitudes: our $E_{BC}$ values are about 10–20× smaller than
   the paper's 0.34 / 0.93. The independent audit (2026-11-29) confirmed that our $E_{BC}$ follows Eq. 3 (nearest
   manifold point; the mean over path points approximates the integral), but the behaviour simplex differs (our rows:
   the 7 day probabilities renormalised; the paper: full-softmax day probabilities plus "other", as in the audit row),

@@ -44,7 +44,7 @@ export default function Home() {
           attribution graphs and lenses. Each entry explains the finding in plain words and in technical detail, links
           every claim to its source, and lets you explore an interactive visualization. Where we could run the model (open
           and small enough for an 8 GB GPU), the data was <b>recomputed in this repository</b>; the rest (closed models,
-          and open models too large for us, such as Evo 2 40B) are redraws of the published numbers, shown next to
+          and open models too large for us, such as Evo 2) are redraws of the published numbers, shown next to
           open-model replications.
         </p>
       </section>

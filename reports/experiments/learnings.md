@@ -220,12 +220,12 @@ Full findings and evidence: [`../reviews/independent-audit-2026-11-28.md`](../re
   - the paper's `get_effective_embedding` defaults to no layer-0 attention, while one of its scripts uses attention.
 
   Check the default and the call site.
-- **Encode verdict logic as small tested functions.** Three rows had drifted from their pre-stated wording: "some layer"
+- **Encode verdict logic as small tested functions.** Six entries had drifted from their pre-stated wording, among them: "some layer"
   checked at one layer; a partial branch wider than the text; a partial that was never pre-stated. Two lines of code per
   rule plus a planted-case test catch this.
 - **Treat float-precision differences as ties.** A post-hoc verdict had rested on R² 1.0 vs 0.999998.
-- **A control that never changes the outcome is not a control.** The Othello random direction and the calendar random
-  plane left every prediction unchanged. A disruption baseline (how often the answer moves to some other value) says
+- **A control that never changes the outcome is not a control.** The Othello random direction left the mean error
+  unchanged (it moved as many cases up as down), and the calendar random plane never changed an answer. A disruption baseline (how often the answer moves to some other value) says
   more.
 - **Compare like with like.** Our "top 1% of cells" (~880,000 per sequence) was compared with Goodfire's top 100, and
   our output-probability AUC with the paper's geometric-classifier AUC.

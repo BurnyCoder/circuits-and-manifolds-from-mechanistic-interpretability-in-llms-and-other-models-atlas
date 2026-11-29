@@ -89,10 +89,11 @@ graphs have none, so we cut them to their top-30 features and use Neuronpedia's 
   their pruned graphs in the middle layers (8–17; Jaccard), versus {{overlap_early|pct}} in early (0–7) and
   {{overlap_late|pct}} in late (18–25) layers. Of the {{n_shared_middle}} middle-band features shared by all three
   graphs, {{n_shared_middle_on_adjective}} sit on the adjective (small / petit / 小) in all three,
-  {{n_shared_middle_final}} on the final position (where the answer is predicted, as for Lindsey et al.'s
-  language-independent "large"/"opposite" features), {{n_shared_middle_first}} on the first token (The / Le / ") and
-  {{n_shared_middle_other}} on mixed positions. So most shared features sit where language-independent concepts would be
-  expected, but a few may reflect the shared prompt template. Their "20 of 27 features shared" counts features active on all three prompts; they add that
+  {{n_shared_middle_final}} on the final position, {{n_shared_middle_first}} on the first token (The / Le / ") and
+  {{n_shared_middle_other}} on mixed positions. The final position is where the answer is predicted (where Lindsey et
+  al.'s language-independent "large"/"opposite" features act), but it is also the same quote token (") in all three
+  prompts. So only the adjective features are clearly on the concept; the final-position features could be concept or
+  template features, and a same-template, different-concept control would be needed to tell. Their "20 of 27 features shared" counts features active on all three prompts; they add that
   only 10/27 appear in the pruned attribution graphs for all three, and our measure (presence in the pruned graphs)
   corresponds to that 10/27 figure.
 - Error nodes supply a median {{error_share_median|pct}} of the direct input to the output logits — the part of the
@@ -111,8 +112,9 @@ graphs have none, so we cut them to their top-30 features and use Neuronpedia's 
 - *Is the middle-layer overlap specific to the multilingual graphs?* Yes. Three unrelated graphs (Dallas, addition,
   Michael Jordan) share {{overlap_ctrl_middle|pct}} of their middle-layer features, against {{overlap_middle|pct}} for
   the three antonym graphs. One graph per language, so this is still n = 1 per condition. The control graphs differ in
-  task and template as well as language: several shared middle features fire on the shared quote token, so part of
-  the overlap may be template, not concept (a same-template, different-concept control would separate the two). The
+  task and template as well as language: many shared middle features sit on the final quote token, which all three
+  antonym prompts share, so part of the overlap may be template, not concept (a same-template, different-concept
+  control would separate the two). The
   Dallas graph is also pruned at node_threshold 0.6 vs 0.7 for the others, and the middle band spans 10 layers vs 8
   for the early and late bands (the bands are not thirds).
 

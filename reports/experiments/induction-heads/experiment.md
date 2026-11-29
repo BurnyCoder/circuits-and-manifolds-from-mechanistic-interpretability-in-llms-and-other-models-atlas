@@ -48,8 +48,8 @@ also breaks induction. Zero-ablation removes that head's output from layer-1 que
 the dependence, not that it runs through the keys (the K-composition that Elhage et al. establish from the weights; the
 row's claim was renamed by the second audit).
 In Pythia-160M the induction score jumps in a single early checkpoint interval (steps 512 → 1,000, 1.07–2.10B tokens:
-Pythia has no checkpoint in between), consistent with Olsson et al.'s phase-change argument and slightly earlier than
-their 2.5–5B tokens (they note about 1–3B in small models); our checkpoint grid can only bound when the jump happens.
+Pythia has no checkpoint in between), consistent with Olsson et al.'s phase-change argument (about 1–3B tokens in their
+small models, 2.5–5B in larger ones); our checkpoint grid can only bound when the jump happens.
 The final checkpoints' high loss on random repeated tokens comes from a growing logit scale on random-token input late
 in training (`rep_logit_std` per checkpoint in the site data), not from a loading problem: the step-143,000 `.bin`
 weights and the safetensors conversion give identical numbers (second audit).

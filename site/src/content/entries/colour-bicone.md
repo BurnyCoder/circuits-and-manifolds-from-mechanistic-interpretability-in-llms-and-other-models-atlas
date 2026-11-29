@@ -76,7 +76,7 @@ tracks these coordinates through the diffusion process and edits colors in the l
   {{rgb_min_r_8samples_lo}}–{{rgb_min_r_8samples_hi}}, and it is about 0.99 in 7 of the 8. PCA of raw RGB therefore
   already has the HSL bicone; the bicone is the geometry of RGB itself. That the trained VAE's latent is close to an
   affine map of RGB on solid colours is an inference, not a measurement: its top 3 PCs hold {{var3|pct}} of the
-  variance (the paper: essentially 100%), whereas PCA of RGB holds exactly 100%, so about 3.9% of the latent variance
+  variance (the paper: essentially 100%), whereas PCA of RGB holds exactly 100%, so at least 3.9% of the latent variance
   lies outside any affine image of RGB.
 
 ## Limitations

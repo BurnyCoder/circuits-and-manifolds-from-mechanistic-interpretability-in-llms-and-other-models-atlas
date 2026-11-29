@@ -11,7 +11,7 @@ summary: Anthropic found emotion vectors in Claude laid out by pleasantness and 
 viz: emotions
 data: emotions.json
 locations:
-  - { model: qwen3-1.7b, part: resid, layer: 17, label: emotion vectors at ~2/3 depth (valence / arousal map, dose sweep, preference steering) }
+  - { model: qwen3-1.7b, part: resid, layer: 17, label: "emotion vectors at ~2/3 depth (valence / arousal map, dose sweep, preference steering)" }
   - { model: claude-sonnet-4.5, part: band, depth: [60, 72], label: 171 emotion vectors at ~2/3 depth drive preferences and misaligned behaviour (Sofroniew et al.) }
 tags: [emotions, valence, arousal, steering, functional emotions]
 related: [emotions-claude, stories-in-space, refusal-direction]

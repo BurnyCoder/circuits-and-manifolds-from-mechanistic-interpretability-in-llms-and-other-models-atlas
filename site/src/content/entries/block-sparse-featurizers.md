@@ -65,7 +65,8 @@ came from the weaker baseline, and our 32-sphere toy is too easy to test the pap
 mixed factors (half of them 1-D; the manifold types are circles, flat disks, spheres, tori, Möbius strips, Swiss rolls
 and helices, Fel et al. App. H) and averages over them. The audit row's earlier "partial" rested on median R² 1.0 vs
 0.999998, a float-precision difference; R² differences below 0.001 now count as ties, so with the rerun this post-hoc
-row reads fail, and the BSF does not beat the absolute-TopK baseline on our toy.
+row reads fail: against the absolute-TopK baseline the BSF ties on isolated concepts and is ahead by only 0.03 R² on
+superposed inputs, far short of the 0.2 margin.
 
 Two further method deviations: our TopK SAE reconstructs a concept from the 4 atoms with the largest mean |code| (and
 the BSF from the block with the largest mean norm), while App. H matches the SAE to a concept by its best-fitting atoms

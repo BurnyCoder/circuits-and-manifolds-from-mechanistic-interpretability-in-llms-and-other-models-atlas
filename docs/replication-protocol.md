@@ -55,7 +55,7 @@ How every 🟢 *recomputed* entry turns a published claim into a verdict.
    - 🔵 *open replication*: a closed-model finding re-tested on an open model, by us (linebreak, emotions, J-lens) or by
      others and re-rendered (public Neuronpedia graphs).
    - 🟠 *redrawn*: findings we could not recompute, re-drawn or simulated from the paper's published numbers and
-     labelled as such: closed models (Claude), and open models too large for an 8 GB GPU (Evo 2 40B; the 7–8B
+     labelled as such: closed models (Claude), and open models too large for an 8 GB GPU (Evo 2 7B; the 7–8B
      persona-vector models).
 
 ## Known threats to validity

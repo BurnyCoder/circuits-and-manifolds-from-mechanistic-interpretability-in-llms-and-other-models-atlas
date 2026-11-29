@@ -34,8 +34,8 @@ ran (audits found exceptions; those rows are flagged post-hoc and not counted).
   ([`reports/reviews/independent-audit-2-2026-11-29.md`](reports/reviews/independent-audit-2-2026-11-29.md)) redid
   every check without using the earlier reviews as evidence (see "Second independent audit" below).
   Findings we could not recompute are 🟠 interactive redraws/simulations built from the published numbers, shown next to
-  open-model replications by others. These are closed Claude models, plus open models too large for an 8 GB GPU (Evo 2
-  40B; the 7–8B persona-vector models). Everything is cited and deep-linked. Each entry has at most one
+  open-model replications by others. These are closed Claude models, plus open models too large for an 8 GB GPU (Evo 2,
+  whose 7B version matches the analysed layer count; the 7–8B persona-vector models). Everything is cited and deep-linked. Each entry has at most one
   verbatim quote of 15 words or fewer, and everything else is paraphrased.
 
 **Motivation.** Interpretability results are scattered across blog posts, Distill articles, Transformer Circuits
@@ -180,8 +180,9 @@ mean what it seems to (a pass undercut by a control, or a fail from a test that 
 - **Geometry: some replicates, several passes turned out to be uninformative.**
   - Replicates:
     - day/month order in GPT-2, now against a 93-word random control and with exact p-values. The pre-stated score cannot
-      tell a circle from an ordered arc. A second-audit row shows the days close into a circle while ordered word sets
-      (number words, ordinals, digits) form open arcs; months are not decided by that test (post-hoc, partial);
+      tell a circle from an ordered arc. A post-hoc second-audit row finds the day code consistent with a closed circle
+      (wrap gap 1.5× the median gap, against about 3× for ordered word sets such as number words, ordinals and digits;
+      no null or CI). Months are not decided by that test (partial);
     - an SAE sparsity optimum at k = 6, small but reproducible over held-out seeds
       ([SAE manifolds](reports/experiments/sae-manifolds/experiment.md));
     - the FLUX VAE's colour bicone, which a random-init VAE lacks. But PCA of the raw RGB values already has the same
@@ -249,7 +250,9 @@ mean what it seems to (a pass undercut by a control, or a fail from a test that 
     much more than Goodfire's MoE. At their matched overall sparsity (they keep a dense shared expert) the cost falls to
     +7% (audit row). The pre-stated gate-open test fails, but it used the top 1% of cells (about 880,000 per sequence,
     ~110× Goodfire's largest set). At Goodfire's set sizes (top 100 / 800 / 8,000 per sequence) the gate-open shares are
-    99% / 97% / 90%, at least as high as theirs (reported, second audit).
+    99% / 97% / 90%, at least as high as the shares Goodfire report for those sizes (reported, second audit). That is
+    consistent with the set size explaining the fail, though the attribution method (gradient × activation vs RelP)
+    and the model (dense vs MoE) also differ.
 - **Method changes and their status.**
   - Fixes of demonstrable bugs (tokenization traps, attention-sink outliers, leakage, memory, and the audit's E_BC and
     J-lens bugs) are dated amendments in [`reports/planned-runs.md`](reports/planned-runs.md).

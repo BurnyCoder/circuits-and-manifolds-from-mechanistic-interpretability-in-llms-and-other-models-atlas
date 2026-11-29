@@ -67,11 +67,12 @@ are structural checks on graphs built by others, not interventions. Details: [me
   at node_threshold 0.6 vs 0.7 for the others, and the middle band spans 10 layers vs 8 for the early and late bands.
   Where the shared features act (second audit, reported): of the `n_shared_middle` middle-band features shared by the
   three antonym graphs, `n_shared_middle_on_adjective` sit on the adjective (small / petit / 小) in all three,
-  `n_shared_middle_final` on the final position, where the answer is predicted (where Lindsey et al.'s
-  language-independent features act), `n_shared_middle_first` on the first token and `n_shared_middle_other` on mixed
-  positions. A few may therefore reflect the shared template (first token), while most sit at the concept word or the
-  answer position. (An earlier version of this report called all non-adjective positions "template tokens", which was
-  wrong for the final position.)
+  `n_shared_middle_final` on the final position, `n_shared_middle_first` on the first token and
+  `n_shared_middle_other` on mixed positions. The final position is where the answer is predicted (where Lindsey et
+  al.'s language-independent features act) but also the same quote token in all three prompts, so those features
+  could be concept or template features. Only the adjective features are clearly on the concept word. (An earlier
+  version of this report called all non-adjective positions "template tokens", and a later one called the final
+  position "not template"; neither can be decided without a same-template, different-concept control.)
 
 ## Limitations
 
