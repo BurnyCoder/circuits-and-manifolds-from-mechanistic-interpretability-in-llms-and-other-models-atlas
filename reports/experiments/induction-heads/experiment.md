@@ -14,16 +14,16 @@ induction heads, (2) they causally implement copying of repeated sequences, (3) 
 
 | Part | Model | Data | Measurement |
 |---|---|---|---|
-| Scores + ablation | TransformerLens `attn-only-2l` (2 layers × 8 heads, no MLPs) | 64 sequences of 25 random tokens repeated twice (seeded) | induction score = mean attention from position *i* in the second repeat to position *i−24* (the token after the previous occurrence); prev-token score = attention to *i−1* |
-| Causal test | same | same | loss on the second repeat with heads zero-ablated (`hook_z` = 0) vs the same number of random non-induction layer-1 heads |
+| Scores + ablation | TransformerLens `attn-only-2l` (2 layers × 8 heads, no MLPs) | 128 sequences of 25 random tokens repeated twice (seeded; GPT-2 small: 64) | induction score = mean attention from position *i* in the second repeat to position *i−24* (the token after the previous occurrence); prev-token score = attention to *i−1* |
+| Causal test | same | same | loss on the second repeat with heads zero-ablated (`hook_z` = 0) vs the mean over every same-size set of non-induction layer-1 heads (worst set also shown) |
 | GPT-2 map | GPT-2 small | same + 2 natural prompts | per-head induction / prev-token / duplicate-token scores and full attention patterns for the Model Explorer |
-| Phase change | Pythia-160M, 18 checkpoints from step 0 to 143,000 (`PYTHIA_STEPS`) | repeated random tokens; 128 natural-text contexts | max induction score per checkpoint; ICL score = mean loss in tokens 494–504 minus tokens 44–54 (Olsson et al. use token 500 − 50) |
+| Phase change | Pythia-160M, 18 checkpoints from step 0 to 143,000 (`PYTHIA_STEPS`) | repeated random tokens; 128 natural-text contexts | max induction score per checkpoint; ICL score = mean loss on tokens 496–506 minus tokens 46–56 (1-based; windows centred on the 501st and 51st token; Olsson et al. use token 500 − 50) |
 
 **Controls.** Random-init model with the same architecture (score baseline); random head ablation (same count) for the
 causal test; non-repeated tokens implicitly via the first repeat.
 
 **Why these settings.** Short repeated random-token sequences follow ARENA's induction chapter / TransformerLens demo;
-64 sequences give bootstrap CIs on loss of about ±0.15 nats. Pythia checkpoints are log-spaced early because Olsson et al.
+128 sequences give bootstrap CIs on loss of about ±0.15 nats. Pythia checkpoints are log-spaced early because Olsson et al.
 place the phase change at 2.5–5B tokens; Pythia logs 2,097,152 tokens per step, so step 1,000 ≈ 2.1B tokens.
 
 ## Results vs published claims
@@ -50,8 +50,16 @@ phase-change argument, though our checkpoint grid can only bound when the jump h
 ## Deviations from the paper
 
 - ICL score uses 11-token windows and 128 contexts instead of single positions (noise; see learnings).
-- Zero-ablation instead of mean-ablation for the causal test (attn-only models have no MLP to compensate, and the
-  random-head control uses the same ablation).
+- Full zero-ablation for the causal test (Olsson et al.'s Model Analysis Table uses pattern-preserving ablation; "full"
+  ablation there is also zeroing). The causal metric is the loss on synthetic repeated tokens, not their ICL score on
+  natural text (Argument 3).
+- Induction scores on 25 random tokens repeated twice (Olsson et al.'s prefix-matching score repeats them 4 times,
+  averaged over 10 examples) with token ids 1,000–20,000; the previous-token score is also measured on these synthetic
+  sequences (Olsson et al. use training-distribution text).
+- Anomaly to check (independent audit 2026-11-29): at Pythia-160M step 143,000 the repeated-token losses (first /
+  second half) jump to about 24.7 / 6.0 nats from about 13.4 / 0.9 at step 80,000, while the induction score and ICL
+  score look normal. The phase-change verdict uses only the induction score, so it is unaffected; the cause (e.g. how
+  the final revision loads) is not yet known.
 
 ## Limitations
 

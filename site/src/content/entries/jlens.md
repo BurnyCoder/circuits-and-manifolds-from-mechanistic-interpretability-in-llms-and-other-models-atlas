@@ -51,8 +51,8 @@ replications:
   - who: Viswanath — "Models are blind outside the J-space. NLAs aren't."
     url: https://www.lesswrong.com/posts/LhDJdccLszLEAqgZ9/models-are-blind-outside-the-j-space-nlas-aren-t
     model: Llama-3.3-70B
-    outcome: replicated
-    note: The J-space part of concept vectors holds ~6.1% of their energy (paper 6–7%); injections outside J-space are never verbalized.
+    outcome: partial
+    note: The J-space part of concept vectors holds ~6.1% of their energy (paper 6–7%); in the best injection setting, found after a sweep over ranks, injections outside J-space were not verbalized (an earlier rank-200 run went the other way).
   - who: avalur/JLens
     url: https://github.com/avalur/JLens
     model: Qwen2.5-1.5B/7B, Gemma-2-2B/9B
@@ -62,7 +62,7 @@ replications:
     url: https://www.lesswrong.com/posts/tgn3pD2gLpZvepkWk/j-lens-a-failed-replication-on-gpt-2
     model: GPT-2 small / medium
     outcome: failed
-    note: The J-lens loses to the logit lens at every layer (0/11 on GPT-2 small, 1/23 on medium), and the gap widens with scale; a commenter suggests weight tying.
+    note: The J-lens loses to the logit lens at nearly every layer (0/11 on GPT-2 small; 1/23 on medium, a near-tie at layer 0), and the gap widens from small to medium; a commenter suggests weight tying.
 ---
 
 ## In plain words
@@ -74,7 +74,7 @@ saying 49 — and editing those concepts changes the answer. We use a lens fitte
 
 ## How it works (technical)
 
-$J_\ell = \mathbb{E}\big[\partial h_{\text{late}, t'} / \partial h_{\ell, t}\big]$, averaged over prompts and positions; the
+$J_\ell = \mathbb{E}\big[\partial h_{\text{final}, t'} / \partial h_{\ell, t}\big]$, averaged over prompts and positions; the
 lens reads $\text{softmax}(W_U\, \text{norm}(J_\ell h_\ell))$ (the logit lens is $J_\ell = I$). In Claude Sonnet 4.5 the readable
 band spans roughly 38–92% of depth with ~25 concepts at a time; swapping the J-lens coordinates of two concepts (France →
 China) changes capital, language and continent answers together (76/192 top-1 across 16 functions; 101/192 at double

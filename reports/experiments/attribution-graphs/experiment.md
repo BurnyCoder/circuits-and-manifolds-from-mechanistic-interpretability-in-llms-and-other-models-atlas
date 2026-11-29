@@ -16,8 +16,9 @@ two-hop factual recall through an intermediate concept, and language-independent
   not generate or upload graphs). Feature labels from `GET /api/feature/gemma-2-2b/{layer}-{source}/{index}`.
 - **Pruning:** curated graphs keep their human-labelled supernodes; uncurated graphs keep the 30 features with the
   smallest influence (most important) score. An edge is kept if it is ≥ 5% of the strongest incoming edge of its target.
-- **Two-hop test:** strength of the best positive path embedding → intermediate supernode → answer logit (product of
-  edge weights) for the Dallas→Austin, Oakland, and Shanghai graphs.
+- **Two-hop test:** strength of the best positive path embedding → intermediate supernode → answer logit (the weakest
+  edge along the path, a bottleneck score; Ameisen et al. use products) for the Dallas→Austin, Oakland, and Shanghai
+  graphs.
 - **Multilingual test:** Jaccard overlap of active features between the English, French and Chinese antonym graphs,
   split into early / middle / late thirds of the layers.
 
@@ -46,8 +47,10 @@ are structural checks on graphs built by others, not interventions. Details: [me
 - *Two-hop specificity fails.* Under a label-permutation null (1,000 random permutations of all feature-group labels),
   the correct-intermediate path is not stronger than the path through a randomly labelled group: see `label_null_p`
   in the summary values (none below 0.05). Wrong-intermediate labels produce no path (`wrong_paths_found` of
-  `wrong_paths_total`), but mostly because those labels are absent from the graphs, so that half of the test cannot
-  discriminate. Conclusion: in these graphs, positive multi-step paths from the city to the answer are common, and the
+  `wrong_paths_total`), but entirely because none of those labels occurs in the graphs, so that half of the test cannot
+  discriminate. The permutation half cannot either: the Dallas graph has 8 labelled groups, so p cannot fall below
+  about 1/8 (and Texas carries the strongest path of all 8 groups), and in the other two graphs the bottleneck path
+  score ties across groups that share an edge. Conclusion: in these graphs, positive multi-step paths from the city to the answer are common, and the
   path check cannot show that they run through the state or country concept. A real test needs interventions
   (inhibit the intermediate feature and check the answer), as in Lindsey et al.
 - *Multilingual specificity passes.* The middle-band Jaccard of the three antonym graphs (`overlap_middle`) is well above
@@ -57,8 +60,8 @@ are structural checks on graphs built by others, not interventions. Details: [me
 ## Limitations
 
 - No interventions (feature inhibition/injection) performed here.
-- The labels are Neuronpedia's auto-interp labels (fixed outside this analysis); only the Dallas graph has curated
-  supernodes.
+- The labels are Neuronpedia's auto-interp labels (fixed outside this analysis); among the two-hop graphs only Dallas
+  has curated supernodes (the antonym graphs have 5–7 each).
 - One graph per language and condition; no uncertainty across prompts.
 
 ## All summary values

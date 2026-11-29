@@ -32,22 +32,24 @@ replications:
     url: https://github.com/BurnyCoder/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/blob/main/src/atlas/entries/actadd.py
     model: GPT-2-XL
     outcome: ours
-    note: Coefficient sweeps for two vectors, keyword and sentiment-classifier scoring, random-vector control; all completions shown.
+    note: Coefficient sweeps for two vectors, keyword and sentiment-classifier scoring, random-vector control; example completions shown (6 per setting; all are in the run log).
 ---
 
 ## In plain words
 
 You can change what a language model talks about without training it, by nudging its internal activations. Take two
 short prompts that differ in one idea ("Love" vs "Hate", or "I talk about weddings constantly" vs "I do not…"), record the
-difference in the model's activations, and add a multiple of that difference while the model generates. GPT-2-XL then
-writes happier text, or steers every conversation toward weddings.
+difference in the model's activations, and add a multiple of that difference while the model generates. In our test the
+weddings vector steered most of GPT-2-XL's completions toward weddings ({{wedding_c4|pct}} at c = 4), while the
+"Love − Hate" vector did not make its text measurably more positive.
 
 ## How it works (technical)
 
 ActAdd computes $v = h_\ell(p_+) - h_\ell(p_-)$ for a contrast pair at layer $\ell$ (padded to equal length) and adds
-$c\,v$ to the first positions of the user's prompt during the forward pass. The paper finds middle layers work best and
-reports > 90% wedding-related completions with the weddings vector vs ~2% unsteered, and lower toxicity with a
-"Love − Hate" style vector.
+$c\,v$ to the first positions of the user's prompt during the forward pass. The paper sweeps layers 6–24 and reports
+> 90% of completions with wedding words at the best layer vs ~2% unsteered, for a "weddings" − " " topic vector (§4.1,
+Fig. 3; our pair, layer 20 and c = 4 differ). Its quantitative sentiment and toxicity results with a "love − hate"
+vector are on OPT-6.7B and LLaMA-3 (§4.3–4.4); for GPT-2-XL, "Love − Hate" at layer 6 appears only as examples (arXiv v1).
 
 **What we measured** (GPT-2-XL, {{n_per_prompt}} samples × 3 prompts per setting):
 
@@ -58,5 +60,7 @@ reports > 90% wedding-related completions with the weddings vector vs ~2% unstee
 
 ## Limitations
 
-- Keyword and sentiment-classifier scoring are crude; large coefficients also degrade fluency (see examples).
-- Few prompts and samples; results vary with seed and coefficient.
+- Keyword and sentiment-classifier scoring are crude; large coefficients also degrade fluency (see examples). Our
+  wedding-word list differs from the paper's (it adds "ceremony", "engaged", "vows").
+- Few prompts and samples: 24 completions per setting from only 3 prompts, so the Wilson intervals, which treat
+  completions as independent, understate the uncertainty; results vary with seed and coefficient.

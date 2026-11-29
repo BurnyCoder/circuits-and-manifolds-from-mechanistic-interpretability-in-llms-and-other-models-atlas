@@ -7,7 +7,7 @@ models: [GPT-2 small, Qwen3-1.7B]
 fidelity: recomputed
 evidence: mixed
 order: 100
-summary: Days of the week and months of the year are stored on circles — and moving a day along its circle changes the model's date arithmetic.
+summary: Days of the week and months of the year are stored on circles in GPT-2 small; in Qwen3-1.7B, moving a day along its circle shifts date arithmetic in a minority of prompts (a post-hoc, partial result).
 viz: calendar-circles
 data: calendar-circles.json
 locations:
@@ -49,13 +49,13 @@ replications:
     url: https://github.com/BurnyCoder/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/blob/main/src/atlas/entries/calendar_circles.py
     model: GPT-2 small (raw + SAE) and Qwen3-1.7B (layer sweep + causal patch)
     outcome: ours
-    note: Cyclic-order permutation tests against random-word controls, SAE latent tiling, and circle-plane patching with a random-plane control.
+    note: Cyclic-order permutation tests against random-word controls, SAE-latent reconstruction, and circle-plane patching with a random-plane control.
   - who: Marbut — day-of-week circle in Gemma-2-2B transcoder features
     url: https://www.lesswrong.com/posts/vwdHTmorDPFB8vFQq/clt-features-sharpen-the-cyclical-day-of-week-manifold-in
     model: Gemma-2-2B + cross-layer transcoder (layer 20)
     outcome: replicated
     note: Circle appears in activation, behaviour and transcoder space; the "cleaner in CLT space" advantage mostly vanishes after mean-centering.
-  - who: Gupta, Fruengel & Heimersheim — "Spokes, not a Ring"
+  - who: Gupta, Fruengel & Heimersheim — "Spokes, not a Ring: Revisiting the Weekday Manifold in Language Models"
     url: https://arxiv.org/abs/2610.37796
     model: Llama-3.1-8B, Mistral-7B, GPT-2 XL
     outcome: partial
@@ -67,8 +67,9 @@ replications:
 You might expect a language model to store "Monday", "Tuesday", … as unrelated items. Engels et al. found something
 more structured: the representations of the seven days sit on a **circle**, in calendar order, so that Sunday wraps
 back around to Monday; months do the same with twelve points. A circle is the natural shape for things that repeat,
-and models seem to discover it on their own. In bigger models the circle is not just decoration: when the model does
-"two days from Saturday", moving the "Saturday" activation around the circle to "Monday" changes the answer.
+and models seem to discover it on their own. In a bigger model (Qwen3-1.7B) we also tested whether the circle is used:
+when the model works out "two days later", moving the "Saturday" activation around the circle to "Monday" sometimes
+changes the answer accordingly, in a minority of prompts and only in a test whose design was settled after a first try.
 
 ## How it works (technical)
 
@@ -86,9 +87,12 @@ modular day/month arithmetic.
   months concentrate more of their class-mean variance in two components ({{g2_days_var2|pct}}, {{g2_months_var2|pct}})
   than 95% of random word sets ({{ctrl_var2_p95_7|pct}} for 7 words, {{ctrl_var2_p95_12|pct}} for 12).
 - Reconstructing day activations from the {{g2_sae_days_n}} SAE latents that fire most on days gives cyclic order
-  {{g2_sae_days_score}} (months {{g2_sae_months_score}}); individual latents prefer runs of neighbouring days.
-- Qwen3-1.7B: the clearest day circle is at layer {{q_days_best_layer}} (score {{q_days_best_score}}), months at layer
-  {{q_months_best_layer}} ({{q_months_best_score}}). It answers {{q_acc|pct}} of day-arithmetic prompts correctly.
+  {{g2_sae_days_score}} (months {{g2_sae_months_score}}). Individually, most of these latents fire on a single day or
+  month, or on all of them; few span neighbouring days (see the heatmap), so the circle comes from the geometry of the
+  single-day/month decoder directions rather than from overlapping arcs.
+- Qwen3-1.7B: the day circle reaches score {{q_days_best_score}} first at layer {{q_days_best_layer}}, months
+  {{q_months_best_score}} first at layer {{q_months_best_layer}} (several layers tie; the sweep is in the visualization).
+  It answers {{q_acc|pct}} of day-arithmetic prompts correctly (argmax among the seven day tokens).
 - Causal test at layer {{q_causal_best_layer}}: moving the start day's activation along the circle plane to another
   day's position makes the answer move to the corresponding day in {{q_causal_best|pct}} of {{q_causal_n}} prompts,
   versus {{q_causal_best_rand|pct}} for a move of the same size in a random plane (norm-matched after the methods review;

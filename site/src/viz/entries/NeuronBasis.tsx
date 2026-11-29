@@ -39,8 +39,8 @@ export default function NeuronBasis({ data }: VizProps) {
         <>
           <HowTo>
             For every token, in every one of Qwen3-1.7B's 28 MLP layers, keep only the k neurons with the largest |activation|
-            out of 6,144 and zero the rest. Slide k down: the model barely notices until very few neurons are left. Controls:
-            keep a random k instead, or zero only the top 480.
+            out of 6,144 and zero the rest. Slide k down: loss rises steadily (about +4% at 75% zeroed, +16% at 87.5%, +36% at
+            92.2%), and far more if a random k is kept. Controls: keep a random k instead, or zero only the top 480.
           </HowTo>
           <div className="viz-controls">
             <label>
@@ -74,8 +74,9 @@ export default function NeuronBasis({ data }: VizProps) {
         <>
           <HowTo>
             A SwiGLU neuron outputs SiLU(gate)·up. The signs of gate and up split activations into four quadrants. Most
-            activations are “gate-closed” (Q3/Q4: small, since SiLU of a negative number is near zero), but the cells that
-            matter most for the loss (gradient × activation, top 1%) are gate-open.
+            activations are “gate-closed” (Q3/Q4: small, since SiLU of a negative number is near zero). Among the cells that
+            matter most for the loss (gradient × activation, top 1%), a little over half are gate-open: far less than
+            Goodfire's top-100 cells, but similar to their share for comparably large cell sets.
           </HowTo>
           <div className="two-col">
             <div>

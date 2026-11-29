@@ -17,11 +17,11 @@ tags: [negative heads, self-repair, calibration, OV circuit, QK circuit]
 related: [ioi, induction-heads]
 citations:
   - id: mcdougall2023
-    title: "Copy Suppression: Comprehensively Understanding an Attention Head"
+    title: "Copy Suppression: Comprehensively Understanding a Motif in Language Model Attention Heads"
     authors: McDougall, Conmy, Rushing, McGrath, Nanda
-    year: 2023
-    venue: BlackboxNLP 2024
-    url: https://arxiv.org/abs/2310.04625
+    year: 2024
+    venue: BlackboxNLP 2024 (arXiv 2310.04625, 2023, titled "…Understanding an Attention Head")
+    url: https://aclanthology.org/2024.blackboxnlp-1.22/
   - id: wang2022
     title: "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small"
     authors: Wang, Variengien, Conmy, Shlegeris, Steinhardt
@@ -38,7 +38,7 @@ replications:
     url: https://github.com/BurnyCoder/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/blob/main/src/atlas/entries/copy_suppression.py
     model: GPT-2 small
     outcome: ours
-    note: OV and QK weight analysis on 5,000 tokens, every other layer-10/11 head as a control, and eight worked prompts with zero-ablation.
+    note: OV and QK weight analysis on 5,000 tokens (and, as an audit re-analysis, on all 50,257 with the paper's effective embedding), every other layer-10/11 head as a control, and 24 worked prompts with zero-ablation and a control token.
 ---
 
 ## In plain words
@@ -54,11 +54,13 @@ as a "negative name mover"; copy suppression is its general job.
 McDougall et al. describe three steps: (1) earlier layers raise the logit of a token that appears earlier in the
 context; (2) L10H7's QK circuit, whose query reads "what is being predicted", attends to that earlier occurrence; (3)
 its OV circuit writes the *negative* of that token's unembedding direction. They verify this from the weights, using
-the "effective embedding" (the token embedding plus MLP0, since GPT-2's first MLP acts like an extended embedding):
+the "effective embedding" (the token embedding plus layer-0 self-attention and MLP0, since GPT-2's first MLP acts like
+an extended embedding; App. I and the paper's code):
 84.70% of tokens have their own logit among the 10 most negative entries of the OV circuit, and 95.72% of rows of the
 QK circuit peak on the diagonal. A copy-suppression-only ablation (CSPA) keeps 76.9% of the head's effect.
 
-**What we measured** ({{n_tokens}} tokens, our row-wise ranking):
+**What we measured** ({{n_tokens}} token ids 300–5,299; for each source token, the rank of its own logit among all
+outputs, which is the paper's statistic: its matrix has source tokens as columns):
 
 - OV: for {{ov_top10|pct}} of tokens, attending to a token puts that same token among the 10 most suppressed of 50,257
   outputs ({{ov_bottom5|pct}} land in the bottom 5%). The median other head in layers 10–11 scores {{ctrl_top10_median|pct}};
@@ -66,8 +68,11 @@ QK circuit peak on the diagonal. A copy-suppression-only ablation (CSPA) keeps 7
 - QK: when the query is a token's unembedding, the head attends most to that same token's effective embedding in
   {{qk_diag|pct}} of cases.
 - Behaviour: on {{n_neg_direct}} of {{n_prompts}} hand-written prompts the head's direct effect on the repeated token's
-  logit is negative, and zero-ablating it raises that token's probability on {{n_ablation_up}} of them. Mean attention
-  to the earlier copy is {{mean_attn_copy}}.
+  logit is negative, and zero-ablating it raises that token's probability on {{n_ablation_up}} of them (on
+  {{n_ablation_up_all}} of all {{n_prompts_all}} prompts). Mean attention to the earlier copy is {{mean_attn_copy}}.
+- Audit re-analysis (post-hoc): with the paper's effective embedding (no positional term) over all {{full_n_tokens}}
+  tokens, {{full_ov_top10|pct}} of tokens have their own logit among the 10 most negative ({{full_ov_bottom5|pct}} in the
+  bottom 5%), and the QK diagonal is the maximum for {{full_qk_diag|pct}}.
 - Confirmatory control (pre-stated 2026-11-28, {{n_prompts_all}} prompts): the head's direct effect is negative on the
   copied token in {{n_neg_direct_all}} of {{n_prompts_all}} prompts, but lower than on a control token (the most probable
   next token that does not occur in the prompt) in only {{n_below_control}} of them, so the row is partial. Many control
@@ -76,7 +81,9 @@ QK circuit peak on the diagonal. A copy-suppression-only ablation (CSPA) keeps 7
 
 ## Limitations
 
-- We rank within rows (effect of one source token on all outputs); the paper ranks within columns, so our percentages
-  are comparable in spirit but not numerically identical.
-- The effective embedding approximates layer-0 attention as attending to the token itself.
+- The main rows use 5,000 token ids and add the mean positional embedding to the effective embedding; the audit row
+  follows the paper's code exactly over the full vocabulary. (An earlier version of this page said we rank rows and the
+  paper ranks columns; that is the same statistic written for a transposed matrix.)
+- The effective embedding approximates layer-0 attention as attending to the token itself, as the paper's code does.
+- We zero-ablate the head; the paper mean-ablates.
 - Our prompt set is small and hand-written; the paper's behavioural statistics use OpenWebText.

@@ -64,7 +64,7 @@ export default function BeliefFractal({ data }: VizProps) {
       <LineChart
         series={[
           { name: 'training loss', x: d.loss_curve.map((_, i) => i * d.loss_every + 1), y: d.loss_curve, color: 'var(--c-manifold)' },
-          { name: 'optimal (entropy rate)', x: [1, d.loss_curve.length * d.loss_every], y: [d.summary.optimal_loss, d.summary.optimal_loss], color: '#16a34a', dash: '5 4' },
+          { name: 'Bayes-optimal (10-token context)', x: [1, d.loss_curve.length * d.loss_every], y: [d.summary.optimal_loss, d.summary.optimal_loss], color: '#16a34a', dash: '5 4' },
         ]}
         xLog
         xLabel="training step (log scale)"

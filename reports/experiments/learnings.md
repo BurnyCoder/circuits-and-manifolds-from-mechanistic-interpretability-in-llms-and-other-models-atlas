@@ -121,7 +121,7 @@ The full audit is in [`../reviews/methods-review.md`](../reviews/methods-review.
   neurons (block-sparse featurizers), and an untrained encoder gives the same spline isometry as the trained world model.
 - **Dimension-match baselines.** The helix patch looked good against a 1-D linear patch, but a 9-D PCA patch does as
   well, unlike in the paper.
-- **Check keyword metrics against the outputs.** "Golden Gate" steering counted any "bridge"; 0 of 24 steered
+- **Check keyword metrics against the outputs.** "Golden Gate" steering counted any "bridge"; 0 of 24 (now 0 of 48) steered
   completions mentioned Golden Gate or San Francisco. The specific rate is now reported separately.
 - **Read the replication you cite, not its abstract.** Five "replicated by others" rows overstated the source (e.g.
   the Goodfire greater-than post reports clear differences from the original mechanism, and zroe1's phase diagrams only
@@ -138,8 +138,9 @@ clean `src/`. Numbers are in the regenerated tables; what we learned:
 - **Re-testing a weak pass with a real control is the most informative thing we did.** Five new controls changed how
   an earlier pass reads: the two-hop attribution path is not specific to the intermediate (label-permutation null); a
   piecewise-linear path through the same day centroids does as well as the "manifold" spline (manifold steering); an
-  untrained InceptionV1 is *more* orientation-harmonic than the trained one; the "danger" emotion signal rises almost
-  as much for sugar as for Tylenol; the copied token is not singled out against a strict control token. Two controls
+  untrained InceptionV1 is *more* orientation-harmonic than the trained one; the "danger" emotion signal also rises for
+  sugar (about 70% as much as for Tylenol, difference not significant); the copied token is singled out against a
+  strict control token on only 62% of prompts (partial). Two controls
   confirmed a pass that had looked fragile: the multilingual overlap beats unrelated graphs, and the bicone is absent
   in a random-init VAE.
 - **Seeds can rescue a claim as well as sink it.** The SAE-manifold "sweet spot" looked like single-seed noise; with six

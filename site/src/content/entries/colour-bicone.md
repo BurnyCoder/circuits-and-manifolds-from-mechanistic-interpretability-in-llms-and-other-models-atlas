@@ -48,7 +48,7 @@ replications:
 
 Image generators like FLUX first compress pictures into a smaller "latent" code with an autoencoder. Pach et al. asked
 where color lives in that code. Feed in plain one-color images and look at the codes: they all fall into a tiny 3-D
-corner of the 16-dimensional space, arranged exactly like the textbook **HSL color solid** — black at one tip, white at
+corner of the 16-dimensional space, arranged much like the textbook **HSL color solid** — black at one tip, white at
 the other, grays along the axis, and the rainbow of hues around the middle, most saturated at the widest point. Knowing
 this, you can recolor generated images by moving latents in closed form.
 
@@ -64,12 +64,15 @@ tracks these coordinates through the diffusion process and edits colors in the l
 - The top three principal components explain {{var3|pct}} of the variance (PC1 alone {{var1|pct}}); for random-noise
   images the same pipeline gives {{var_noise3|pct}}.
 - Correlation of PC1 with lightness {{r_light}}; circular correlation of the PC2–PC3 angle with hue {{r_hue}}; correlation
-  of the radius with chroma {{r_sat}}.
+  of the radius with chroma {{r_sat}}. A rotation- and reflection-invariant hue agreement (audit re-analysis) gives
+  {{r_hue_inv}}; the Jammalamadaka circular correlation is unstable when hue is spread evenly around the circle.
 - Confirmatory control (pre-stated 2026-11-28): the same VAE architecture with random weights scores only
   {{rand_min_r}} on the weakest of the three correlations ({{rand_r_light}} / {{rand_r_hue}} / {{rand_r_sat}}), against
-  {{min_r}} for the trained VAE. The bicone is learned (pass). PCA of the raw RGB values, reported without a verdict,
-  gives lightness {{rgb_r_light}}, hue {{rgb_r_hue}} and chroma {{rgb_r_sat}}: lightness and chroma are already linear
-  in RGB, but a clean hue circle is not, so the trained VAE does more than copy RGB.
+  {{min_r}} for the trained VAE, so the trained VAE has this structure and an untrained one does not (pass). But PCA of
+  the raw RGB values, reported without a verdict, already gives lightness {{rgb_r_light}} and chroma {{rgb_r_sat}}, and
+  its hue agreement is {{rgb_r_hue_inv}} with the invariant measure ({{rgb_r_hue}} with the unstable circular
+  correlation): hue is by definition the angle around RGB's grey axis. The HSL bicone is therefore the geometry of RGB
+  itself; what the result shows is that on solid colours the trained VAE's latent is close to an affine map of RGB.
 
 ## Limitations
 

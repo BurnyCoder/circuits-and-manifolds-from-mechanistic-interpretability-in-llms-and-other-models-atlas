@@ -40,9 +40,9 @@ locations:
 tags: [path patching, name movers, backup heads, self-repair]
 related: [induction-heads, copy-suppression, greater-than]
 quote:
-  text: Our explanation encompasses 26 attention heads grouped into 7 main classes.
+  text: Our explanation encompasses 26 attention heads grouped into 7 main classes
   source: wang2022
-  where: Abstract
+  where: Abstract of arXiv v1 (the ICLR 2023 version's abstract says 28 heads)
 citations:
   - id: wang2022
     title: "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small"
@@ -57,11 +57,11 @@ citations:
     venue: OpenAI
     url: https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf
   - id: mcdougall2023
-    title: "Copy Suppression: Comprehensively Understanding an Attention Head"
+    title: "Copy Suppression: Comprehensively Understanding a Motif in Language Model Attention Heads"
     authors: McDougall, Conmy, Rushing, McGrath, Nanda
-    year: 2023
-    venue: BlackboxNLP 2024
-    url: https://arxiv.org/abs/2310.04625
+    year: 2024
+    venue: BlackboxNLP 2024 (arXiv 2310.04625, 2023, titled "…Understanding an Attention Head")
+    url: https://aclanthology.org/2024.blackboxnlp-1.22/
 replications:
   - who: This atlas
     url: https://github.com/BurnyCoder/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/blob/main/src/atlas/entries/ioi.py
@@ -121,5 +121,6 @@ logits; the circuit keeps 87% of $\Delta$ when everything else is mean-ablated.
   maps mix direct and indirect effects differently from the paper's Figures 3–5.
 - Templates are ours (8 templates, single-token names/places/objects); absolute numbers differ from the paper's
   dataset.
-- The circuit is specific to this narrow task; MLPs and LayerNorm were not studied in the original work.
+- The circuit is specific to this narrow task; MLPs and LayerNorm are not part of it (the paper does not intervene on
+  them in the main analysis and only probes MLP knockouts in App. J).
 - Backup heads mean "importance" depends on what else is ablated (self-repair); see the knockout explorer.

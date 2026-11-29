@@ -23,7 +23,7 @@ Does a small transformer trained on the Mess3 hidden Markov process linearly rep
 
 ## Interpretation
 
-The model reaches the Bayes-optimal loss almost exactly, and its residual stream holds the belief geometry (high held-out R², fractal readout on the site). The pre-stated criterion still fails because the random-init control is already strong. In Mess3 each token is highly informative about the hidden state, so the last token's embedding, present in any residual stream, linearly predicts most of the belief. Post hoc, training cuts the readout MSE several-fold relative to initialization, which is the more discriminating comparison.
+The model reaches the Bayes-optimal loss (10-token context) almost exactly, and a linear readout of its residual stream recovers the beliefs with high held-out R² (fractal readout on the site). The pre-stated criterion still fails because the random-init control is already strong. In Mess3 each token is highly informative about the hidden state, so the last token's embedding, present in any residual stream, linearly predicts most of the belief. The criterion is therefore near its ceiling: the fail shows an insensitive test, not absent beliefs. Post hoc, training cuts the readout MSE about 2.7× relative to initialization (0.0109 → 0.0040), which is the more discriminating comparison; the paper's MSE is about 10× smaller (≈ 4e-4, Fig. S1), consistent with our shorter training and a different estimand (sampled, probability-weighted sequences vs the paper's all input sequences).
 
 ## Limitations
 

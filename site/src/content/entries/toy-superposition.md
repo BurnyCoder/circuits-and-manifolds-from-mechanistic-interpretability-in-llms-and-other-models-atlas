@@ -5,7 +5,7 @@ category: feature
 collection: anthropic-tc
 models: [toy ReLU autoencoder (in your browser)]
 fidelity: recomputed
-evidence: causal
+evidence: mixed
 order: 5
 summary: When features are rare, a network packs more of them than it has dimensions — as a pentagon of directions. Train it yourself, live.
 viz: toy-superposition
@@ -50,7 +50,8 @@ pentagon, 0 for an ignored feature; as sparsity increases the model moves throug
 transitions, and the optimal configurations match uniform polytopes.
 
 This entry trains the model in your browser (Adam, 4,000 steps of 256 samples) every time you move a slider — the
-numbers in the panel are computed live, not precomputed.
+numbers in the panel are computed live, not precomputed. It is a live demonstration, not a scored replication: it has
+no pre-stated criterion and does not appear in the replication scoreboard.
 
 ## Limitations
 

@@ -32,8 +32,11 @@ in the summary table below; slightly more, in fact), whereas the paper finds the
 difference, Kantamneni & Tegmark Table 1). The 1-D linear patch recovering almost nothing is not evidence for the
 trigonometric account, because it has 8 fewer dimensions. By mid-depth the full-layer recovery itself is near zero, so
 the information has left the operand token. The held-out helix fit is far above the shuffled control but lands just
-under the pre-stated R² threshold (partial). The embedding spectrum is dominated by long periods (100, 50, 33) and
-does not show the 2/5/10 peaks reported for larger models (fail). Details: [methods review](../../reviews/methods-review.md), M7.
+under the pre-stated R² threshold (partial). The embedding spectrum is dominated by long periods (100, 50, 33), so the
+pre-stated top-4 rule fails for Pythia-2.8B. That rule was a poor test of the paper's claim: isolated peaks at T = 10, 5
+and 2 do appear in all five models (in 2.8B they rank 4th–6th), the four smaller models would pass the same rule, and
+Kantamneni & Tegmark read only the high-frequency peaks of the layer-0 output over a = 0…360 and explicitly set low
+frequencies aside. The audit row repeats their analysis (`layer0_top3_high`, `layer0_hits_by_model`). Details: [methods review](../../reviews/methods-review.md), M7.
 
 **Control fix and confirmatory test (pre-stated 2026-11-28).**
 - *Row 2* now uses 5-fold CV over a and takes the maximum over layers for every basis, the shuffled helix included
@@ -48,7 +51,10 @@ does not show the 2/5/10 peaks reported for larger models (fail). Details: [meth
 
 ## Limitations
 
-- Models below 1B cannot add, so the causal test applies only to 1.4B and 2.8B.
+- Models up to 1B rarely solve the prompts (Pythia-1B: 17 correct, below the 20 required), so the causal test applies
+  only to 1.4B and 2.8B.
+- Patching adds the fitted helix difference (B(a) − B(a′))W to the corrupted activation; the paper replaces the
+  activation with its helix fit (§4.4) and reports the maximum over layers (Table 1).
 - The original single-split helix numbers (`helix_test_r2`) are kept on the site for continuity; the verdict uses CV.
 - The paper's models (GPT-J, Pythia-6.9B, Llama-3.1-8B) are in the RunPod tier, not run here.
 

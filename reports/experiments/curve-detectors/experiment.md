@@ -25,7 +25,7 @@ orientation, prefer curves over straight lines, and together cover all orientati
 **Controls.** 20 random non-curve mixed3b neurons (seeded) for selectivity; straight lines for curve preference.
 
 **Why these settings.** The radii span the receptive-field sizes in the paper's radial tuning figure; 5° steps resolve
-the ~20–30° tuning widths reported there.
+tuning curves much finer than the ±45° off-orientation range the article discusses (it gives no numeric tuning width).
 
 ## Results vs published claims
 

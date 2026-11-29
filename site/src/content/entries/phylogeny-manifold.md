@@ -29,6 +29,12 @@ citations:
     authors: Parks et al.
     year: 2022
     url: https://gtdb.ecogenomic.org/
+replications:
+  - who: Green & Yukich — "(Re)Finding A Phylogenetic Manifold In Evo2"
+    url: https://website-co6.pages.dev/writings/evo2/
+    model: Evo 2 7B, layer 24, 2,458 species
+    outcome: partial
+    note: The curved manifold is found qualitatively, but the correlations are much weaker (flat-subspace r = 0.504 on training clades, vs 0.98 reported).
 ---
 
 ## In plain words
@@ -43,10 +49,11 @@ the distance between two cities measured along the Earth's surface rather than t
 Embeddings at layer 24 of 32 are averaged over the last 2 kbp of random 4-kbp genome regions. A k-nearest-neighbour graph (K = 27, angular
 distance) gives geodesic distances that correlate roughly linearly with phylogenetic branch-length distance (GTDB, 120
 marker genes); Mycoplasmatales are the outlier. A learned flat ~10-dimensional "phylogeny subspace" predicts distances
-with r = 0.98 on training clades and ≈ 0.9 on held-out clades, capturing ~70% of variance — "flat structure plus
+with r = 0.98 on training clades and ≈ 0.9 on held-out clades, capturing ~70% of variance — "flat structure +
 ripples". The analysis is correlational (no interventions). The visualization is a simulation of the geodesic-vs-straight
 idea on a toy tree.
 
 ## Limitations
 
-- No code or data released; model size used is not stated; correlational only.
+- No code or data released; model size used is not stated ("layer 24 of 32" matches Evo 2 7B, which has 32 layers;
+  the 40B model has 50); correlational only. An open re-analysis (Green & Yukich) finds weaker correlations.

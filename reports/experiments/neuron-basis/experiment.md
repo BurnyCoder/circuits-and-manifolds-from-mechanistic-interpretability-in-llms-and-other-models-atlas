@@ -24,7 +24,7 @@ Qwen3-1.7B (28 layers × 6,144 neurons) on 48 × 512 WikiText-103 tokens. Per-to
 
 ## Interpretation
 
-In this dense model, Goodfire's rule at 92.2% sparsity costs much more than in their MoE: the claim is partial, since random neurons are far worse but the KL is above the threshold. ericzhou12's gentler rule gives a KL close to their reported value, so the gap with that replication comes from the selection rule. Zeroing only the strongest activations is catastrophic, confirming that the few large activations carry the computation. Most activations are gate-closed, as Goodfire found, but the top attributed cells are only modestly gate-open (fail).
+In this dense model, Goodfire's rule at 92.2% sparsity costs much more than in their MoE: the claim is partial, since random neurons are far worse but the KL is above the threshold. That comparison is harsher than Goodfire's: their 92.2% counts routed neurons only and leaves the 512-neuron shared expert untouched, so they keep 832 of 4,608 active neurons per token (81.9% zeroed). The audit row repeats the test at that matched sparsity (`kmatch_rel`, `kmatch_kl`). ericzhou12's gentler rule gives a KL close to their reported value, so the gap with that replication comes from the selection rule. Zeroing only the strongest activations is catastrophic, confirming that the few large activations carry the computation. Most activations are gate-closed, as Goodfire found. Our top-1% cell set (about 8,800 cells per sequence) is only modestly gate-open (fail against our ≥ 80% bar), but the bar came from Goodfire's top-100 sets; for their top-8,000 set they report about 51–57% gate-open, in line with ours, so this does not show a weaker pattern.
 
 ## Limitations
 

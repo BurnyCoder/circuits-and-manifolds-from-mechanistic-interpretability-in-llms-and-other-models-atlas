@@ -14,7 +14,7 @@ https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretab
 | Full runs: all 26 recomputed / re-aggregated entries | ✅ results in `results/`; scoreboard in README and experiments.md |
 | Experiment reports + learnings for every entry | ✅ |
 | Closed-model redraws (7) | ✅ |
-| Model Explorer (General neural network / LLM / transformer views + 20 models) | ✅ |
+| Model Explorer (General neural network / LLM / transformer views + 15 models) | ✅ |
 | Hugging Face collection (grokking ×3, Mess3, world model) | ✅ |
 | RunPod paper-scale tier (≤ $20) | ⏳ launcher and spend guard ready; needs `RUNPOD_API_KEY` in `.env` |
 | Fact-check, adversarial methods review in `reports/reviews/` | ✅ done; controls fixed (random-init, norm-matched, label-shuffled, untrained encoder, random channels) and 8 entries rerun |

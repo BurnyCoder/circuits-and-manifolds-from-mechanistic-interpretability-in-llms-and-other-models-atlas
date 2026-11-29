@@ -1,6 +1,6 @@
 // Linebreaks in Claude 3.5 Haiku (Gurnee et al. 2025) — three live simulations of the published mechanism (not model
 // data): (1) place-cell-like count features with dilating receptive fields, (2) the paper's particle model of why the
-// count manifold ripples (points on an n-sphere attract their neighbours and repel the rest; Fig. 13), (3) a boundary
+// count manifold ripples (points on an n-sphere attract their neighbours and repel the rest; Fig. 12 of arXiv v1), (3) a boundary
 // head's QK map rotating the count manifold onto the line-width manifold with an offset ε.
 import * as d3 from 'd3'
 import { useEffect, useMemo, useState } from 'react'
@@ -128,7 +128,7 @@ export default function LinebreaksClaude(_: VizProps) {
             The paper's packing argument, running live: 60 points (counts) on a sphere in {dim} dimensions try to be similar to
             counts within ±{zone} and orthogonal to all others. With few dimensions this cannot be met exactly; the best fit is a
             curve that <b>ripples</b>, and its similarity matrix “rings” (similarity dips below zero, then rises again), as in
-            Claude. Fewer dimensions → stronger ringing.
+            Claude. More dimensions or a narrower similarity zone → more curvature and stronger ringing (Gurnee et al. §2.5).
           </HowTo>
           <div className="viz-controls">
             <label>

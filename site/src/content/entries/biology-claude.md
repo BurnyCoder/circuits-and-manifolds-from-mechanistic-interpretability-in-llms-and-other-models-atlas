@@ -7,7 +7,7 @@ models: [Claude 3.5 Haiku]
 fidelity: redrawn
 evidence: causal
 order: 205
-summary: Anthropic traced how Claude plans rhymes, chains facts, adds numbers, recognises entities and gets jailbroken — interactive redraws of eight case studies.
+summary: Anthropic traced how Claude plans rhymes, chains facts, adds numbers, recognises entities and gets jailbroken — interactive redraws of eight of the paper's ten case studies.
 viz: biology-claude
 locations:
   - { model: claude-3.5-haiku, part: band, depth: [0, 100], label: case-study attribution graphs span the whole model (cross-layer transcoder replacement) }
@@ -40,8 +40,8 @@ replications:
   - who: Ferrando et al. — "Do I Know This Entity?"
     url: https://arxiv.org/abs/2411.14257
     model: Gemma-2 + Gemma Scope SAEs
-    outcome: replicated
-    note: Known- and unknown-entity latents causally steer refusing vs hallucinating, mirroring the "can't answer" default circuit.
+    outcome: partial
+    note: Prior work (2024) that the Biology paper calls related, not a replication: known- and unknown-entity directions in Gemma-2 steer refusing vs hallucinating via attention heads. In Claude, activating unknown-name features did not produce a refusal on the Michael Jordan prompt.
 ---
 
 ## In plain words

@@ -36,7 +36,7 @@ replications:
     url: https://github.com/BurnyCoder/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/blob/main/src/atlas/entries/world_model.py
     model: conv encoder + GRU world model (64×64), trained here
     outcome: ours
-    note: Same architecture and data recipe at lower resolution, with an auxiliary frame decoder for visualization and an untrained-encoder control.
+    note: Same architecture and data recipe at lower resolution, with an auxiliary current-frame decoder (also a training loss) and an untrained-encoder control.
 ---
 
 ## In plain words
@@ -58,7 +58,10 @@ anchor pairs, vs r = 0.06 for activation-space chords).
 **What we measured** ({{n_frames}} frames from 100 rollouts):
 
 - Linear probes read position with $R^2$ = {{r2_position}} and velocity with {{r2_velocity}} (untrained encoder: position
-  {{r2_position_untrained}}).
+  {{r2_position_untrained}}). The paper reports velocity $R^2$ ≈ 0.90 from its single-frame latent (App. B.1),
+  presumably because under its policies velocity is predictable from position; why ours is so much lower is not
+  known. The recurrent (GRU) state carries velocity after training ({{r2_velocity_gru}} vs
+  {{r2_velocity_gru_untrained}} untrained).
 - Distances along the spline track position differences with r = {{r_arc}} (95% CI over rollouts {{r_arc_lo}}–{{r_arc_hi}});
   straight-chord distances give r = {{r_chord}}.
 - Control added after the methods review: the same analysis on the **untrained** encoder gives r = {{r_arc_untrained}}
@@ -71,5 +74,7 @@ anchor pairs, vs r = 0.06 for activation-space chords).
 
 ## Limitations
 
-- 64×64 frames and our own training run; the auxiliary current-frame decoder (for visualization) is our addition. The
-  slant-rhyme manifold from the same essay is not reproduced (pipeline unpublished).
+- 64×64 frames and our own training run. The auxiliary current-frame decoder is our addition, and its reconstruction
+  loss is part of training, so our encoder is partly an autoencoder (the paper supervises next-frame prediction only).
+  The spline uses quantile bins and no weighting (the paper: 100 position bins, weighted by √count). The slant-rhyme
+  manifold from the same essay is not reproduced (pipeline unpublished).

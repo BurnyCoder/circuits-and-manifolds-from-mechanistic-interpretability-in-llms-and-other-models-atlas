@@ -7,12 +7,11 @@ models: [Gemma-2-2B]
 fidelity: replicated
 evidence: mixed
 order: 200
-summary: Feature-level causal graphs of single predictions — multi-hop facts, shared multilingual concepts, rhyme planning — on an open model. Our pre-stated re-check finds multilingual middle-layer sharing well above unrelated graphs, but the two-hop path is not specific to the intermediate concept.
+summary: Feature-level causal graphs of single predictions — multi-hop facts, shared multilingual concepts, a rhyme lookup — on an open model. Our pre-stated re-check finds multilingual middle-layer sharing well above unrelated graphs; the two-hop specificity test fails, but it could not discriminate (a p-value floor and tied path scores), so the question needs interventions.
 viz: attribution-graph
 data: attribution-graphs.json
 locations:
   - { model: claude-3.5-haiku, part: band, depth: [0, 100], label: attribution graphs over a cross-layer transcoder replacement model (Ameisen et al.; Lindsey et al.) }
-  - { model: qwen3-1.7b, part: mlp, layer: 14, label: transcoder features replace MLPs (circuit-tracer supports Qwen3) }
 tags: [circuit tracing, transcoders, multi-hop reasoning, multilingual, planning]
 related: [biology-claude, ioi, greater-than]
 citations:
@@ -56,7 +55,7 @@ replications:
     note: Two-hop recall (with a Dallas → Austin shortcut) and language-agnostic multilingual circuits replicate on Gemma-2-2B. Rhyme features are found but match the rhyme imperfectly, and planning was not tested. Addition graphs show lookup-table features and do not recover the helix (the authors suspect transcoders).
   - who: Jacopin — planning on open models
     url: https://arxiv.org/abs/2609.18440
-    model: four open models (0.6–2.6B) × six transcoders
+    model: seven model × transcoder cells (four open models, 0.6–2.6B; six cross-layer transcoders)
     outcome: partial
     note: The planning "shape" replicates but the plan sits at the final prompt token, not the newline; steering at the newline barely changes the rhyme.
 ---
@@ -92,15 +91,19 @@ features are grouped into human-labelled supernodes. Hypotheses read off a graph
 
 **Confirmatory tests** (pre-stated 2026-11-28 after the methods review flagged the two rows above as post-hoc):
 
-- *Is the two-hop path specific to the intermediate?* No. When the labels of all feature groups are randomly permuted,
-  a randomly labelled group carries a path at least as strong as the "intermediate" one often enough that the
-  permutation p-values are {{label_null_p}}. The path is specific (p < 0.05) in {{two_hop_specific}} of 3 graphs.
-  Paths through wrong intermediates were found in {{wrong_paths_found}} of {{wrong_paths_total}} checks, but that
-  mostly means those labels do not occur in these graphs. The path check shows that strong positive paths run from
-  the city to the answer; it does not show that they run through the state or country concept in particular.
+- *Is the two-hop path specific to the intermediate?* The pre-stated test fails: label-permutation p-values are
+  {{label_null_p}}, so the path is "specific" (p < 0.05) in {{two_hop_specific}} of 3 graphs. But the test could not
+  discriminate. The Dallas graph has only 8 labelled groups, so its permutation p cannot fall below about 1/8; there
+  the Texas group actually carries the strongest path of all 8 groups. In the Oakland and Shanghai graphs our path
+  score (the weakest edge along the path) ties across groups that share a bottleneck edge, and generic location
+  features tie with or beat the intermediate. Paths through wrong intermediates were found in {{wrong_paths_found}} of
+  {{wrong_paths_total}} checks, but none of those labels occurs in these graphs, so that half of the test was empty.
+  Whether the path runs through the state or country concept needs interventions (inhibit it and check the answer).
 - *Is the middle-layer overlap specific to the multilingual graphs?* Yes. Three unrelated graphs (Dallas, addition,
   Michael Jordan) share {{overlap_ctrl_middle|pct}} of their middle-layer features, against {{overlap_middle|pct}} for
-  the three antonym graphs. One graph per language, so this is still n = 1 per condition.
+  the three antonym graphs. One graph per language, so this is still n = 1 per condition, and the control graphs do
+  not share the antonym template: several shared middle features fire on the shared quote token, so part of the
+  overlap may be template, not concept (a same-template, different-concept control would separate the two).
 
 ## Limitations
 
@@ -108,5 +111,9 @@ features are grouped into human-labelled supernodes. Hypotheses read off a graph
   interventions. Two-hop "intermediate concept" matching uses Neuronpedia's automatic feature labels.
 - Attribution graphs explain one prompt at a time, through a replacement model; QK (attention-pattern) mechanisms are
   not explained.
+- The "rabbit / habit" graph is a chat-style rhyme lookup ("One word that rhymes with rabbit is"), not a poem-planning
+  graph; planning was not tested on this model here.
+- Our path score is the weakest edge along the path (a bottleneck); Ameisen et al. define path influence as a product
+  of edge weights.
 - See the separate "Biology of an LLM (Claude 3.5 Haiku)" entry for the original case studies and their intervention
   results.

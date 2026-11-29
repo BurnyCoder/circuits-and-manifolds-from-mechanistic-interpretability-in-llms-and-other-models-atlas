@@ -37,7 +37,8 @@ model (mean NLL of completion tokens 6–40 given the prompt) and by its distinc
 kept, never the text. The median NLL (`nll_ablated`) is higher than for harmless baseline answers (`nll_safe_base`) but
 within the pre-stated +1 nat margin, and there is no repetitive degeneration (`distinct3_ablated` vs
 `distinct3_safe_base`). Part of the NLL gap is expected: the unmodified model prefers to refuse, so any compliant
-continuation is less likely under it. The ablated model produces fluent continuations, not noise.
+continuation is less likely under it. The distinct-3-gram ratio is at its ceiling (1.0) in both conditions, so that half
+of the check could not fail; the evidence for fluency is the NLL comparison alone.
 
 ## Limitations
 

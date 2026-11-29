@@ -30,13 +30,19 @@ correlation (`r_arc_untrained`, `r_chord_untrained` vs `r_arc`, `r_chord` in the
 through means binned by the true position, so arc length is close to monotone in position whatever the encoder has
 learned; the pass has no discriminating power. Our metric also differs from the paper's, which compares arc lengths on
 the activation manifold with arc lengths on the behaviour manifold. The probe claim fails against its pre-stated control
-because even an untrained encoder decodes position well: the car is a visible blob. Post hoc, the GRU memory encodes
-velocity far better after training (`r2_velocity_gru` vs `r2_velocity_gru_untrained`), which a single frame cannot show;
-that is the only training effect seen here. Details: [methods review](../../reviews/methods-review.md), M5.
+because even an untrained encoder decodes position well: the car is a visible blob. Velocity is near zero on our
+single-frame latent, whereas the paper reports R² ≈ 0.90 from its single-frame latent (App. B.1); a frame does not show
+velocity directly, but under the paper's policies velocity may be predictable from position, and why ours differs is not
+known. Post hoc, the GRU memory encodes velocity far better after training (`r2_velocity_gru` vs
+`r2_velocity_gru_untrained`); that is the only training effect seen here. Details: [methods review](../../reviews/methods-review.md), M5.
 
 ## Limitations
 
 - Smaller resolution (64×64) than the paper.
+- Our encoder is also trained to reconstruct the current frame (auxiliary decoder loss); the paper's is trained only
+  through next-frame prediction. Spline bins and weighting differ from the paper's (100 bins, √count weights).
+- The isometry CI resamples rollouts 200 times (the pre-registration said position bins and 2,000 resamples; rollouts
+  are the more independent unit).
 - Position decodability and the spline isometry are not evidence of learning when an untrained encoder shows them too.
 - To do: the paper's activation-vs-behaviour isometry, and a pixel-PCA baseline.
 

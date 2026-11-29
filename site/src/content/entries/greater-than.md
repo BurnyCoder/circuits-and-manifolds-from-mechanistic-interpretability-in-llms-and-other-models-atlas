@@ -7,7 +7,7 @@ models: [GPT-2 small]
 fidelity: recomputed
 evidence: causal
 order: 27
-summary: '"The war lasted from 1732 to 17…" — attention heads move the start year to the end, and MLPs 8–11 turn it into "any year after 32".'
+summary: '"The war lasted from 1732 to 17…" — attention heads move the start year to the end, and MLPs 9–11 (fed by MLP 8) turn it into "a year after 32".'
 viz: greater-than
 data: greater-than.json
 locations:
@@ -51,23 +51,26 @@ replications:
     url: https://www.goodfire.ai/research/replicating-circuit-tracing-for-a-simple-mechanism
     model: GPT-2 small + cross-layer transcoder
     outcome: partial
-    note: Finds greater-than features plus parity and multiple-of-5 features, but the top features' logit attributions barely depend on the start year, unlike Hanna et al.'s MLP neurons; one feature does the inverse (promotes small years).
+    note: Finds greater-than features plus parity and multiple-of-5 features; the top features show much less dependence on the start year than Hanna et al.'s MLP neurons, while other features are year-specific; one feature does the inverse (promotes small years).
 ---
 
 ## In plain words
 
 Give GPT-2 small "The war lasted from the year 1732 to the year 17" and it bets on years after 32. Hanna et al. found
 how: a few attention heads at the final position look back at the start year's two digits ("32") and copy that
-information forward; then MLPs in layers 8–11 turn "the start was 32" into "boost 33, 34, … 99 and suppress 00–32". In
-the heatmap this is a sharp edge along the diagonal: probability mass sits to the right of the start year.
+information forward; then MLPs in layers 9–11, fed by MLP 8, turn "the start was 32" into "boost the years just after 32
+and suppress 00–32". In the heatmap this is a sharp edge along the diagonal: probability mass sits to the right of the
+start year (and fades again 15–20 years later).
 
 ## How it works (technical)
 
 The task metric is the probability difference
 $\text{PD} = \sum_{y > YY} p(y) - \sum_{y \le YY} p(y)$ over the 100 two-digit continuations (paper: 81.7%). Path
 patching from a corrupted prompt with start year "01" isolates heads 5.1, 5.5, 6.9, 7.10, 8.8, 8.11 and 9.1 (moving YY
-to the END position) and MLPs 8–11, whose logit-lens outputs form an upper-triangular pattern; the circuit alone keeps
-89.5% of PD.
+to the END position) and MLPs 8–11: MLPs 9–11 compute greater-than directly (upper-triangular logit-lens patterns), while
+MLP 8 contributes mostly indirectly, through the later MLPs (§3.3, §4); the circuit alone keeps 89.5% of PD. Our p(y) is
+renormalised over the 100 year tokens; the paper's code uses the full-vocabulary softmax (audit row: {{pd_raw|pct}} that
+way, with {{year_mass|pct}} of the probability on year tokens).
 
 **What we measured** ({{n_prompts}} prompts, {{n_years}} start years 1702–1798):
 

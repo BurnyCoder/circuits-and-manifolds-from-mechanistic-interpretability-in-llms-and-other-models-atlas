@@ -32,8 +32,12 @@ on newlines exactly where the text breaks. Decodability is not specific to the s
 count at least as well as Qwen3-1.7B. The margins are thin: claim 1 passes with best-layer R² a few hundredths above
 0.70 on an erratic layer profile, and claim 3 fails by less than 0.01, so both are within noise and the verdict layer
 is the argmax of test R². Claim 2 fails clearly: the per-count means are not as compact as Claude's (6 PCs hold much
-less than 95%). The steady rotation of the leading PCs is consistent with the open replication's helix (T-Tech, period
-~155 characters), which also did not find Claude's very-early peak. Details: [methods review](../../reviews/methods-review.md), M9.
+less than 95%). That does not match the open replication either: T-Tech's open models put 96.6–98.7% in PC1–6 (81.7%
+for GPT-2) at a fixed 150-character width, while our documents are wrapped at mixed widths (40–150), which mixes width
+information into the per-count means. The fail may therefore come from our pipeline rather than the model (untested).
+The steady rotation of the leading PCs (1.93°/character) matches T-Tech's Qwen3-8B turn of 1.90° per step; their
+~155-character period and our ~186 differ mostly by estimation method. T-Tech also did not find Claude's very-early
+peak. GPT-2 small decodes the count far better here than in T-Tech's results (0.36), for reasons not tested. Details: [methods review](../../reviews/methods-review.md), M9.
 
 **Confirmatory re-tests (pre-stated 2026-11-28): both partial (inconclusive).** On 400 fresh WikiText paragraphs (none
 used by the main run), with the layer chosen on validation documents and a bootstrap over the test documents, the

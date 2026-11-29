@@ -48,7 +48,11 @@ pretrained configs set `init_weights=False`); properly initialised, it reaches a
 decodable from token and position embeddings alone. The trained model still beats it by more than 25 points, so the
 verdict is unchanged. Editing the board representation halves the disagreement
 with the edited board's legal moves while a random direction changes nothing; the effect is clearly causal but weaker
-than Li et al.'s (their error 0.10 vs 2.72), probably because we edit one layer with a simple linear flip.
+than Nanda et al.'s linear addition at every layer (error 0.10 vs 2.72, their Table 2) and Li et al.'s gradient edit
+(0.12 vs 2.68, Fig. 3), most likely because we edit a single layer. Nanda et al. show linear vector addition at every
+layer works as well as gradient editing, so the gap is the number of layers, not linear vs gradient. Our random-init
+control (about 72% probe accuracy) is well above Nanda et al.'s randomized-model probe (34–37%) and their
+probabilistic baseline (62%); the pass holds either way.
 
 ## Deviations from the paper
 

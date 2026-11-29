@@ -26,15 +26,18 @@ Do solid colours occupy a 3-D, HSL-like subspace of the FLUX.1 VAE latent (Pach 
 
 Both claims pass. Claim 1 is weakly discriminating: a family of inputs with three parameters (hue, saturation,
 lightness) is expected to occupy few dimensions in any smooth encoder, and noise images are an easy contrast. Claim 2
-is the real test: the three axes line up with lightness, hue and saturation, which makes the HSL bicone of the paper.
+lines the three axes up with lightness, hue and saturation, the HSL bicone of the paper; but see the RGB baseline below.
 
 **Confirmatory control (pre-stated 2026-11-28): pass.** A randomly initialised VAE with the same architecture
 (diffusers `AutoencoderKL.from_config`, weights checked non-constant) scores far lower on the weakest bicone
-correlation (`rand_min_r` vs `min_r`), so the structure is learned. The reported linear-RGB baseline (PCA of the colour
-values themselves) aligns lightness and chroma almost perfectly but not hue (`rgb_r_light`, `rgb_r_hue`, `rgb_r_sat`).
-Its hue score depends on the sample: in the 120-colour smoke run the RGB baseline scored high on all three, and with
-400 colours PC1 tilts off the grey axis and the hue angle breaks down. The trained VAE's hue circle is stable across
-both sample sizes.
+correlation (`rand_min_r` vs `min_r`), so the trained VAE has the structure and an untrained one does not. The reported
+linear-RGB baseline (PCA of the colour values themselves) aligns lightness and chroma almost perfectly (`rgb_r_light`,
+`rgb_r_sat`). Its low circular hue correlation (`rgb_r_hue`) was an artefact of the Jammalamadaka coefficient, which is
+unstable when hue is spread evenly around the circle: the independent audit (2026-11-29) re-ran the RGB baseline with
+other seeds (0.98–0.997) and with a rotation- and reflection-invariant measure (`rgb_r_hue_inv`, about 1.0), and PC1 of
+RGB is the grey axis. The HSL bicone is therefore the geometry of RGB itself, and "the subspace is HSL-like" says that
+the trained VAE maps solid colours close to affinely from RGB. (An earlier version of this report said the RGB hue
+angle breaks down at 400 colours and the VAE does more than copy RGB; both statements were wrong.)
 
 ## Limitations
 

@@ -1,11 +1,11 @@
 [
  {
   "claim": "The world model's latents encode the car's state",
-  "published": "linear probes: position R\u00b2 \u2248 0.95, velocity \u2248 0.90 (Wurgaft et al. App. B)",
+  "published": "linear probes on the single-frame encoder latent: position R\u00b2 \u2248 0.95, velocity \u2248 0.90 (Wurgaft et al. App. B.1)",
   "ours": "position R\u00b2 1.00, velocity 0.06 (untrained encoder: position 0.97)",
   "criterion": "position R\u00b2 \u2265 0.8 and \u2265 0.2 above the untrained encoder",
   "verdict": "fail",
-  "note": "the frame-encoder latent sees one frame, which cannot show velocity; the velocity probe on the recurrent (GRU) state is in the summary (r2_velocity_gru)"
+  "note": "the fail comes from the pre-stated control: an untrained encoder already decodes position (the car is a visible blob). Velocity, not part of the criterion, is near zero on our single-frame latent, while the paper reports R\u00b2 \u2248 0.90 from its single-frame latent (Wurgaft et al. App. B.1): unexplained"
  },
  {
   "claim": "Distances along the manifold match distances in the world; straight lines don't",

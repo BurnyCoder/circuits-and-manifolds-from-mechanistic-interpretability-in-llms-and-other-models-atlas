@@ -69,7 +69,7 @@ const CASES: Record<string, Case> = {
       { label: 'none', result: '…like a starving rabbit' },
       { label: 'suppress the "rabbit" plan', result: 'line ends with "habit"' },
       { label: 'inject "green" at the newline', result: 'line ends with "green"' },
-      { label: 'inject "rabbit" (25 poems)', result: 'lines end with the injected word ~70% of the time' },
+      { label: 'inject a planned word, e.g. "rabbit" or "green" (25 poems)', result: 'lines end with the injected word ~70% of the time' },
     ],
     finding: 'Candidate rhyme words are active at the newline before the line is written: the model plans ahead.',
   },
@@ -102,7 +102,7 @@ const CASES: Record<string, Case> = {
   multilingual: {
     title: 'Multilingual concepts',
     anchor: '#dives-multilingual',
-    prompt: 'The opposite of "small" is "  /  Le contraire de « petit » est «  /  小的反义词是 "',
+    prompt: 'The opposite of "small" is "  /  Le contraire de "petit" est "  /  "小"的反义词是"',
     nodes: [
       { id: 'en', label: 'English input', kind: 'token', x: 0.12, y: 0.88 },
       { id: 'fr', label: 'French input', kind: 'token', x: 0.45, y: 0.88 },
@@ -128,7 +128,7 @@ const CASES: Record<string, Case> = {
       { label: 'swap the operation (antonym → synonym)', result: 'synonym, in the same language' },
       { label: 'swap the language features', result: 'same concept, other language' },
     ],
-    finding: '20 of 27 features in the core circuit are shared across English, French and Chinese; language-specific features act mostly at input and output, and English acts as a default.',
+    finding: '20 of the 27 features in the multilingual nodes are active on all three prompts (10 of 27 survive pruning in all three graphs); language-specific features act mostly at input and output, and English acts as a default.',
   },
   hallucination: {
     title: 'Known entities and hallucinations',

@@ -8,7 +8,7 @@
  },
  {
   "claim": "The embedding is sparse in the Fourier basis",
-  "published": "W_E has ~6 non-negligible frequencies of 56 (\u00a75.1)",
+  "published": "W_E has ~6 non-negligible frequencies of 56 (\u00a74.1, Fig. 3)",
   "ours": "\u2264 4 frequencies carry 90% of \u2016W_E\u2016\u00b2 (worst seed)",
   "criterion": "\u2264 10 frequencies carry 90% of the norm in every seed",
   "verdict": "pass"
@@ -22,14 +22,14 @@
  },
  {
   "claim": "The key frequencies are causally necessary",
-  "published": "ablating key frequencies destroys performance; other frequencies don't matter (\u00a75.2, Fig. 6)",
+  "published": "ablating key frequencies destroys performance; ablating the others slightly improves loss (\u00a74.4, Fig. 6; ablation in the logits)",
   "ours": "test acc 1.000 \u2192 0.012 (key removed) vs 1.000 (random removed)",
   "criterion": "key removal \u2192 < 20% acc; random removal \u2192 > 90%",
   "verdict": "pass"
  },
  {
   "claim": "Weight decay is needed for grokking",
-  "published": "no grokking without regularization in this setup (\u00a75.3 / App.)",
+  "published": "no grokking without regularization in this setup (\u00a75.3, App. D.1)",
   "ours": "wd=0: final train 1.000, test 0.033 after 40000 epochs",
   "criterion": "wd=0 test accuracy stays < 50%",
   "verdict": "pass"

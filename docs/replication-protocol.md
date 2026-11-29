@@ -11,9 +11,10 @@ How every 🟢 *recomputed* entry turns a published claim into a verdict.
    `planned-runs.md`. Criteria are deliberately coarse ("> 2× the control",
    "≥ 8 of 10 neurons") because our models, prompts and sample sizes differ from the papers'. They test whether the
    *phenomenon* holds, not whether a decimal matches.
-3. **Controls.** Every causal claim gets a matched random control: random heads of the same count, random directions
-   of the same norm, shuffled labels, or a random-initialised model. Every probe claim gets a random-init or
-   shuffled-label baseline.
+3. **Controls.** Causal claims get a matched random control where one is natural: random heads of the same count,
+   random directions of the same norm, shuffled labels, or a random-initialised model. Probe claims get a random-init
+   or shuffled-label baseline. Exceptions without a control row: stories-in-space row 1 (probe), the induction
+   previous-token ablation and the IOI negative-name-mover DLA (independent audit, 2026-11-29).
 4. **Uncertainty.** Rates carry Wilson 95% intervals (`atlas.common.stats.wilson_ci` / `rate_str`). Means, R² values
    and differences carry 95% percentile-bootstrap CIs (2,000 resamples) over the independent unit: prompts, steering
    paths (clustered by source prompt), documents, stories, games, rollouts, or seeds × instances
@@ -36,7 +37,7 @@ How every 🟢 *recomputed* entry turns a published claim into a verdict.
 
    - **Confirmatory rows** (claim text starts with "Confirmatory:"): a new pre-stated test of a claim whose earlier
      row was weak, post-hoc or noisy, written into `planned-runs.md` and pushed before it ran (review follow-ups,
-     2026-11-28: commit `3090314`). Where the earlier analysis had already seen the data, the confirmatory test uses
+     2026-11-28: commit `3090314`; the J-lens test in `8d1376e`). Where the earlier analysis had already seen the data, the confirmatory test uses
      fresh data (new documents, stories, prompts or seeds) or a new control. These rows count in the tally; the
      earlier rows keep their own verdicts and flags.
 
@@ -60,3 +61,15 @@ How every 🟢 *recomputed* entry turns a published claim into a verdict.
   noise. The confirmatory linebreak and stories rows choose the layer on validation groups of fresh data instead.
 - Several claims per entry and many entries: we do not correct for multiple comparisons. Verdicts are descriptive
   replication checks, not hypothesis tests with a family-wise error guarantee.
+- Best-of-several selection without correction (independent audit, 2026-11-29): calendar causal row (7 layers),
+  J-lens swap rows (best swap layer), manifold-steering rows 1–2 (best layer ratio), number-helix patching row (4
+  layers), calculator-probes rows 1–2 (layer chosen by a statistic that favours the hypothesis), linebreak and stories
+  row 1 (layer chosen on the test set). The confirmatory rows fix this for linebreak and stories.
+- Criterion sensitivity: some pre-stated tests could not have detected the claimed effect or could not fail. Examples:
+  belief-fractal (R² near ceiling for the untrained control), number-helix row 1 (a global top-4 that counts
+  low-frequency periods), the attribution-graph label-permutation null (a p floor of about 1/8 in the Dallas graph),
+  the block-sparse shuffled-orientation null (cannot fail by construction), the refusal distinct-3 check (at ceiling).
+  These are marked with notes in the verdict tables; a fail there is not evidence against the paper.
+- Clustered samples treated as independent: ActAdd's and SAE-features' Wilson intervals count completions from only
+  three prompts as independent, so they are too narrow.
+- Coarse permutation nulls: emotions (20 permutations), block-sparse (50) and calculator-probes (200, so p ≥ 1/201).

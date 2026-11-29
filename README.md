@@ -17,8 +17,8 @@ exceptions; those rows are flagged post-hoc and not counted).
   and say honestly when a finding did not hold up.
 - **For experts.** Each 🟢 entry re-tests a paper's central claims on open models (GPT-2, Pythia, Qwen3/Qwen2.5,
   TransformerLens toy models, Othello-GPT, InceptionV1, FLUX VAE, models trained here). The tests use matched controls
-  (random heads/directions, shuffled labels, random-init models), and most verdict rows report Wilson or bootstrap 95%
-  CIs.
+  (random heads/directions, shuffled labels, random-init models). Rows about rates and per-example means report Wilson
+  or bootstrap 95% CIs (about a third of all rows; single-number geometry rows mostly have none).
   Each claim gets a pass / partial / fail verdict against a criterion in
   [`reports/planned-runs.md`](reports/planned-runs.md). An adversarial methods review
   ([`reports/reviews/methods-review.md`](reports/reviews/methods-review.md)) found that some analyses were changed
@@ -31,7 +31,7 @@ exceptions; those rows are flagged post-hoc and not counted).
 **Motivation.** Interpretability results are scattered across blog posts, Distill articles, Transformer Circuits
 papers, arXiv and LessWrong. Many have never been re-run outside the original lab, and many concern closed models.
 Prior collections (e.g. [Neuronpedia](https://www.neuronpedia.org/),
-[Transformer Circuits](https://transformer-circuits.pub/), the [ARENA](https://arena-chapter1-transformer-interp.streamlit.app/)
+[Transformer Circuits](https://transformer-circuits.pub/), the [ARENA](https://learn.arena.education/)
 curriculum; see [`reports/state-of-the-art-review.md`](reports/state-of-the-art-review.md)) are either tool-centric or
 single-lab. The atlas puts circuits *and* geometry in one place. It labels fidelity explicitly
 (recomputed / replicated / redrawn) and reports replication verdicts, failures included.
@@ -135,8 +135,9 @@ are folded in below. Status of every review item: [`reports/reviews/response-to-
 - **The classic circuits replicate** on the open models they were found in:
   - induction heads, IOI, copy suppression, greater-than, grokking (3 seeds here; 11 companion seeds as a code-level
     cross-check), Othello-GPT and curve detectors.
-  - IOI's numbers land within sampling error of the paper's, and with the paper's (head, position) node definition the
-    circuit is just as faithful as with whole heads (confirmatory test). Greater-than faithfulness keeps all MLPs clean,
+  - IOI's baseline logit difference and IO-win rate land within sampling error of the paper's; its circuit is somewhat
+    more faithful than reported (93–95% vs 87%), also with the paper's (head, position) node definition (confirmatory
+    test). Greater-than faithfulness keeps all MLPs clean,
     so it is an upper bound.
   - The "random-init" controls of induction heads and Othello-GPT were all-zero networks until the review (a
     TransformerLens default). Properly initialised, the Othello control rises to about 72% probe accuracy, and both
@@ -185,12 +186,13 @@ are folded in below. Status of every review item: [`reports/reviews/response-to-
   - [J-lens](reports/experiments/jlens/experiment.md): concept swaps fail in Qwen3-1.7B with two implementations,
     matching an open replication that found no selectivity up to 9B.
   - [Emotions](reports/experiments/emotions/experiment.md): valence replicates strongly, but there is no arousal axis,
-    steering does not move preferences, and the "danger" signal in the Tylenol sweep rises almost as much when the
+    steering does not move preferences, and the "danger" signal in the Tylenol sweep also rises (about 70% as much, not significantly different) when the
     substance is sugar (confirmatory test partial).
   - [Stories in space](reports/experiments/stories-in-space/experiment.md): behaviour and activation geometry agree
     only weakly, also on fresh stories.
-  - [Linebreak manifold](reports/experiments/linebreak-manifold/experiment.md): the counting curve is far less compact
-    than Claude's.
+  - [Linebreak manifold](reports/experiments/linebreak-manifold/experiment.md): our counting curve is far less compact
+    than Claude's, but the open T-Tech replication (fixed line width) finds it compact, so this fail may come from our
+    mixed-width data.
   - [SAE manifolds](reports/experiments/sae-manifolds/experiment.md): dilution at large k reproduces, shattering at
     small k does not.
   - [Belief fractal](reports/experiments/belief-fractal/experiment.md) and
@@ -274,8 +276,9 @@ When you run `uv run python -m atlas.run --entries all`:
    - It writes `site/public/data/<slug>.json` (visualization payload + summary + verdict rows) and
      `results/<slug>/{metrics,replication}.json`.
 3. `uv run python -m atlas.report` rewrites the tables in this README and in `reports/experiments/` from `results/`.
-4. The site reads the JSON files at page load. The Markdown pages fill `{{templates}}` from the same summaries, so the
-   website, README and reports always show the same numbers.
+4. The site reads the JSON files at page load. The Markdown pages fill `{{templates}}` from the same summaries, so
+   templated numbers and generated tables agree everywhere. Display rounding can differ (the site keeps more digits
+   than the tables), and hand-written explanatory prose is checked against the results by audit, not by code.
 
 More detail is in [`docs/architecture.md`](docs/architecture.md),
 [`docs/replication-protocol.md`](docs/replication-protocol.md) and [`docs/adding-an-entry.md`](docs/adding-an-entry.md).
@@ -288,12 +291,12 @@ More detail is in [`docs/architecture.md`](docs/architecture.md),
 | Direct logit attribution, OV/QK circuit analysis | IOI, copy suppression | [Elhage et al. 2021](https://transformer-circuits.pub/2021/framework/index.html), [McDougall et al. 2023](https://arxiv.org/abs/2310.04625) |
 | Induction / prefix-matching scores | induction heads | [Olsson et al. 2022](https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html) |
 | Fourier analysis of modular arithmetic | grokking | [Nanda et al. 2023](https://arxiv.org/abs/2301.05217) |
-| Linear probes + probe-direction interventions | Othello-GPT, counting, world model | [Li et al. 2023](https://arxiv.org/abs/2210.13382), [Nanda, Lee, Wattenberg 2023](https://arxiv.org/abs/2309.00941) |
+| Linear probes + probe-direction interventions | Othello-GPT, counting, world model | [Li et al. 2023](https://arxiv.org/abs/2210.13382), [Nanda, Lee, Wattenberg 2023](https://arxiv.org/abs/2309.00941), [Gurnee et al. 2025](https://transformer-circuits.pub/2025/linebreaks/index.html) (counting), [Wurgaft et al. 2026](https://arxiv.org/abs/2605.05115) (world model) |
 | Synthetic-stimulus tuning curves, feature visualization | curve detectors | [Cammarata et al. 2020](https://distill.pub/2020/circuits/curve-detectors/), [Lucent](https://github.com/greentfrapp/lucent) |
 | Circular / helical representations | calendar circles, number helix | [Engels et al. 2024](https://arxiv.org/abs/2405.14860), [Kantamneni & Tegmark 2025](https://arxiv.org/abs/2502.00873) |
-| Attribution graphs (transcoders, circuit-tracer) | attribution graphs | [Ameisen et al. 2025](https://transformer-circuits.pub/2025/attribution-graphs/methods.html), [circuit-tracer](https://github.com/safety-research/circuit-tracer) |
-| Difference-of-means directions, directional ablation, activation addition | refusal, emotions, ActAdd | [Arditi et al. 2024](https://arxiv.org/abs/2406.11717), [Turner et al. 2023](https://arxiv.org/abs/2308.10248) |
-| Sparse autoencoders | SAE features, SAE manifolds | [Bloom 2024 (GPT-2 res-jb)](https://www.lesswrong.com/posts/f9EgfLSurAiqRJySD/open-source-sparse-autoencoders-for-all-residual-stream), [SAELens](https://github.com/jbloomAus/SAELens) |
+| Attribution graphs (transcoders, circuit-tracer) | attribution graphs | [Ameisen et al. 2025](https://transformer-circuits.pub/2025/attribution-graphs/methods.html), [circuit-tracer](https://github.com/decoderesearch/circuit-tracer) |
+| Difference-of-means directions, directional ablation, activation addition | refusal, emotions, ActAdd | [Arditi et al. 2024](https://arxiv.org/abs/2406.11717), [Turner et al. 2023](https://arxiv.org/abs/2308.10248), [Sofroniew et al. 2026](https://transformer-circuits.pub/2026/emotions/index.html) (emotions) |
+| Sparse autoencoders | SAE features, SAE manifolds | [Bloom 2024 (GPT-2 res-jb)](https://www.lesswrong.com/posts/f9EgfLSurAiqRJySD/open-source-sparse-autoencoders-for-all-residual-stream), [SAELens](https://github.com/decoderesearch/SAELens), [Bhalla et al. 2026](https://arxiv.org/abs/2604.28119) (SAE manifolds) |
 | Jacobian lens | J-lens | [Gurnee et al. 2026](https://transformer-circuits.pub/2026/workspace/index.html) |
 
 The literature reviews ([`reports/literature-review.md`](reports/literature-review.md),
@@ -330,8 +333,8 @@ The literature reviews ([`reports/literature-review.md`](reports/literature-revi
 
 Python 3.12 with [uv](https://docs.astral.sh/uv/) · PyTorch 2.11 (CUDA 12.8) ·
 [TransformerLens](https://github.com/TransformerLensOrg/TransformerLens) 3.9 ·
-[SAELens](https://github.com/jbloomAus/SAELens) 6 · Hugging Face transformers 5 / diffusers ·
-[circuit-tracer](https://github.com/safety-research/circuit-tracer) · [Lucent](https://github.com/greentfrapp/lucent) ·
+[SAELens](https://github.com/decoderesearch/SAELens) 6 · Hugging Face transformers 5 / diffusers ·
+[circuit-tracer](https://github.com/decoderesearch/circuit-tracer) · [Lucent](https://github.com/greentfrapp/lucent) ·
 gymnasium · NumPy / scikit-learn. Site: Vite 8 · React 19 · TypeScript · D3 7 · Plotly · KaTeX · marked · Vitest ·
 GitHub Actions → GitHub Pages.
 

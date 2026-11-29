@@ -11,19 +11,22 @@ currently being predicted?
 
 ## Setup
 
-- **OV test:** effective embedding MLP0(W_E) of each of 5,000 frequent tokens → head OV → W_U; rank the effect on the
-  same token among all output logits (rank 1 = most negative). Statistic: % of tokens whose own logit is among the
-  10 most negative, and in the bottom 5%.
-- **QK test:** query W_U[t], keys MLP0(W_E[s]) for all s; % of t where s = t gets the highest score.
-- **Behaviour:** 8 natural prompts with a repeated token (e.g. "All's fair in love and"); direct effect of L10H7 on the
-  copied token's logit; zero-ablation of the head.
+- **OV test:** effective embedding (W_E + mean position + layer-0 self-attention + MLP0) of each of 5,000 token ids
+  (300–5,299) → head OV → W_U; rank the effect on the same token among all output logits (rank 1 = most negative).
+  Statistic: % of tokens whose own logit is among the 10 most negative, and in the bottom 5%.
+- **QK test:** query W_U[t], keys = effective embeddings of all s; % of t where s = t gets the highest score.
+- **Behaviour:** 8 natural prompts with a repeated token (e.g. "All's fair in love and", paper Fig. 1); direct effect of
+  L10H7 on the copied token's logit; zero-ablation of the head (the paper mean-ablates).
+- **Audit re-analysis (2026-11-29, post-hoc):** the same OV and QK statistics with the paper's code's effective embedding
+  (no positional term) over all 50,257 tokens.
 
 **Controls.** The same OV statistic for every other head in layers 10–11.
 
-**Why these settings.** The paper ranks within columns (for each output token, which source tokens suppress it); we
-rank within rows (for each attended token, which outputs it suppresses), the more direct reading of "suppresses what it
-attends to". The numbers are therefore comparable in kind but not identical; the criterion is relative to the other
-late heads to make it robust to this choice.
+**Why these settings.** The paper's matrix W_U·W_OV·MLP0(W_E) has source tokens as columns, and it ranks each column
+over output tokens: for each attended token, how strongly it suppresses itself. That is exactly our per-source-token
+ranking (an earlier version of this report called the two different; the independent audit corrected this). The real
+differences are the token sample (5,000 ids vs all) and the positional term in our effective embedding, which the audit
+row removes. The criterion is relative to the other late heads.
 
 ## Results vs published claims
 
@@ -39,8 +42,10 @@ late heads to make it robust to this choice.
 ## Interpretation
 
 L10H7's OV circuit is strongly self-suppressive and its QK circuit attends to predicted tokens, far above every other
-layer-10/11 head. Behaviourally, the head pushes down the copied token on all 8 hand-written prompts (no control token
-is measured), and zero-ablation raises that token's probability on only 5 of 8. One hypothesis, not tested here, is
+layer-10/11 head except 11.10 (IOI's second negative name mover, which the paper also finds partly copy-suppressive and
+which scores next-highest; `ctrl_top10_max`). Behaviourally, the head pushes down the copied token on all 8 hand-written
+prompts, and zero-ablation raises that token's probability on only 5 of 8 (13 of the 24 prompts in the confirmatory
+set). One hypothesis, not tested here, is
 that other components such as negative name mover 11.10 (which the paper also finds partly copy-suppressive)
 compensate.
 
@@ -54,7 +59,9 @@ quarter to a half of prompts.
 
 ## Deviations from the paper
 
-- Row- instead of column-ranking (see above); 5,000 instead of all tokens.
+- 5,000 token ids instead of all 50,257, and a mean positional embedding in the effective embedding (both removed in the
+  audit row). The ranking direction is the paper's (see above).
+- Zero-ablation instead of the paper's mean-ablation.
 
 ## Limitations
 

@@ -5,7 +5,8 @@ model (or a model trained here), compare our measurement with the paper's number
 in [`reports/planned-runs.md`](../planned-runs.md) that was meant to be written **before** the run. Rows whose analysis
 or criterion was chosen after results had been seen are marked **post-hoc** with the reason and are not counted
 (see the post-review section of planned-runs.md and [`../reviews/methods-review.md`](../reviews/methods-review.md)).
-Rows whose claim starts with "Confirmatory:" are re-tests pre-stated and pushed on 2026-11-28 (commit `3090314`)
+Rows whose claim starts with "Confirmatory:" are re-tests pre-stated and pushed on 2026-11-28 (commit `3090314`; the
+J-lens one in commit `8d1376e`)
 before they ran, with stronger controls, fresh data or more seeds; they are counted. Rows with a "CI rule" pass only if
 the whole 95% CI meets the threshold and are partial (inconclusive) if it straddles it. Per-experiment details are in
 `reports/experiments/<slug>/experiment.md` (setup, controls, results table, interpretation, deviations) and
@@ -61,7 +62,7 @@ from `results/<slug>/replication.json`. Do not edit it by hand.
 | Qwen2.5-1.5B-Instruct | 28-layer chat transformer | Alibaba Qwen | instruction following | refusal direction, stories in space |
 | GPT-2 XL | 48-layer transformer, d=1600 | OpenAI 2019 | next-token prediction | ActAdd steering |
 | Mess3 belief transformer | 4 layers, d=64 | **trained here** | next-token prediction on the Mess3 hidden Markov process | belief-state fractal |
-| FLUX.1-schnell VAE | convolutional autoencoder | Black Forest Labs | image reconstruction (latent space for diffusion) | colour bicone |
+| FLUX.1 VAE (`diffusers/FLUX.1-vae`, ungated copy) | convolutional autoencoder | Black Forest Labs | image reconstruction (latent space for diffusion) | colour bicone |
 | Mountain-car world model | conv encoder → GRU → conv decoder | **trained here** | next-frame prediction from rollouts of MountainCar-v0 | world model |
 
 ## Key terms (plain language)
@@ -81,8 +82,9 @@ from `results/<slug>/replication.json`. Do not edit it by hand.
   of interpretable features.
 - **Attribution graph:** for one prompt, the graph of direct effects between features, tokens and the output.
 - **Verdict:** ✅ the pre-stated criterion holds; 🟡 partial (some sub-criteria hold); ❌ fails. "Published" columns
-  quote the paper's number; "ours" are measured here, with 95% confidence intervals where computed (bootstrap for
-  induction heads, IOI and greater-than; Wilson intervals for rates in refusal and calendar circles).
+  quote the paper's number; "ours" are measured here, with 95% confidence intervals where computed (percentile or
+  cluster bootstrap for per-example means and R² values; Wilson intervals for rates, e.g. refusal, ActAdd, SAE
+  features, J-lens swaps, copy suppression and calendar circles). About a third of all rows carry a CI.
 - **Post-hoc row:** a check whose metric, layer, selection rule or criterion was fixed after its results were seen, or
   that never had a pre-stated criterion. Shown, not counted.
 - **Confirmatory row:** a new test of a claim, written down and pushed before it ran, usually because the earlier row was

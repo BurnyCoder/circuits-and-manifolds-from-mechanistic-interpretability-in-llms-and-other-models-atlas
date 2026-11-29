@@ -7,7 +7,7 @@ models: [TopK SAEs on synthetic manifolds (trained here)]
 fidelity: recomputed
 evidence: correlational
 order: 610
-summary: Goodfire report that sparse autoencoders capture curved concepts only when the sparsity matches the data, and otherwise shatter or dilute them. Our synthetic rerun, with 6 seeds per k, finds a modest but reproducible capture optimum at k = 6 and dilution at large k, but no shattering at small k.
+summary: Goodfire report that sparse autoencoders capture curved concepts only when the sparsity matches the data, and otherwise shatter or dilute them. Our synthetic rerun, with 6 seeds per k, finds a modest but reproducible capture optimum at k = 6 and dilution at large k; our simplified regime label finds no shattering at small k, which does not test the paper's shattering claim.
 viz: sae-manifolds
 data: sae-manifolds.json
 tags: [SAE, manifolds, shattering, dilution, synthetic benchmark]
@@ -35,7 +35,7 @@ citations:
 replications:
   - who: This atlas
     url: https://github.com/BurnyCoder/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/blob/main/src/atlas/entries/sae_manifolds.py
-    model: TopK SAEs on 16 synthetic manifolds
+    model: TopK SAEs on 48 synthetic manifold instances (8 types × 6 variants)
     outcome: ours
     note: Re-implemented synthetic benchmark (the official repo has no generator); simplified regime classification stated in the text. A confirmatory 6-seed sweep with held-out seeds tests the sparsity optimum.
 ---
@@ -45,7 +45,7 @@ replications:
 Sparse autoencoders (SAEs) break a model's activations into many single directions ("features"). But many concepts are
 curved — days of the week on a circle, colors on a cone. What does an SAE do with a circle? Goodfire built a clean test:
 hide circles, spheres, tori and Möbius strips in a 128-dimensional space, mix several at once, train SAEs, and look. They
-find three outcomes: **capture** (a manifold gets about as many atoms as its dimensions), **shattering** (many atoms,
+find three outcomes: **capture** (a manifold gets about as many atoms as its embedding dimension, e.g. 2 for a circle), **shattering** (many atoms,
 each covering a little patch — like place cells), and **dilution** (many broad, overlapping atoms). Here we rebuild the
 synthetic benchmark.
 
@@ -75,6 +75,14 @@ present:
 
 ## Limitations
 
-- Our regime rule (support size and spread) is a simplification of the paper's Ising-coupling analysis.
+- Our regime rule (support size and spread) is a simplification of the paper's Ising-coupling cohesion analysis. The
+  same rule labels 100% of instances "capture" at k = 3, where restricted $R^2$ is lowest, so "no shattering at small k"
+  is a property of our label, not a demonstrated property of the SAE.
+- Smaller training budget than the paper (App. E): 3,000 steps of 1,024 samples vs 10 epochs over 2 M samples
+  (≈ 19.5k steps), no dead-neuron reanimation term, k = 16 omitted from the grid, and 24,000 evaluation samples vs
+  1 M. Under-training and dead atoms are an alternative explanation for the missing shattering and the lower absolute
+  $R^2$.
+- The confirmatory bootstrap resamples seeds and instances as crossed factors (the same 48 instances in every seed;
+  a pigeonhole bootstrap, [Owen 2007](https://doi.org/10.1214/07-AOAS122)), not "seeds, then instances within seeds" as the pre-registration worded it.
 - One SAE type (TopK). The paper's LLM experiments (Llama-3.1-8B, five SAE families) are not
   reproduced — see the calendar-circles entry for how GPT-2's SAE latents tile the day circle.

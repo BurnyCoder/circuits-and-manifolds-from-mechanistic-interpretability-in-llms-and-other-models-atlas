@@ -7,11 +7,11 @@ models: [BSF / TopK SAE (trained here), InceptionV1]
 fidelity: recomputed
 evidence: correlational
 order: 620
-summary: Goodfire report that many concepts are small 2–4-dimensional subspaces that block-sparse featurizers capture whole. In our toy test blocks beat a TopK SAE clearly, also on superposed inputs; the InceptionV1 curve ring is not specific to curve neurons and is even stronger in an untrained network.
+summary: Goodfire report that many concepts are small 2–4-dimensional subspaces that block-sparse featurizers capture whole. In our toy test blocks beat our ReLU TopK SAE clearly, also on superposed inputs (an audit row repeats it against the paper's signed absolute-TopK baseline); the InceptionV1 curve ring is not specific to curve neurons and is even stronger in an untrained network.
 viz: block-sparse
 data: block-sparse-featurizers.json
 locations:
-  - { model: inceptionv1, part: stage, name: mixed3b, label: one block of curve responses covers all orientations (Fel et al. 2026) }
+  - { model: inceptionv1, part: stage, name: mixed3b, label: "curve-response ring analysed here (our choice of layer; Fel et al. study InceptionV1's curve detectors without naming a layer)" }
 tags: [block sparsity, SAE, vision, curve detectors, multidimensional features]
 related: [curve-detectors, sae-manifolds, colour-bicone]
 quote:
@@ -26,7 +26,7 @@ citations:
     venue: arXiv (CC BY 4.0)
     url: https://arxiv.org/abs/2606.25234
   - id: bsf-blog
-    title: Block-Sparse Featurizers (Neural Geometry series)
+    title: Uncovering Neural Geometry in Vision Models With Block-Sparse Featurizers (Neural Geometry series)
     authors: Goodfire
     year: 2026
     url: https://www.goodfire.com/research/bsf-vision
@@ -48,15 +48,19 @@ replications:
 Standard sparse autoencoders assume each concept is one direction that is either on or off. Fel et al. argue that most
 visual concepts are small subspaces instead — "where on the hand" or "which orientation" is a position inside the
 concept, not a separate concept. A block-sparse featurizer groups latents into blocks and switches whole blocks on or
-off, so one block can hold a whole little manifold. In InceptionV1 a single block covers every curve orientation, the
-same family of curve detectors described by the Distill Circuits thread.
+off, so one block can hold a whole little manifold. Fel et al. report that in InceptionV1 a single block covers every
+curve orientation, the same family of curve detectors described by the Distill Circuits thread; our controls below
+show that the ring measure we used for this also appears in an untrained network.
 
 ## How it works (technical)
 
 $z = \Pi_k(xW + b)$ keeps the top-$k$ blocks of size $b$ by $\lVert z_g\rVert_2$ and reconstructs $\hat x = \sum_g z_g D_g$, with
 no ReLU inside blocks (a ReLU would restrict each block to a cone). In the paper's toy setting a block-sparse featurizer
 recovers each concept with per-block $R^2$ 0.93–0.97 vs ≈ 0.53 for a TopK SAE; on DINOv3 the description length is
-minimized at block size 2–4.
+minimized at block size 2–4. Their TopK baseline is an absolute-TopK SAE (signed codes, a b = 1 vanilla BSF); ours
+applies a ReLU before top-k, which handicaps it on sphere-shaped concepts, so the audit row reruns the toy with the
+paper's baseline (absolute-TopK median R² {{abs_topk_r2_median}} isolated, {{abs_topk_sup}} superposed). Our toy has 32
+spheres and reports medians; the paper's has 128 mixed factors (half 1-D) and averages.
 
 **What we measured:**
 

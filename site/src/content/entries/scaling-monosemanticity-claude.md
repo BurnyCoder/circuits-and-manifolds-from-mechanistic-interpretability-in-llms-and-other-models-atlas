@@ -48,8 +48,9 @@ replications:
 Anthropic trained sparse autoencoders with up to 34 million features on Claude 3 Sonnet and found features for almost
 everything: famous landmarks, people, programming errors, sycophancy, deception, dangerous topics — often responding to
 the concept across languages and even images. Features also "split": one San Francisco feature in a small dictionary
-becomes many finer ones in bigger dictionaries. Turning a single feature up to ten times its normal maximum made Claude
-believe it was the Golden Gate Bridge ("Golden Gate Claude", a public demo in May 2024).
+becomes many finer ones in bigger dictionaries. In the paper, clamping a single feature to ten times its normal maximum
+made Claude describe itself as the Golden Gate Bridge; a public demo with that feature turned up ("Golden Gate Claude")
+ran for 24 hours in May 2024.
 
 ## How it works (technical)
 
