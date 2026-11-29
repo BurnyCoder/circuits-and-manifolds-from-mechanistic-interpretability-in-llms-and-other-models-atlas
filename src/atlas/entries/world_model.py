@@ -253,7 +253,7 @@ def compute(ctx) -> None:
     repl = [
         verdict_row(
             "The world model's latents encode the car's state",
-            "linear probes: position R² ≈ 0.95, velocity ≈ 0.90 (Wurgaft et al. App. B)",
+            "linear probes on the single-frame encoder latent: position R² ≈ 0.95, velocity ≈ 0.90 (Wurgaft et al. App. B.1)",
             f"position R² {probes['position (trained)']:.2f}, velocity {probes['velocity (trained)']:.2f} (untrained encoder: position {probes['position (untrained encoder)']:.2f})",
             "position R² ≥ 0.8 and ≥ 0.2 above the untrained encoder",
             probes["position (trained)"] >= 0.8 and probes["position (trained)"] - probes["position (untrained encoder)"] >= 0.2,

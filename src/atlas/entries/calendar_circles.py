@@ -4,11 +4,12 @@ Recomputes Engels, Michaud, Liao, Gurnee, Tegmark, "Not All Language Model Featu
 (https://arxiv.org/abs/2405.14860, ICLR 2025):
 - Geometry: residual-stream activations at day/month tokens, with the template's mean removed (so only the
   day/month identity remains), projected on their top principal components, arrange the 7 days / 12 months in their
-  cyclic order (paper Fig. 1: GPT-2 small layer 7; Mistral 7B). We test cyclic order with a permutation null and
-  compare against sets of random words (control).
+  cyclic order (paper Fig. 1: GPT-2 small layer 7; Mistral 7B in Fig. 15, App. F.2). We test cyclic order with a
+  permutation null (exact p = 2n/n! for a perfect order; audit 2026-11-29) and compare against sets of random words.
 - SAE view (GPT-2 small, layer 7, SAELens ``gpt2-small-res-jb`` — the Bloom 2024 SAEs the paper uses): reconstructing
-  day-token activations from the SAE latents that fire most on days gives the circle; we also show how individual
-  latents tile it (each prefers a few neighbouring days), the "capture vs. dilution" question of Bhalla et al. 2026.
+  day-token activations from the SAE latents that fire most on days gives the circle; we also show which days each
+  latent responds to (in practice most top latents are specific to one day/month or active on all of them; few span
+  neighbouring days — audit 2026-11-29), the "capture vs. dilution" question of Bhalla et al. 2026.
 - Causal test (Qwen3-1.7B, day arithmetic it solves, "If today is Monday, then two days later it is"): patching
   the 2-D circle component at the day token to another day's position shifts the model's answer by the same amount
   (paper §5 uses circular probes on Mistral/Llama); control: the same patch in a random 2-D subspace.

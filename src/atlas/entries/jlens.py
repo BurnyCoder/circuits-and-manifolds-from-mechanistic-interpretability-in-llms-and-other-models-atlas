@@ -3,18 +3,24 @@
 Paper: Gurnee, Sofroniew, Pearce, Piotrowski, … Lindsey, "Verbalizable Representations Form a Global Workspace in
 Language Models" (https://transformer-circuits.pub/2026/workspace/index.html; arXiv 2607.15495; blog
 https://www.anthropic.com/research/global-workspace). The J-lens reads layer ℓ as softmax(W_U · norm(J_ℓ h_ℓ)) with
-J_ℓ the Jacobian of a late-layer residual w.r.t. h_ℓ averaged over prompts and positions (logit lens = J_ℓ = I). In
+J_ℓ the Jacobian of the final-layer residual w.r.t. h_ℓ averaged over prompts and positions (logit lens = J_ℓ = I). In
 Claude it surfaces unspoken intermediate steps (e.g. 21 → 42 → 49 in "(4+17)*2+7") in a middle "workspace" band, and
 swapping J-lens coordinates (France ↔ China) changes downstream answers.
 We use the pre-fitted Qwen3-1.7B lens from Neuronpedia (HF neuronpedia/jacobian-lens, fitted with Anthropic's
-jacobian-lens library, Apache-2.0, on 466 WikiText prompts; target = final block), and report:
+jacobian-lens library, Apache-2.0, on 466 WikiText prompts; target = final block). In that library h_ℓ is the OUTPUT of
+block ℓ (forward hook on model.layers[ℓ], jlens/hooks.py), i.e. Hugging Face hidden_states[ℓ + 1]; both lenses are read
+there and swaps hook model.layers[ℓ] (independent audit 2026-11-29: the code used hidden_states[ℓ], one block early).
+We report:
 - slice grids (layer × position top tokens) for J-lens vs logit lens on multi-hop / arithmetic prompts;
 - the best rank of the unspoken intermediate token (Texas, France) at the last position, J-lens vs logit lens (the
   arithmetic prompt is shown in the grids only: Qwen3 splits "21"/"42" into digit tokens);
 - coordinate swaps at the country token in a middle layer: (a) pre-stated simple swap = exchange the projections on the
-  two unit J-lens directions J_ℓᵀ W_U[t]; (b) paper-style swap = decompose the activation into a non-negative combination
-  of the J-lens vectors of its top-25 J-lens tokens plus A and B (scipy NNLS) and exchange A's and B's coefficients;
-  success = B's answer (capital/language) in the top 5; controls: a random direction / random vector of matched norm.
+  two unit J-lens directions J_ℓᵀ W_U[t] (exact only for orthogonal directions); (b) NNLS variant = decompose the
+  activation into a non-negative combination of the J-lens vectors of its top-25 J-lens tokens plus A and B (scipy NNLS)
+  and exchange A's and B's coefficients (NOT the paper's procedure, which uses gradient pursuit for J-space and a
+  pseudoinverse for coordinate swaps); (c) audit row: the paper's pseudoinverse coordinate swap c = V⁺h,
+  h' = h + α V(swap(c) − c), V = [J_ℓᵀW_U[a], J_ℓᵀW_U[b]], α ∈ {1, 2}, scored top-1 like the paper's 76/192;
+  success for (a)/(b) = B's answer (capital/language) in the top 5; controls: a random direction / vector of matched norm.
 Note a published failed replication on GPT-2 small (J-lens worse than logit lens) and that selectivity did not
 reproduce ≤ 9B (avalur/JLens).
 """
@@ -118,7 +124,7 @@ def compute(ctx) -> None:
         rk = {"jlens": {}, "logit": {}}
         for lens in ("jlens", "logit"):
             for L in layers:
-                lp = readout(hs[L][0], L, lens)  # [T, V]
+                lp = readout(hs[L + 1][0], L, lens)  # [T, V]; hidden_states[L + 1] = output of block L, where J[L] was fitted
                 top = lp.topk(3, -1)
                 grid[lens].append([[(tok.decode([int(i)]), float(p.exp())) for i, p in zip(top.indices[t], top.values[t])] for t in range(len(toks))])
                 for w in (inter + [ans]) if key in RANK_CASES else []:
@@ -141,7 +147,7 @@ def compute(ctx) -> None:
         for lens in ("jlens", "logit"):
             rs = []
             for L in layers:
-                lp = readout(hs[L][0, -1:], L, lens)[0]
+                lp = readout(hs[L + 1][0, -1:], L, lens)[0]  # output of block L
                 rs.append(int((lp > lp[tid(inter_tok)]).sum()) + 1)
             best[lens] = min(rs)
         confirm.append({"prompt": text, "intermediate": inter_tok.strip(), "rank_j": best["jlens"], "rank_logit": best["logit"]})
@@ -176,6 +182,7 @@ def compute(ctx) -> None:
     swap = []
     for L in swap_layers:
         succ, succ_r, base_ok, succ_n, succ_nr = [], [], [], [], []
+        pinv_top1, pinv_rand = {}, {}
         for text, a, b, ans_a, ans_b in SWAPS:
             ids = tok(text, return_tensors="pt", add_special_tokens=False).input_ids.to(ctx.device)
             pos = [i for i, t in enumerate(ids[0].tolist()) if t == tid(a)][-1]
@@ -190,11 +197,14 @@ def compute(ctx) -> None:
                     if mode == "coord":
                         c1, c2 = h @ d1, h @ d2
                         hs[0, pos] = (h + (c2 - c1) * d1 + (c1 - c2) * d2).to(hs.dtype)  # exchange the two coordinates
+                    elif mode == "pinv":  # paper's coordinate swap: d1 = V [d, 2], d2 = alpha
+                        c = torch.linalg.pinv(d1) @ h
+                        hs[0, pos] = (h + d2 * (d1 @ (c.flip(0) - c))).to(hs.dtype)
                     else:  # mode == "nnls": d1 = (a, b), d2 = optional random vector
                         hs[0, pos] = (h + nnls_delta(h, L, d1[0], d1[1], d2)).to(hs.dtype)
                     return o
 
-                hk = model.model.layers[L - 1].register_forward_hook(hook) if d1 is not None else None
+                hk = model.model.layers[L].register_forward_hook(hook) if d1 is not None else None  # output of block L
                 with torch.no_grad():
                     lg = model(ids).logits[0, -1]
                 if hk:
@@ -208,8 +218,18 @@ def compute(ctx) -> None:
             succ_r.append(tid(ans_b) in run(da, rnd).topk(5).indices.tolist())
             succ_n.append(tid(ans_b) in run((a, b), None, "nnls").topk(5).indices.tolist())
             succ_nr.append(tid(ans_b) in run((a, b), rnd, "nnls").topk(5).indices.tolist())
+            # Audit (paper-faithful): pseudoinverse coordinate swap with unnormalised J-lens vectors, top-1 success.
+            va, vb = J[L].T @ W_U[tid(a)], J[L].T @ W_U[tid(b)]
+            V, Vr = torch.stack([va, vb], 1), torch.stack([va, rnd * vb.norm()], 1)
+            for alpha in (1.0, 2.0):
+                pinv_top1.setdefault(alpha, []).append(int(run(V, alpha, "pinv").argmax()) == tid(ans_b))
+                pinv_rand.setdefault(alpha, []).append(int(run(Vr, alpha, "pinv").argmax()) == tid(ans_b))
         swap.append({"layer": L, "top5_success": float(np.mean(succ)), "random_top5": float(np.mean(succ_r)), "baseline_correct": float(np.mean(base_ok)), "n": len(SWAPS),
-                     "nnls_top5": float(np.mean(succ_n)), "nnls_random_top5": float(np.mean(succ_nr))})
+                     "nnls_top5": float(np.mean(succ_n)), "nnls_random_top5": float(np.mean(succ_nr)),
+                     "pinv_top1": float(np.mean(pinv_top1[1.0])), "pinv_random_top1": float(np.mean(pinv_rand[1.0])),
+                     "pinv2_top1": float(np.mean(pinv_top1[2.0])), "pinv2_random_top1": float(np.mean(pinv_rand[2.0]))})
+        log.info("J-lens pseudoinverse swap at layer %d: target top-1 %.2f (alpha 1; random %.2f), %.2f (alpha 2; random %.2f)", L,
+                 swap[-1]["pinv_top1"], swap[-1]["pinv_random_top1"], swap[-1]["pinv2_top1"], swap[-1]["pinv2_random_top1"])
         log.info("J-lens NNLS swap at layer %d: target in top-5 %.2f (random vector %.2f)", L, swap[-1]["nnls_top5"], swap[-1]["nnls_random_top5"])
         log.info("J-lens swap at layer %d: target answer in top-5 %.2f (random direction %.2f; baseline correct %.2f)", L, swap[-1]["top5_success"], swap[-1]["random_top5"], swap[-1]["baseline_correct"])
 
@@ -217,6 +237,7 @@ def compute(ctx) -> None:
     inter_l = [min(ranks[k]["logit"][w]) for k in RANK_CASES for w in PROMPTS[k][1]]
     best_swap = max(swap, key=lambda s: s["top5_success"])
     best_nnls = max(swap, key=lambda s: s["nnls_top5"])
+    best_pinv = max(swap, key=lambda s: s["pinv_top1"])
     summary = {
         "n_layers_lens": len(layers),
         "inter_median_rank_j": float(np.median(inter_j)),
@@ -231,6 +252,11 @@ def compute(ctx) -> None:
         "nnls_layer": best_nnls["layer"],
         "nnls_top5": best_nnls["nnls_top5"],
         "nnls_random": best_nnls["nnls_random_top5"],
+        "pinv_layer": best_pinv["layer"],
+        "pinv_top1": best_pinv["pinv_top1"],
+        "pinv_random_top1": best_pinv["pinv_random_top1"],
+        "pinv2_top1": best_pinv["pinv2_top1"],
+        "pinv2_random_top1": best_pinv["pinv2_random_top1"],
         "confirm_n": len(confirm),
         "confirm_wins_j": wins_j,
         "confirm_wins_logit": wins_l,
@@ -245,7 +271,7 @@ def compute(ctx) -> None:
         verdict_row(
             "The J-lens surfaces unspoken intermediate steps better than the logit lens",
             "J-lens beats logit / tuned lens; intermediates (21, 42) become readable in middle layers (Claude)",
-            f"best rank of the intermediate token at the last position: median {summary['inter_median_rank_j']:.0f} (J-lens) vs {summary['inter_median_rank_logit']:.0f} (logit lens); "
+            f"best rank of the intermediate token at the last position: median {summary['inter_median_rank_j']:g} (J-lens) vs {summary['inter_median_rank_logit']:g} (logit lens); "
             f"top-10 for {summary['inter_top10_j']}/{len(inter_j)} vs {summary['inter_top10_logit']}/{len(inter_l)}",
             "J-lens median rank lower than the logit lens's and ≥ half of intermediates reach the top 10",
             summary["inter_median_rank_j"] < summary["inter_median_rank_logit"] and summary["inter_top10_j"] >= len(inter_j) / 2,
@@ -261,7 +287,7 @@ def compute(ctx) -> None:
             partial=best_swap["top5_success"] - best_swap["random_top5"] >= 0.2,
         ),
         verdict_row(
-            "Swapping J-space coefficients (paper-style sparse NNLS decomposition) swaps the concept",
+            "Swapping J-space coefficients (NNLS variant; not the paper's gradient-pursuit decomposition) swaps the concept",
             "category (\"think of a {category}\") swap with the J-space component: 59% top-5 vs 5% for the non-J component (Claude)",
             f"layer {best_nnls['layer']}: target answer in top-5 for {wr(best_nnls['nnls_top5'], best_nnls['n'])} of {best_nnls['n']} prompts "
             f"(random vector {wr(best_nnls['nnls_random_top5'], best_nnls['n'])}; Wilson 95% CIs)",
@@ -273,11 +299,20 @@ def compute(ctx) -> None:
             "Confirmatory: on 24 fresh two-hop prompts the J-lens ranks the unspoken intermediate better than the logit lens",
             "J-lens beats the logit lens at surfacing unspoken intermediates (Claude)",
             f"J-lens better on {wins_j}, logit lens better on {wins_l}, tied on {len(confirm) - wins_j - wins_l} of {len(confirm)} prompts "
-            f"(sign test p = {sign_p:.3g}); median best rank {summary['confirm_median_rank_j']:.0f} vs {summary['confirm_median_rank_logit']:.0f}; "
+            f"(sign test p = {sign_p:.3g}); median best rank {summary['confirm_median_rank_j']:g} vs {summary['confirm_median_rank_logit']:g}; "
             f"top-10 for {summary['confirm_top10_j']} vs {summary['confirm_top10_logit']}",
             "J-lens better on more prompts than the reverse and two-sided sign test p < 0.05 (pre-stated 2026-11-28 before running)",
             wins_j > wins_l and sign_p < 0.05,
             partial=wins_j > wins_l,
+        ),
+        verdict_row(
+            "Audit: the paper's pseudoinverse coordinate swap swaps the concept",
+            "coordinate swap c = V⁺h, h' = h + α V(swap(c) − c): 76/192 top-1 at α = 1, 101/192 at α = 2 across 16 functions (Claude)",
+            f"layer {best_pinv['layer']}: target answer top-1 for {wr(best_pinv['pinv_top1'], best_pinv['n'])} at α = 1 (random vector {wr(best_pinv['pinv_random_top1'], best_pinv['n'])}), "
+            f"{wr(best_pinv['pinv2_top1'], best_pinv['n'])} at α = 2 (random {wr(best_pinv['pinv2_random_top1'], best_pinv['n'])}); {best_pinv['n']} prompts, Wilson 95% CIs",
+            "top-1 ≥ 40% at α = 1 at the best swap layer and above the random control (pre-stated 2026-11-29, audit re-analysis)",
+            best_pinv["pinv_top1"] >= 0.4 and best_pinv["pinv_top1"] > best_pinv["pinv_random_top1"],
+            partial=best_pinv["pinv_top1"] > best_pinv["pinv_random_top1"],
         ),
     ]
     write_entry(SLUG, {"grids": grids, "ranks": ranks, "swap": swap, "confirm": confirm, "n_layers": nl}, summary, repl, models=[MODEL, "neuronpedia/jacobian-lens"], runtime_s=time.time() - t0, ndigits=3)

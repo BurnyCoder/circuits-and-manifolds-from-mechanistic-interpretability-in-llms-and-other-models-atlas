@@ -179,7 +179,7 @@ def compute(ctx) -> None:
     repl = [
         verdict_row(
             "Grokking replicates across seeds (companion project's 11 runs)",
-            "grokking with wd = 1 on a 30% split (Nanda et al. 2023, one run)",
+            "grokking with wd = 1 on a 30% split (Nanda et al. 2023: one mainline run analysed; grokking shown for 5 seeds, Fig. 2)",
             f"{len(grokked)}/{len(wd1)} seeds reach > 99% test accuracy; test-95% step ÷ train-99% step: median {summary['delay_median']:.1f}× (min {summary['delay_min']:.1f}×)",
             "≥ 9 of 11 seeds grok, with delay ≥ 3× in each",
             len(grokked) >= 9 and (min(delays) if delays else 0) >= 3,
@@ -200,7 +200,7 @@ def compute(ctx) -> None:
         ),
         verdict_row(
             "Restricted loss falls before test loss (progress measure; companion H1, cross-check)",
-            "restricted loss drops during circuit formation, before test loss (§5.1, Fig. 7); companion: 11/11 seeds",
+            "restricted loss drops during circuit formation, before test loss (§5.2, Fig. 7); companion: 11/11 seeds",
             f"{summary['n_h1']}/{len(prog)} seeds; restricted loss reaches 10% of its t1 value {summary['h1_lead_min']}–{summary['h1_lead_max']} steps "
             f"before test loss; {agree}/{len(prog)} seeds match the companion's per-seed steps exactly",
             "earlier in ≥ 10 of 11 seeds",
@@ -208,7 +208,7 @@ def compute(ctx) -> None:
         ),
         verdict_row(
             "Excluded loss rises during circuit formation (progress measure; companion H2, cross-check)",
-            "excluded loss rises while train and test loss barely move (§5.1); companion: 11/11 seeds",
+            "excluded loss rises while train and test loss barely move (§5.2, Fig. 7); companion: 11/11 seeds",
             f"{summary['n_h2']}/{len(prog)} seeds; excluded loss at t2 is {summary['h2_ratio_min']:.3g}× to {summary['h2_ratio_max']:.3g}× its value at t1",
             "> 10× in ≥ 10 of 11 seeds",
             summary["n_h2"] >= len(prog) - 1 and len(prog) >= 10,

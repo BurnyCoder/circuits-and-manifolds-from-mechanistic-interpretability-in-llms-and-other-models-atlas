@@ -7,7 +7,9 @@ fitted by linear regression after projecting activations to 100 PCA dims; activa
 recovers most of the effect of patching the whole layer (logit difference 7.21 vs 8.34 full; PCA 6.13).
 No replication below 6B was found in our literature review — this entry tests the five smaller Pythia models
 (https://github.com/EleutherAI/pythia), whose GPT-NeoX tokenizer has single tokens for 0–99 like GPT-J's.
-Per model we report: Fourier spectrum of the number-token embeddings (Zhou et al. 2024 found periods 2, 2.5, 5, 10),
+Per model we report: Fourier spectrum of the number-token embeddings over 0–99 (Zhou et al. 2024 found periods 2, 2.5, 5,
+10; Kantamneni & Tegmark §4.1 instead transform the layer-0 output over a = 0…360 and read the high-frequency peaks,
+setting low frequencies aside: the audit row, 2026-11-29),
 in-sample and held-out (80/20 split over a) helix R² per layer vs a shuffled-a control and simpler bases, and
 activation patching (clean a+b vs corrupted a'+b, a+b < 100 so answers are single tokens) for full-layer, helix,
 circle-only, linear-only and PCA-9 patches.
@@ -72,6 +74,19 @@ def run_model(name: str, ctx) -> dict:
     F = np.abs(np.fft.rfft(E - E.mean(0), axis=0)).mean(1)  # [51]
     periods = 100 / np.arange(1, 51)
     spectrum = {"period": periods, "mag": F[1:]}
+
+    # 1b) Audit re-analysis (pre-stated 2026-11-29): the paper's spectrum. Every integer 0..360 run alone (single tokens
+    # in the NeoX tokenizer), residual after block 0 (hidden_states[1]), centred over a, |rfft| averaged over dims; peaks
+    # read in the high-frequency band T = 361/k <= 20.
+    ids360 = [tok(str(a_), add_special_tokens=False).input_ids for a_ in range(361)]
+    assert all(len(x) == 1 for x in ids360), f"{name}: numbers 0-360 are not all single tokens"
+    h0 = model(torch.tensor([x[0] for x in ids360], device=ctx.device)[:, None], output_hidden_states=True).hidden_states[1][:, 0].float().cpu().numpy()
+    F0 = np.abs(np.fft.rfft(h0 - h0.mean(0), axis=0)).mean(1)[1:]  # k = 1..180
+    T0 = 361 / np.arange(1, len(F0) + 1)
+    band = T0 <= 20
+    top3 = [float(T0[band][i]) for i in np.argsort(-F0[band])[:3]]
+    spectrum0 = {"period": T0, "mag": F0, "top3_high": top3, "hits": int(sum(any(abs(t - T) / T < 0.05 for t in top3) for T in (2, 5, 10)))}
+    log.info("%s audit layer-0 spectrum (0..360): top-3 periods with T <= 20: %s", name, [round(t, 2) for t in top3])
 
     # 2) Activations at token a (prefix = few-shot examples + "a"); the token's state does not depend on b (causal LM).
     layers_out = []
@@ -196,6 +211,7 @@ def run_model(name: str, ctx) -> dict:
         "name": name,
         "n_layers": nl,
         "spectrum": spectrum,
+        "spectrum_layer0": spectrum0,
         "layers": layers_out,
         "best_layer": best_L,
         "circles": circles,
@@ -216,7 +232,7 @@ def compute(ctx) -> None:
     big = res[-1]
     bl = big["layers"][big["best_layer"]]
     best_patch = max(big["patch"], key=lambda p: p["helix"] or -1)
-    # Spectrum peaks: top-3 periods by magnitude in the largest model.
+    # Spectrum peaks: top-4 periods by magnitude in the largest model (the pre-stated criterion).
     top_periods = [float(big["spectrum"]["period"][i]) for i in np.argsort(-big["spectrum"]["mag"])[:4]]
     summary = {
         "largest": big["name"].split("/")[-1],
@@ -234,6 +250,9 @@ def compute(ctx) -> None:
         "patch_n": best_patch["n"],
         "top_periods": ", ".join(f"{p:.3g}" for p in top_periods),
         "n_models": len(res),
+        "layer0_top3_high": ", ".join(f"{t:.3g}" for t in big["spectrum_layer0"]["top3_high"]),
+        "layer0_hits": big["spectrum_layer0"]["hits"],
+        "layer0_hits_by_model": "; ".join(f"{r['name'].split('/')[-1]} {r['spectrum_layer0']['hits']}/3" for r in res),
     }
     # Row 2 (control fix): 5-fold CV over a, max over layers for every basis including the shuffled control.
     cvmax = {k: max(r[k]["cv"] for r in big["layers"][1:]) for k in ("helix", "shuffled helix (control)", "linear only", "circles only (no linear term)")}
@@ -294,6 +313,14 @@ def compute(ctx) -> None:
             "CI > 0 against random 9-D and PCA-9 at every layer with full-layer recovery ≥ 50%; partial if only against random 9-D (pre-stated 2026-11-28)",
             None if best_patch["n"] < MIN_PATCH_N or not spec else beats_r9 and beats_p9,
             partial=beats_r9,
+        ),
+        verdict_row(
+            "Audit: the paper's spectrum (layer-0 output, a = 0…360) peaks at periods 2, 5, 10",
+            "high-frequency Fourier peaks at T = 2, 5, 10 in GPT-J's layer-0 output over a = 0…360 (Kantamneni & Tegmark §4.1, Fig. 2)",
+            f"{summary['largest']}: top-3 periods with T ≤ 20: {summary['layer0_top3_high']} ({summary['layer0_hits']} of 2, 5, 10); "
+            f"per model: {summary['layer0_hits_by_model']}",
+            "≥ 2 of {2, 5, 10} (±5%) among the 3 largest peaks with T ≤ 20 in the largest model (pre-stated 2026-11-29, audit re-analysis)",
+            summary["layer0_hits"] >= 2,
         ),
     ]
     write_entry(SLUG, {"models": res, "periods": PERIODS}, summary, repl, models=[r["name"] for r in res], runtime_s=time.time() - t0, ndigits=3)

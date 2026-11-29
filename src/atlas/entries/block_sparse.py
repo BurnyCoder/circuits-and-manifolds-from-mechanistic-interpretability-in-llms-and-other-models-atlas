@@ -9,6 +9,11 @@ inside the block). No ReLU inside blocks (it would restrict a block to a cone).
    d = 128; each sample sums L0 = 4 of them. Compare a vanilla BSF (G = 2M blocks of b = 4, top-4 blocks) to a TopK SAE
    with the same number of latents and active latents (k = 16): per-concept R² of reconstructing that concept's
    component from its best block (BSF) or its best 4 atoms (SAE). Paper: BSF 0.93–0.97 vs TopK SAE ≈ 0.53.
+   Deviations (independent audit 2026-11-29): the paper's toy has 128 factors (half 1-D atoms, the rest circles, spheres,
+   tori, Möbius strips, Swiss rolls, helices) and averages R² over factors; ours has 32 spheres and reports medians. Our
+   TopK SAE applies a ReLU before top-k, while the paper's baseline is an absolute-TopK SAE (b = 1 vanilla BSF, signed
+   codes; Fel et al. App. H, goodfire-ai/block-sparse-featurizer bsf/vanilla.py), which favours the BSF here; the
+   audit row repeats the toy with the absolute-TopK baseline.
 2) Curve "block" in InceptionV1: the paper finds one b = 16 block covering all curve orientations whose activations are
    89% explained by the first three Fourier harmonics of orientation. Our stand-in for the learned block: the top-16
    principal components of mixed3b's response to curve stimuli at 72 orientations; we report the variance explained
@@ -50,27 +55,34 @@ class BSF(torch.nn.Module):
 
 
 class TopK(torch.nn.Module):
-    def __init__(self, d, n, k):
+    """TopK SAE. signed=False: ReLU then top-k (our pre-stated baseline). signed=True: top-k by |z| with signed codes, the
+    paper's baseline (a b = 1 vanilla BSF)."""
+
+    def __init__(self, d, n, k, signed: bool = False):
         super().__init__()
-        self.k = k
+        self.k, self.signed = k, signed
         self.enc = torch.nn.Linear(d, n)
         self.dec = torch.nn.Parameter(torch.randn(n, d) / np.sqrt(d))
         self.b_dec = torch.nn.Parameter(torch.zeros(d))
 
     def codes(self, x):
-        z = torch.relu(self.enc(x - self.b_dec))
-        t = z.topk(self.k, -1)
-        return torch.zeros_like(z).scatter(-1, t.indices, t.values)
+        z = self.enc(x - self.b_dec)
+        if not self.signed:
+            z = torch.relu(z)
+        idx = z.abs().topk(self.k, -1).indices  # equals z.topk for the non-negative (ReLU) codes
+        return torch.zeros_like(z).scatter(-1, idx, z.gather(-1, idx))
 
     def forward(self, x):
         return self.codes(x) @ self.dec + self.b_dec
 
 
-def toy(ctx, seed: int) -> tuple[dict, dict]:
+def toy(ctx, seed: int, kinds: tuple[str, ...] = ("bsf", "topk")) -> tuple[dict, dict]:
     """Train a BSF and a TopK SAE on the toy; return per-concept R² with each concept shown alone (original analysis)
     and on superposed, in-distribution inputs (pre-stated 2026-11-28, consistent with the sae-manifolds entry)."""
     g = torch.Generator(device=ctx.device).manual_seed(seed)
     V = torch.linalg.qr(torch.randn(M, D, 3, generator=g, device=ctx.device))[0]  # [M, D, 3] orthonormal subspaces
+    if kinds == ("abs",):  # audit model: same concept subspaces, its own data stream (the original rows stay unchanged)
+        g.manual_seed(seed + 10_000)
 
     def batch(n):
         idx = torch.rand(n, M, generator=g, device=ctx.device).argsort(1)[:, :L0]
@@ -80,7 +92,9 @@ def toy(ctx, seed: int) -> tuple[dict, dict]:
         return comp.sum(1), idx, comp
 
     steps = 400 if ctx.quick else 6000
-    models = {"BSF (blocks of 4)": BSF(D, 2 * M, B, K_BLOCKS).to(ctx.device), "TopK SAE (k = 16)": TopK(D, 2 * M * B, K_BLOCKS * B).to(ctx.device)}
+    make = {"bsf": ("BSF (blocks of 4)", lambda: BSF(D, 2 * M, B, K_BLOCKS)), "topk": ("TopK SAE (k = 16)", lambda: TopK(D, 2 * M * B, K_BLOCKS * B)),
+            "abs": ("abs-TopK SAE (k = 16, signed)", lambda: TopK(D, 2 * M * B, K_BLOCKS * B, signed=True))}
+    models = {make[k][0]: make[k][1]().to(ctx.device) for k in kinds}
     for name, mdl in models.items():
         opt = torch.optim.Adam(mdl.parameters(), lr=1e-3)
         for _ in range(steps):
@@ -103,7 +117,7 @@ def toy(ctx, seed: int) -> tuple[dict, dict]:
                     blk = z.norm(dim=-1).mean(0).argmax()
                     rec = z[:, blk] @ mdl.dec.view(mdl.g, mdl.b, D)[blk] + mdl.b_dec
                 else:
-                    top = z.mean(0).topk(B).indices
+                    top = z.abs().mean(0).topk(B).indices  # 4 most active atoms (|code|; same as code for ReLU)
                     rec = z[:, top] @ mdl.dec[top] + mdl.b_dec
                 r2 = 1 - ((x - rec) ** 2).sum() / ((x - x.mean(0)) ** 2).sum()
                 res[name].append(float(r2))
@@ -121,7 +135,7 @@ def toy(ctx, seed: int) -> tuple[dict, dict]:
                     blk = z.norm(dim=-1).mean(0).argmax()
                     rec = z[:, blk] @ mdl.dec.view(mdl.g, mdl.b, D)[blk]
                 else:
-                    top = z.mean(0).topk(B).indices
+                    top = z.abs().mean(0).topk(B).indices
                     rec = z[:, top] @ mdl.dec[top]
                 sup[name].append(float(1 - ((target - rec) ** 2).sum() / ((target - target.mean(0)) ** 2).sum()))
     return res, sup
@@ -200,6 +214,10 @@ def compute(ctx) -> None:
     seeds = [ctx.seed, ctx.seed + 1, ctx.seed + 2]
     runs = [toy(ctx, sd) for sd in (seeds[:1] if ctx.quick else seeds)]
     t = runs[0][0]  # isolated-concept analysis from the original seed (unchanged rows)
+    # Audit re-analysis (pre-stated 2026-11-29): the paper's absolute-TopK baseline on the same toy and seeds.
+    runs_abs = [toy(ctx, sd, ("abs",)) for sd in (seeds[:1] if ctx.quick else seeds)]
+    abs_iso = float(np.median(next(iter(runs_abs[0][0].values()))))
+    abs_sup = float(np.mean([np.median(next(iter(r[1].values()))) for r in runs_abs]))
     cb = curve_block(ctx)
     cb_rand = curve_block(ctx, pretrained=False)
     names = list(t)
@@ -224,6 +242,8 @@ def compute(ctx) -> None:
         "sup_bsf_wins": int(sum(b > a for b, a in zip(sup_b, sup_s))),
         "randinit_h123": cb_rand["total"],
         "shift_null_h123": cb["shift_null_mean"],
+        "abs_topk_r2_median": abs_iso,
+        "abs_topk_sup": abs_sup,
     }
     repl = [
         verdict_row(
@@ -265,6 +285,15 @@ def compute(ctx) -> None:
             f"(per-channel circular-shift null {cb['shift_null_mean'] * 100:.0f}%, reported)",
             "trained ≥ random-init + 10 points (pre-stated 2026-11-28)",
             cb["total"] >= cb_rand["total"] + 0.10,
+        ),
+        verdict_row(
+            "Audit: blocks beat the paper's absolute-TopK SAE baseline",
+            "per-block R²: BSF 0.93–0.97 vs TopK SAE ≈ 0.53; baseline = absolute-TopK (b = 1 vanilla BSF, Fel et al. App. H)",
+            f"median per-concept R², isolated / superposed (mean over {len(runs_abs)} seeds): BSF {np.median(bsf):.2f} / {sb:.2f} vs "
+            f"absolute-TopK SAE {abs_iso:.2f} / {abs_sup:.2f} (ReLU-TopK, pre-stated rows: {np.median(sae):.2f} / {ss:.2f})",
+            "BSF ≥ 0.8 and ≥ abs-TopK + 0.2 on both evaluations (pre-stated 2026-11-29, audit re-analysis)",
+            np.median(bsf) >= 0.8 and sb >= 0.8 and np.median(bsf) - abs_iso >= 0.2 and sb - abs_sup >= 0.2,
+            partial=np.median(bsf) > abs_iso and sb > abs_sup,
         ),
     ]
     write_entry(SLUG, {"toy": t, "toy_superposed": {"bsf": sup_b, "sae": sup_s, "per_concept": runs[0][1]}, "curve": cb, "curve_randinit": cb_rand}, summary, repl, models=["BSF / TopK SAE (trained here)", "InceptionV1"], runtime_s=time.time() - t0, ndigits=3)

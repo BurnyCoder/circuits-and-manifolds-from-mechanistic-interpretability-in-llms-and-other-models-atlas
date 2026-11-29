@@ -79,8 +79,9 @@ NOTES: dict[str, dict[str, str]] = {
     "world-model": {
         "Distances along the manifold": "undermined by control: the untrained encoder's latents give an equally isometric "
         "position curve (control row)",
-        "The world model's latents encode": "the frame-encoder latent sees one frame, which cannot show velocity; the "
-        "velocity probe on the recurrent (GRU) state is in the summary (r2_velocity_gru)",
+        "The world model's latents encode": "the fail comes from the pre-stated control: an untrained encoder already decodes "
+        "position (the car is a visible blob). Velocity, not part of the criterion, is near zero on our single-frame latent, "
+        "while the paper reports R² ≈ 0.90 from its single-frame latent (Wurgaft et al. App. B.1): unexplained",
     },
     "belief-fractal": {
         "Belief states are linearly decodable": "criterion near ceiling: the current token alone determines most of the belief, "
@@ -100,6 +101,11 @@ NOTES: dict[str, dict[str, str]] = {
     },
     "stories-in-space": {
         "The model's running emotional": "layer chosen as the best on the test stories (optimistic); see the confirmatory row",
+    },
+    "attribution-graphs": {
+        "Confirmatory: the two-hop path": "the test could not discriminate: with 8 labelled groups the Dallas graph's "
+        "permutation p cannot fall below about 1/8 (Texas carries its strongest path), the bottleneck path score ties across "
+        "groups in the other graphs, and none of the wrong-intermediate labels occurs in any graph",
     },
     "sae-features": {
         "Adding an SAE": "the on-topic count includes generic 'bridge' mentions; no completion names the Golden Gate or San Francisco",
@@ -130,12 +136,19 @@ RETESTS: dict[str, dict[str, str]] = {
 }
 
 
+# Rows whose claim starts with "Audit:" are the independent audit's paper-faithful re-analyses (pre-stated in
+# reports/planned-runs.md on 2026-11-29, but after the original results had been seen): always post-hoc, never counted.
+AUDIT_REASON = "audit re-analysis (2026-11-29): paper-faithful variant written after the original results were seen"
+
+
 def mark(slug: str, rows: list[dict]) -> list[dict]:
     """Annotate `rows` of `slug` in place: `post_hoc` (reason; excluded from the tally), `note` (what the verdict does
     not show) and `retest` (verdict of the confirmatory row that re-tests the same claim). Claims match by prefix."""
     by_prefix = lambda p: next((r for r in rows if r.get("claim", "").startswith(p)), None)  # noqa: E731
     for row in rows:
         claim = row.get("claim", "")
+        if claim.startswith("Audit:"):
+            row["post_hoc"] = AUDIT_REASON
         for prefix, why in POST_HOC.get(slug, {}).items():
             if claim.startswith(prefix):
                 row["post_hoc"] = why

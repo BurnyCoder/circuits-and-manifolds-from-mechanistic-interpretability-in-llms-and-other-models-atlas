@@ -49,8 +49,10 @@ MODELS = {
          "d_vocab": 3, "n_ctx": 10, "optimizer": "Adam lr 1e-3, 512 sequences per step", "steps": 30000,
          "framework": "TransformerLens HookedTransformer state_dict"},
         "A small transformer trained on sequences from the Mess3 process, following Shai et al. 2024, \"Transformers "
-        "represent belief state geometry in their residual stream\" (https://arxiv.org/abs/2405.15943). Its final residual "
-        "stream linearly encodes the Bayes-optimal belief over hidden states (a fractal on the 2-simplex).",
+        "represent belief state geometry in their residual stream\" (https://arxiv.org/abs/2405.15943). A linear readout of its "
+        "final residual stream recovers the Bayes-optimal belief over hidden states (a fractal on the 2-simplex) with held-out "
+        "R² 0.975, but the same readout on the untrained network already reaches 0.932, because the current token determines "
+        "most of the belief; the readout MSE is about 10× the paper's (see the atlas entry).",
     ),
     "world-model": (
         "atlas-mountaincar-world-model",
@@ -61,7 +63,9 @@ MODELS = {
          "framework": "PyTorch state_dict (class definition in src/atlas/entries/world_model.py)"},
         "A small world model trained on Mountain Car frames, used to replicate the position-manifold analysis of "
         "Goodfire's \"The World Inside Neural Networks\" (https://www.goodfire.com/research/the-world-inside-neural-networks) "
-        "and Wurgaft et al. (https://arxiv.org/abs/2605.05115, App. B): car position lies on a curved 1-D manifold in the latent.",
+        "and Wurgaft et al. (https://arxiv.org/abs/2605.05115, App. B): car position lies on a curved 1-D manifold in the latent. "
+        "Note: the same analysis on the untrained encoder gives an equally isometric position curve, so this property is not "
+        "evidence of learning here; the recurrent state does learn velocity (see the atlas entry).",
     ),
 }
 

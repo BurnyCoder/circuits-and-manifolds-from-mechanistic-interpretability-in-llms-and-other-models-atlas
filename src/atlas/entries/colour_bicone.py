@@ -49,10 +49,15 @@ def bicone(Z: np.ndarray, hls: np.ndarray) -> dict:
     chroma = (hls[:, 2] > 0.3) & (hls[:, 1] > 0.2) & (hls[:, 1] < 0.8)  # clearly colored samples
     ang = np.arctan2(scores[:, 2], scores[:, 1])
     r_hue = abs(circular_corr(ang[chroma], 2 * np.pi * hls[chroma, 0]))
+    # Rotation/reflection-invariant hue agreement (independent audit 2026-11-29): the Jammalamadaka coefficient is unstable
+    # when hue is near-uniform around the circle (its mean direction is ill-defined); this one is 1 for any rotation or
+    # reflection of the true hue circle and ~0 for unrelated angles.
+    hue = 2 * np.pi * hls[chroma, 0]
+    r_hue_inv = float(max(abs(np.exp(1j * (s_ * ang[chroma] - hue)).mean()) for s_ in (1, -1)))
     radius = np.hypot(scores[:, 1], scores[:, 2])
     chroma_true = hls[:, 2] * (1 - np.abs(2 * hls[:, 1] - 1))  # HSL chroma: saturation scaled by the bicone width
     r_sat = float(np.corrcoef(radius, chroma_true)[0, 1])
-    return {"scores": scores, "var": var, "r_light": r_light, "r_hue": r_hue, "r_sat": r_sat, "min_r": min(r_light, r_hue, r_sat)}
+    return {"scores": scores, "var": var, "r_light": r_light, "r_hue": r_hue, "r_sat": r_sat, "min_r": min(r_light, r_hue, r_sat), "r_hue_inv": r_hue_inv}
 
 
 def compute(ctx) -> None:
@@ -101,11 +106,14 @@ def compute(ctx) -> None:
         "rgb_r_light": bc_rgb["r_light"],
         "rgb_r_hue": bc_rgb["r_hue"],
         "rgb_r_sat": bc_rgb["r_sat"],
+        "r_hue_inv": bc["r_hue_inv"],
+        "rand_r_hue_inv": bc_rand["r_hue_inv"],
+        "rgb_r_hue_inv": bc_rgb["r_hue_inv"],
     }
     repl = [
         verdict_row(
             "Solid colors occupy a 3-D subspace of the FLUX VAE latent",
-            "first three PCs explain essentially 100% of variance (Pach et al. 2026, §3)",
+            "first three PCs explain essentially 100% of variance (Pach et al. 2026, §3.2)",
             f"top-3 PCs explain {var.sum() * 100:.2f}% over {n} colors (random-noise images: {var_noise.sum() * 100:.1f}%)",
             "≥ 95%",
             var.sum() >= 0.95,
@@ -125,6 +133,14 @@ def compute(ctx) -> None:
             f"({bc_rand['r_light']:.2f} / {bc_rand['r_hue']:.2f} / {bc_rand['r_sat']:.2f}); PCA of the RGB values themselves {bc_rgb['min_r']:.2f} (reported)",
             "trained ≥ random-init + 0.2 (pre-stated 2026-11-28)",
             bc["min_r"] >= bc_rand["min_r"] + 0.2,
+        ),
+        verdict_row(
+            "Audit: the hue angle matches hue under a rotation-invariant measure",
+            "PC2–PC3 angle = hue (bicone, Fig. 2)",
+            f"max over reflection of |mean exp(i(angle − hue))|: trained {bc['r_hue_inv']:.2f}, random-init VAE {bc_rand['r_hue_inv']:.2f}, "
+            f"PCA of the RGB values themselves {bc_rgb['r_hue_inv']:.2f} (hue is by construction the angle around RGB's grey axis)",
+            "trained ≥ 0.8 and ≥ random-init + 0.2 (pre-stated 2026-11-29, audit re-analysis)",
+            bc["r_hue_inv"] >= 0.8 and bc["r_hue_inv"] >= bc_rand["r_hue_inv"] + 0.2,
         ),
     ]
     payload = {"pcs": scores, "rgb": (rgb * 255).round().astype(int), "hls": hls, "var": var, "var_noise": var_noise}

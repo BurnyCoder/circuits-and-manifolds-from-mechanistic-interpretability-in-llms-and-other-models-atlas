@@ -83,3 +83,15 @@ def test_ridge_predict_matches_ridge_r2():
     y = X @ rng.normal(size=5) + 0.1 * rng.normal(size=200)
     pred = ridge_predict(X[:150], y[:150, None], X[150:], [1e-2, 1e0, 1e2])
     assert r2_score(y[150:, None], pred) == ridge_r2(X[:150], y[:150, None], X[150:], y[150:, None], [1e-2, 1e0, 1e2])
+
+
+def test_bc_distance_is_to_the_nearest_point_of_the_behaviour_manifold():
+    """Audit 2026-11-29: manifold_steering used -log(BC).min(), the distance to the FARTHEST manifold point."""
+    from atlas.entries.manifold_steering import bc_distance
+
+    beh = np.sqrt(np.array([[0.98, 0.01, 0.01], [0.01, 0.98, 0.01], [0.01, 0.01, 0.98]]))
+    beh /= np.linalg.norm(beh, axis=1, keepdims=True)
+    p_on = np.array([0.98, 0.01, 0.01])  # equal to one manifold point
+    assert bc_distance(p_on, beh) < 1e-9
+    p_mid = np.array([0.5, 0.5, 0.0])
+    assert 0 < bc_distance(p_mid, beh) < -np.log(np.sqrt(0.5 * 0.01) + np.sqrt(0.5 * 0.01))  # nearer than the far point

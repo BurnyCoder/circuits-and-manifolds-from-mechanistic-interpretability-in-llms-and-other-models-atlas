@@ -296,7 +296,7 @@ def compute(ctx) -> None:
         ),
         verdict_row(
             "Negative name movers (10.7, 11.10) write against the answer",
-            "negative copy score 98% (§3.4)",
+            "negative copy score 98% (§3.1)",
             f"direct logit attribution {neg_dla[0]:.2f} and {neg_dla[1]:.2f}",
             "both heads have negative DLA on logit(IO) − logit(S)",
             all(d < 0 for d in neg_dla),

@@ -155,7 +155,7 @@ def compute(ctx) -> None:
     repl = [
         verdict_row(
             "Belief states are linearly decodable from the final residual stream",
-            "Mess3: linear regression recovers the belief fractal (MSE ≈ 4e-4, paper Fig. 3)",
+            "Mess3: linear regression recovers the belief fractal (Fig. 5C; MSE ≈ 4e-4 before the final LayerNorm, Fig. S1)",
             f"held-out R² {final['r2']:.3f} (MSE {final['mse']:.2e}) after {steps} steps vs {rand['r2']:.3f} at initialization",
             "R² ≥ 0.9 and ≥ 0.3 above the random-init control",
             final["r2"] >= 0.9 and final["r2"] - rand["r2"] >= 0.3,
@@ -163,7 +163,7 @@ def compute(ctx) -> None:
         ),
         verdict_row(
             "The model approaches the optimal predictor",
-            "trained to near the process's entropy rate",
+            "validation loss near the theoretical optimum (Fig. S2)",
             f"final loss {summary['final_loss']:.4f} nats vs optimal {h_opt:.4f} and uniform {np.log(3):.4f}",
             "excess loss < 10% of the uniform-to-optimal gap",
             summary["final_loss"] - h_opt < 0.1 * (np.log(3) - h_opt),

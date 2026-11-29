@@ -2,12 +2,17 @@
 
 Recomputes Hanna, Liu, Variengien 2023, "How does GPT-2 compute greater-than?" (https://arxiv.org/abs/2305.00586):
 - probability difference PD = sum_{y > YY} p(y) - sum_{y <= YY} p(y) over the 100 two-digit continuations
-  (paper: 81.7% for GPT-2 small);
+  (paper: 81.7% for GPT-2 small). Our p(y) is renormalised over the 100 year tokens; Hanna et al.'s code
+  (github.com/hannamw/gpt2-greater-than) uses the full-vocabulary softmax, which the audit row reports (2026-11-29);
 - the year x next-year probability heatmap has a sharp edge at the start year (paper Fig. 2);
-- circuit: heads 5.1, 5.5, 6.9, 7.10, 8.8, 8.11, 9.1 move the start year to the END token, MLPs 8–11 compute
-  "years greater than YY" (paper §3–4). We patch components with activations from the corrupted "01" start year
+- circuit: heads 5.1, 5.5, 6.9, 7.10, 8.8, 8.11, 9.1 move the start year to the END token; MLPs 9–11 compute
+  "years greater than YY" and MLP 8 feeds them, mostly indirectly (paper §3.3, §4). The circuit we patch is the
+  paper's: those heads plus MLPs 8–11. We patch components with activations from the corrupted "01" start year
   (the paper's 01-dataset) and measure PD for every on/off combination of {circuit heads, MLP8, MLP9, MLP10, MLP11};
-- control: patch random head sets of the same size.
+- control: patch random head sets of the same size (drawn from all 144 heads, so a set can include circuit heads,
+  which makes the control conservative).
+Deviations: one century (17) and 12 nouns (1,164 prompts) vs the paper's centuries 11–17, 120 FrameNet nouns and
+10,000 prompts; renormalised probabilities (see the audit row).
 """
 
 from __future__ import annotations
@@ -101,6 +106,7 @@ def compute(ctx) -> None:
     others = [(l, h) for l in range(12) for h in range(12) if (l, h) not in HEADS]
     # Accumulators (process prompts in chunks: full logits for ~1,200 prompts would not fit in 8 GB).
     pd_clean, pd_corrupt, pd_circuit_only = [], [], []
+    pd_raw, year_mass = [], []  # audit: full-vocabulary probabilities (Hanna et al.'s code), and the year-token mass
     combo_pd = [[] for _ in masks]
     combo_mat = np.zeros((len(masks), len(years), 100))
     cnt = np.zeros(len(years))
@@ -108,7 +114,11 @@ def compute(ctx) -> None:
     for s in range(0, len(yys), 128):
         tc, tx, yc = tc_all[s : s + 128].to(ctx.device), tx_all[s : s + 128].to(ctx.device), yys[s : s + 128]
         _, cache_x = model.run_with_cache(tx, names_filter=lambda n: n.endswith("hook_z") or n.endswith("hook_mlp_out"))
-        p_clean = probs_matrix(model(tc), cont)
+        logits_clean = model(tc)
+        p_clean = probs_matrix(logits_clean, cont)
+        p_full = logits_clean[:, -1].softmax(-1)[:, cont.to(logits_clean.device)]
+        pd_raw.append(prob_diff(p_full, yc))
+        year_mass.append(p_full.sum(-1).cpu().numpy())
         pd_clean.append(prob_diff(p_clean, yc))
         pd_corrupt.append(prob_diff(probs_matrix(model(tx), cont), yc))
         rows = np.array([yy_index[y] for y in yc])
@@ -124,6 +134,8 @@ def compute(ctx) -> None:
             rand_pd[ri].append(prob_diff(probs_matrix(run_patched(model, tc, cache_x, rs, []), cont), yc))
         del cache_x
     pd_clean, pd_corrupt, pd_circuit_only = (np.concatenate(x) for x in (pd_clean, pd_corrupt, pd_circuit_only))
+    raw = bootstrap_ci(np.concatenate(pd_raw))
+    year_mass = float(np.concatenate(year_mass).mean())
     combos = [{"mask": list(m), "pd": float(np.concatenate(combo_pd[i]).mean()), "matrix": combo_mat[i] / cnt[:, None]} for i, m in enumerate(masks)]
     rand_pd = [float(np.concatenate(r).mean()) for r in rand_pd]
 
@@ -143,6 +155,10 @@ def compute(ctx) -> None:
         "pd_circuit_only": circ[0],
         "faithful_frac": circ[0] / full[0],
         "rand_pd_median": float(np.median(rand_pd)),
+        "pd_raw": raw[0],
+        "pd_raw_lo": raw[1],
+        "pd_raw_hi": raw[2],
+        "year_mass": year_mass,
     }
     repl = [
         verdict_row(
@@ -168,6 +184,13 @@ def compute(ctx) -> None:
             f"patching {len(HEADS)} random heads → median PD {np.median(rand_pd) * 100:.1f}% (circuit heads → {heads_only * 100:.1f}%)",
             "random median PD > circuit-heads PD + 10 points",
             np.median(rand_pd) > heads_only + 0.1,
+        ),
+        verdict_row(
+            "Audit: GPT-2 small predicts later years with full-vocabulary probabilities (Hanna et al.'s code)",
+            "probability difference 81.7% (p_y from the full softmax in the paper's code)",
+            f"PD = {ci_str(*raw, pct=True)} with unnormalised p_y (renormalised: {full[0] * 100:.1f}%); mean probability on the 100 year tokens {year_mass * 100:.0f}%",
+            "PD > 50% (pre-stated 2026-11-29, audit re-analysis)",
+            raw[0] > 0.5,
         ),
     ]
     payload = {
