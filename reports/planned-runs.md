@@ -329,6 +329,20 @@ touches only the plotted coordinates. The fits and R² are unchanged by construc
 - The manifold-steering amendment's "92–100% at layers 22–26" came from the CPU endpoint check; the in-code check gives
   86% at layer 22 (`endpoint_by_layer` in results).
 
+
+### Independent audit #2: addendum after an independent code review (2026-11-29, before rerunning the two entries below)
+
+A fresh reviewer read the audit's code diff (not its conclusions) after the first reruns. These changes follow from that
+review. They change no verdict logic of any counted row and were written and pushed before the entries were rerun.
+
+| Entry | Change | Why |
+|---|---|---|
+| attribution-graphs | Groups are built in sorted node order (`sorted(keep)`). | The loop iterated a Python set of strings, whose order depends on the per-process hash seed. Group order, and with it the label-permutation p-values, varied between runs (Oakland 0.574 / 0.554 / 0.588 in three runs). A reproducibility bug, independent of the outcome. |
+| attribution-graphs (row 2, reported) | The shared middle-band features are counted by position (adjective in all three languages, final position, first token, other) instead of "adjective vs the rest on template tokens". | The final position is where the answer is predicted; features there are not template features. The earlier wording was an unsupported reading. |
+| calendar-circles (audit row, reported) | Also report the largest-gap ratio (largest consecutive gap ÷ median of the others) for every set. The row's verdict still uses the pre-stated wrap ratio. | Days and months have no natural first item, so an open arc could open anywhere. The wrap ratio checks only the last→first gap. In the stored rerun the largest gap is the wrap gap for both. |
+| block-sparse-featurizers (audit row) | Wording only: this row's criterion ("as rows 1 and 4") imports those rows' partial rule (BSF > TopK). The audit keeps that partial and treats differences of at most 0.001 as ties; its earlier wording ("only a pass condition") was imprecise. No rerun. | consistency of the description |
+| report tooling | The distinct-claim count separates rows re-tested by a "Confirmatory:" row from rows that have a "Confirmatory control:" row (a control of a related claim), and counts a link only if the confirmatory row is itself counted. The second audit's end revision is set before merging. | precision of a generated count; protect the closed audit's record |
+
 ## Later batches (criteria are added here before each batch runs)
 
 | Batch | Entries | Models | Where |
