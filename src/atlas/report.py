@@ -17,6 +17,7 @@ import re
 from pathlib import Path
 
 from .common.env import RESULTS, ROOT
+from .verdict_diff import table as verdict_changes  # rows changed since the commit before the audit (needs git)
 
 EXPERIMENTS = ROOT / "reports" / "experiments"
 # Files whose `scoreboard` table lists every recomputed entry.
@@ -156,7 +157,7 @@ def summary_table(summary: dict) -> str:
 
 def replace_block(text: str, name: str, body: str) -> str:
     """Replace the content between <!-- table:name --> and <!-- /table:name --> (markers kept)."""
-    pattern = re.compile(rf"(<!-- table:{re.escape(name)} -->)(.*?)(<!-- /table:{re.escape(name)} -->)", re.S)
+    pattern = re.compile(rf"(<!-- table:{re.escape(name)} -->)(.*?)(<!-- /table:{re.escape(name)} -->)", re.DOTALL)
     return pattern.sub(lambda m: f"{m.group(1)}\n{body}\n{m.group(3)}", text)
 
 
@@ -193,7 +194,7 @@ def main() -> None:
         tables = {"scoreboard": scoreboard_table(res, f.parent), "headlines": headline_table(res), "catalogue": catalogue_table()}
         if update_file(f, tables):
             changed.append(f)
-    if update_file(AUDIT_FILE, {"audit": audit_table(res)}):
+    if update_file(AUDIT_FILE, {"audit": audit_table(res), "audit-changes": verdict_changes()}):
         changed.append(AUDIT_FILE)
     for slug, r in res.items():
         f = ensure_experiment_file(slug)

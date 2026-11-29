@@ -133,7 +133,7 @@ def gpt2_part(ctx) -> dict:
         st = circle_stats(X, y, g, len(words))
         out[name] = st
         out[name + "_X"] = (X, y, g)
-        log.info("GPT-2 L7 %s: cyclic order %.2f (p=%.4f), PC var %s", name, st["score"], st["p"], np.round(st["var"], 3))
+        log.info("GPT-2 L7 %s: cyclic order %.2f (p=%.2g), PC var %s", name, st["score"], st["p"], np.round(st["var"], 3))
     # Control: random word sets of the same sizes.
     rng = np.random.default_rng(ctx.seed)
     ctrl = []
@@ -173,7 +173,7 @@ def gpt2_part(ctx) -> dict:
             "p": st["p"],
             "var": st["var"],
         }
-        log.info("GPT-2 SAE %s: %d latents, cyclic order %.2f (p=%.4f)", name, len(top), st["score"], st["p"])
+        log.info("GPT-2 SAE %s: %d latents, cyclic order %.2f (p=%.2g)", name, len(top), st["score"], st["p"])
     return out
 
 

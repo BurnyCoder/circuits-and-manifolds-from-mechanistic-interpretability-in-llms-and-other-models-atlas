@@ -153,7 +153,8 @@ AUDIT_REASON = "audit re-analysis (2026-11-29): paper-faithful variant written a
 def mark(slug: str, rows: list[dict]) -> list[dict]:
     """Annotate `rows` of `slug` in place: `post_hoc` (reason; excluded from the tally), `note` (what the verdict does
     not show) and `retest` (verdict of the confirmatory row that re-tests the same claim). Claims match by prefix."""
-    by_prefix = lambda p: next((r for r in rows if r.get("claim", "").startswith(p)), None)  # noqa: E731
+    def by_prefix(p: str) -> dict | None:
+        return next((r for r in rows if r.get("claim", "").startswith(p)), None)
     for row in rows:
         claim = row.get("claim", "")
         if claim.startswith("Audit:"):

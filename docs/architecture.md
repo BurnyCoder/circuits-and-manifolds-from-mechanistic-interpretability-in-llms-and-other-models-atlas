@@ -48,7 +48,11 @@ flowchart LR
   `ctx.quick` shrinks sample sizes for smoke tests.
 - **`src/atlas/common/`**: shared helpers.
   - `io.py`: compact JSON export and the published-vs-ours `verdict_row`; `write_entry` applies the post-hoc flags.
-  - `post_hoc.py`: the one list of post-hoc rows and their reasons (shown everywhere, excluded from tallies).
+  - `post_hoc.py`: the one list of post-hoc rows and their reasons (shown everywhere, excluded from tallies), plus
+    `NOTES` (what a verdict does not show) and `RETESTS` (which confirmatory row re-tests an earlier claim). Rows whose
+    claim starts with "Audit:" are post-hoc automatically. These annotations never change a verdict or the tally.
+  - `linkcheck.py` (in `src/atlas/`): checks every cited URL and resolves every arXiv ID on the arXiv API (with its
+    official title) into `reports/linkcheck.md`.
   - `stats.py`: percentile bootstrap (`bootstrap_ci`), cluster bootstrap over groups (`group_bootstrap`), Wilson score
     intervals (`wilson_ci`, `rate_str`), the pre-stated CI rule (`ci_rule`) and permutation p-values (`perm_pvalue`).
   - `geometry.py`: PCA, cyclic-order tests (NaN on tied angles), ridge probes (`ridge_r2`, `ridge_predict`) and the
@@ -58,8 +62,11 @@ flowchart LR
   - `othello.py`: game engine.
   - `models.py`: cached TransformerLens loaders.
   - `log.py`: timestamped logging to `logs/`.
-- **`src/atlas/report.py`**: rewrites every results table between `<!-- table:NAME -->` markers in README.md and
-  `reports/experiments/**` from `results/*/replication.json`. No result number is typed by hand.
+- **`src/atlas/report.py`**: rewrites every results table between `<!-- table:NAME -->` markers in README.md,
+  `reports/experiments/**` and the independent audit report from `results/*/replication.json`. No result number is
+  typed by hand.
+- **`src/atlas/verdict_diff.py`**: lists every row whose verdict, post-hoc status or measured value changed since a git
+  revision (default: the commit before the independent audit); `report.py` writes it into the audit report.
 
 ## Website
 

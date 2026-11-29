@@ -112,8 +112,8 @@ def main() -> None:
     aids = collect_arxiv()
     meta = arxiv_titles(sorted(aids))
     missing = [a for a in sorted(aids) if a not in meta]
-    lines += ["", "## arXiv IDs", "", f"{len(aids)} unique IDs; {len(missing)} not found by the arXiv API. Titles are the "
-              "official ones; compare them with how each file describes the paper.", "",
+    lines += ["", "## arXiv IDs", "", (f"{len(aids)} unique IDs; {len(missing)} not found by the arXiv API. Titles are the "
+                                       "official ones; compare them with how each file describes the paper."), "",
               "| ID | Title (arXiv) | First author | Published | Cited in |", "|---|---|---|---|---|"]
     lines += [f"| {a} | {meta[a][0].replace('|', '/')} | {meta[a][1]} | {meta[a][2]} | {', '.join(sorted(aids[a]))} |" if a in meta
               else f"| {a} | **not found** | | | {', '.join(sorted(aids[a]))} |" for a in sorted(aids)]
