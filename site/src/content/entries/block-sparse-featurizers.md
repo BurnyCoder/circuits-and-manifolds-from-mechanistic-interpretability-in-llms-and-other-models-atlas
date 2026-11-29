@@ -7,7 +7,7 @@ models: [BSF / TopK SAE (trained here), InceptionV1]
 fidelity: recomputed
 evidence: correlational
 order: 620
-summary: Goodfire report that many concepts are small 2–4-dimensional subspaces that block-sparse featurizers capture whole. In our toy test blocks beat our ReLU TopK SAE clearly, also on superposed inputs (an audit row repeats it against the paper's signed absolute-TopK baseline); the InceptionV1 curve ring is not specific to curve neurons and is even stronger in an untrained network.
+summary: Goodfire report that many concepts are small 2–4-dimensional subspaces that block-sparse featurizers capture whole. In our toy, blocks beat our ReLU TopK SAE clearly, but the paper's signed absolute-TopK baseline matches the blocks (audit row), so our toy does not show the advantage; the InceptionV1 curve ring is not specific to curve neurons and is even stronger in an untrained network.
 viz: block-sparse
 data: block-sparse-featurizers.json
 locations:
@@ -59,8 +59,10 @@ no ReLU inside blocks (a ReLU would restrict each block to a cone). In the paper
 recovers each concept with per-block $R^2$ 0.93–0.97 vs ≈ 0.53 for a TopK SAE; on DINOv3 the description length is
 minimized at block size 2–4. Their TopK baseline is an absolute-TopK SAE (signed codes, a b = 1 vanilla BSF); ours
 applies a ReLU before top-k, which handicaps it on sphere-shaped concepts, so the audit row reruns the toy with the
-paper's baseline (absolute-TopK median R² {{abs_topk_r2_median}} isolated, {{abs_topk_sup}} superposed). Our toy has 32
-spheres and reports medians; the paper's has 128 mixed factors (half 1-D) and averages.
+paper's baseline (absolute-TopK median R² {{abs_topk_r2_median}} isolated, {{abs_topk_sup}} superposed): it matches the
+BSF, because four signed atoms can span a sphere's 3-D subspace. The BSF advantage in our pre-stated rows therefore
+came from the weaker baseline, and our 32-sphere toy is too easy to test the paper's claim; the paper's toy has 128
+mixed factors (half 1-D, the rest circles, tori, Möbius strips, Swiss rolls, helices) and averages over them.
 
 **What we measured:**
 

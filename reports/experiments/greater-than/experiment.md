@@ -28,11 +28,15 @@ start year to the END token and MLPs 8–11 (9–11 directly, 8 mostly through t
 | GPT-2 small predicts years greater than the start year | probability difference 81.7% | PD = 90.2% [89.7, 90.7] over 1164 prompts | PD > 50% | ✅ pass |
 | The identified heads + MLPs 8–11 carry the computation | patching the circuit with '01' activations destroys PD; circuit alone keeps 89.5% (72.7 of 81.7 points) | heads patched → -53.4%, MLPs 8–11 patched → -20.9%, both → -49.7%; circuit-only → 83.4% (92% of full) | patching heads+MLPs drops PD below 30% of full, and circuit-only keeps ≥ 60% of full | ✅ pass |
 | Random heads are not the circuit | (control, ours) | patching 7 random heads → median PD 89.6% (circuit heads → -53.4%) | random median PD > circuit-heads PD + 10 points | ✅ pass |
+| Audit: GPT-2 small predicts later years with full-vocabulary probabilities (Hanna et al.'s code) | probability difference 81.7% (p_y from the full softmax in the paper's code) | PD = 90.2% [89.7, 90.7] with unnormalised p_y (renormalised: 90.2%); mean probability on the 100 year tokens 100% | PD > 50% (pre-stated 2026-11-29, audit re-analysis) | ✅ pass (post-hoc: audit re-analysis (2026-11-29): paper-faithful variant written after the original results were seen) |
 <!-- /table:replication -->
 
 ## Interpretation
 
-GPT-2 small does greater-than reliably. Our PD is higher than the paper's mainly because we renormalise p(y) over the 100 year tokens, which the paper's code does not (audit row: `pd_raw`); our single century and 12 nouns (vs centuries 11–17 and 120 nouns) may also contribute. Patching the 7
+GPT-2 small does greater-than reliably. Our PD is higher than the paper's 81.7%. The audit tested one explanation,
+that we renormalise p(y) over the 100 year tokens while the paper's code does not, and rejected it: with the full
+softmax PD is unchanged (`pd_raw`), because almost all probability already sits on the year tokens (`year_mass`). Our
+single century and 12 nouns (vs centuries 11–17 and 120 nouns) remain a plausible, untested explanation. Patching the 7
 circuit heads alone reverses PD; patching MLPs 8–11 alone also removes most of it — both stages are needed, as the paper
 argues. Seven random heads leave PD essentially unchanged. Keeping only circuit heads clean preserves most of the full
 PD, but this test keeps **all** MLPs clean (pre-stated, see Deviations), which is more lenient than Hanna et al.'s path
@@ -61,4 +65,8 @@ patching, so the faithfulness number is inflated relative to the paper's.
 | `pd_circuit_only` | 0.833723 |
 | `faithful_frac` | 0.924082 |
 | `rand_pd_median` | 0.896398 |
+| `pd_raw` | 0.901648 |
+| `pd_raw_lo` | 0.896814 |
+| `pd_raw_hi` | 0.906518 |
+| `year_mass` | 0.999378 |
 <!-- /table:summary -->

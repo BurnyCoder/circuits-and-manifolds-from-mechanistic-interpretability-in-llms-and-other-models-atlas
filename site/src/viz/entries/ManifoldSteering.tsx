@@ -64,7 +64,7 @@ export default function ManifoldSteering({ data }: VizProps) {
   return (
     <div>
       <HowTo>
-        Qwen3-1.7B answers “Let's do some day of the week math…”. We fit a smooth closed curve through the activations of the
+        Qwen3-1.7B answers “If today is Monday, then two days later it is…” (3 offsets × 3 prefixes). We fit a smooth closed curve through the activations of the
         seven answers and push the model's state from one day to another, either <b>along the curve</b> or along the straight
         line between them. Each bar is the model's predicted day at one step (colors = days). Along the curve the answer should
         walk through the days in between; along the line it tends to jump.

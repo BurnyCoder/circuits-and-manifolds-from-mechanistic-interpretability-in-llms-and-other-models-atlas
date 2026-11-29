@@ -25,8 +25,8 @@ citations:
     venue: arXiv (CC BY 4.0)
     url: https://arxiv.org/abs/2605.12412
   - id: stories-blog
-    title: Meandering on Manifolds (Neural Geometry series)
-    authors: Goodfire
+    title: "Meandering on Manifolds: The Neural Geometry of Stories Over Time (Neural Geometry series)"
+    authors: Bigelow, Sarfati, Wurgaft, Lewis, McGrath, Merullo, Geiger, Lubana (Goodfire)
     year: 2026
     url: https://www.goodfire.com/research/stories-in-space
   - id: simplestories

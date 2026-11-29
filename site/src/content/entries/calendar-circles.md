@@ -55,7 +55,7 @@ replications:
     model: Gemma-2-2B + cross-layer transcoder (layer 20)
     outcome: replicated
     note: Circle appears in activation, behaviour and transcoder space; the "cleaner in CLT space" advantage mostly vanishes after mean-centering.
-  - who: Gupta, Fruengel & Heimersheim — "Spokes, not a Ring: Revisiting the Weekday Manifold in Language Models"
+  - who: "Gupta, Fruengel & Heimersheim — Spokes, not a Ring: Revisiting the Weekday Manifold in Language Models"
     url: https://arxiv.org/abs/2610.37796
     model: Llama-3.1-8B, Mistral-7B, GPT-2 XL
     outcome: partial

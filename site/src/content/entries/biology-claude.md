@@ -41,7 +41,7 @@ replications:
     url: https://arxiv.org/abs/2411.14257
     model: Gemma-2 + Gemma Scope SAEs
     outcome: partial
-    note: Prior work (2024) that the Biology paper calls related, not a replication: known- and unknown-entity directions in Gemma-2 steer refusing vs hallucinating via attention heads. In Claude, activating unknown-name features did not produce a refusal on the Michael Jordan prompt.
+    note: Prior work (2024) that the Biology paper calls related, not a replication. Known- and unknown-entity directions in Gemma-2 steer refusing vs hallucinating via attention heads. In Claude, activating unknown-name features did not produce a refusal on the Michael Jordan prompt.
 ---
 
 ## In plain words

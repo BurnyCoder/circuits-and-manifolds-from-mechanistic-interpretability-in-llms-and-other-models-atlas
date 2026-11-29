@@ -74,8 +74,8 @@ Goodfire rank the router-weighted $|a|$ per token across the routed neurons of e
 are kept, 81.9% zeroed overall): web-text loss 1.886 → 1.940 (KL 0.140), while keeping a random 64 of 512 per expert
 gives 4.214. They
 also split activations by the signs of gate and up (Q1 g>0,u>0; Q2 g>0,u<0; Q3 g<0,u<0; Q4 g<0,u>0): 71–72% of activations
-are gate-closed (Q3/Q4), yet the top-100 most important cells per prediction are mostly gate-open (Q1/Q2); the
-gate-open share falls for larger cell sets (≈ 51–57% for the top 8,000).
+are gate-closed (Q3/Q4), yet the top-100 most important cells (by RelP) are mostly gate-open (Q1/Q2); the
+gate-open share falls for larger cell sets (≈ 52–57% for the top 8,000).
 
 **What we measured** (Qwen3-1.7B, 28 layers × 6,144 neurons, {{n_tokens}} WikiText-103 tokens):
 
@@ -87,7 +87,7 @@ gate-open share falls for larger cell sets (≈ 51–57% for the top 8,000).
   {{kmatch_rel|pct}} relative, KL {{kmatch_kl}}; a random {{k_match}} gives {{random_kmatch_rel|pct}} (post-hoc row).
 - {{gate_closed_frac|pct}} of all activations are gate-closed, and {{top_attr_gate_open|pct}} of the top-1% cells by
   gradient × activation (about 8,800 cells per sequence) are gate-open. That fails our pre-stated ≥ 80% bar, which was
-  written against Goodfire's top-100 numbers; their own share for a similarly large set (top 8,000) is about 51–57%, so
+  written against Goodfire's top-100 numbers; their own share for a similarly large set (top 8,000) is about 52–57%, so
   the comparison does not show a weaker pattern.
 
 ## Limitations

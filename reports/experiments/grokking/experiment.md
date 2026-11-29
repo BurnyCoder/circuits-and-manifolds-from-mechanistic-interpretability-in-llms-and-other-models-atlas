@@ -18,9 +18,11 @@ Nanda et al. 2023 ([arXiv 2301.05217](https://arxiv.org/abs/2301.05217)), across
 | Optimiser | AdamW lr 1e-3, weight decay 1.0, betas (0.9, 0.98), full batch, 40,000 epochs | paper App. |
 | Seeds | 0, 1, 2 (weight decay 1) + seed 0 with weight decay 0 (control) | — |
 
-**Analyses.** Train/test curves; Fourier norms of W_E over training; key frequencies = frequencies carrying 90% of
-‖W_E‖² in the Fourier basis; fraction of MLP neurons whose activation is explained by one frequency; causal ablation of
-the key frequencies in the logits (project them out) vs removing the same number of random frequencies.
+**Analyses.** Train/test curves; Fourier norms of W_E over training and the number of frequencies carrying 90% of
+‖W_E‖² (`n_freq_90`); key frequencies = frequencies that are the best single frequency of at least 2% of the periodic
+MLP neurons (> 85% of a neuron's variance explained by one frequency); causal ablation by projecting the key
+frequencies out of W_E vs removing the same number of random frequencies (mean of 10 draws). Deviation: the paper
+ablates key-frequency terms in the logits' 2-D Fourier transform (§4.4), not in the embedding.
 
 **Why these settings.** They are the paper's, so the result is a direct replication; 40k epochs leaves margin after the
 paper's grokking at ~10k epochs.
@@ -31,10 +33,10 @@ paper's grokking at ~10k epochs.
 | Claim | Published | Ours | Criterion | Verdict |
 |---|---|---|---|---|
 | Generalization comes long after memorization (grokking) | train acc ~100% by ~1.4k epochs; test generalizes at ~10k (Fig. 2, wd=1, 30% split) | seed 0: train≥99% @ 200, test≥95% @ 7200; seed 1: train≥99% @ 200, test≥95% @ 6100; seed 2: train≥99% @ 200, test≥95% @ 13500 | test-95% epoch ≥ 3× train-99% epoch and final test acc > 99%, for every seed | ✅ pass |
-| The embedding is sparse in the Fourier basis | W_E has ~6 non-negligible frequencies of 56 (§5.1) | ≤ 4 frequencies carry 90% of ‖W_E‖² (worst seed) | ≤ 10 frequencies carry 90% of the norm in every seed | ✅ pass |
+| The embedding is sparse in the Fourier basis | W_E has ~6 non-negligible frequencies of 56 (§4.1, Fig. 3) | ≤ 4 frequencies carry 90% of ‖W_E‖² (worst seed) | ≤ 10 frequencies carry 90% of the norm in every seed | ✅ pass |
 | A handful of key frequencies; most neurons are single-frequency | 5 key freqs {14, 35, 41, 42, 52} in their seed; 84.6% of neurons > 85% FVE from one frequency | key freqs per seed: 1, 21, 49 \| 16, 17, 30, 55 \| 6, 43, 48, 56; 75.0% of neurons periodic (seed 0) | 3–7 key frequencies per seed and > 60% periodic neurons (exact frequencies are seed-dependent) | ✅ pass |
-| The key frequencies are causally necessary | ablating key frequencies destroys performance; other frequencies don't matter (§5.2, Fig. 6) | test acc 1.000 → 0.012 (key removed) vs 1.000 (random removed) | key removal → < 20% acc; random removal → > 90% | ✅ pass |
-| Weight decay is needed for grokking | no grokking without regularization in this setup (§5.3 / App.) | wd=0: final train 1.000, test 0.033 after 40000 epochs | wd=0 test accuracy stays < 50% | ✅ pass |
+| The key frequencies are causally necessary | ablating key frequencies destroys performance; ablating the others slightly improves loss (§4.4, Fig. 6; ablation in the logits) | test acc 1.000 → 0.012 (key removed) vs 1.000 (random removed) | key removal → < 20% acc; random removal → > 90% | ✅ pass |
+| Weight decay is needed for grokking | no grokking without regularization in this setup (§5.3, App. D.1) | wd=0: final train 1.000, test 0.033 after 40000 epochs | wd=0 test accuracy stays < 50% | ✅ pass |
 <!-- /table:replication -->
 
 ## Interpretation

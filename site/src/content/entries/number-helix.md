@@ -66,7 +66,12 @@ helix(b) to the last token, and MLPs 14–18 build helix(a + b).
 
 **What we measured** ({{n_models}} Pythia models; headline numbers for {{largest}}):
 
-- The number-token embeddings' strongest Fourier periods are {{top_periods}}.
+- The number-token embeddings' strongest Fourier periods (over 0–99) are {{top_periods}}, so the pre-stated rule (two
+  of 2, 5, 10 in the top 4) fails for this model. The rule counted the long periods that reflect the numbers'
+  magnitude, which the paper sets aside, and isolated peaks at 10, 5 and 2 do appear in every model's spectrum.
+- Audit re-analysis, done the paper's way (Kantamneni & Tegmark §4.1: the residual stream after layer 0 for every
+  integer 0–360, high-frequency band T ≤ 20): the three strongest periods are {{layer0_top3_high}} in {{largest}}
+  ({{layer0_hits}} of 2, 5, 10); per model: {{layer0_hits_by_model}}.
 - At layer {{best_layer}} the helix predicts held-out numbers' activations with $R^2$ = {{helix_test_r2}}, versus
   {{shuffled_test_r2}} when the same basis is assigned to numbers in random order, {{linear_test_r2}} for the linear
   term alone and {{circles_test_r2}} for circles without the linear term.
@@ -75,7 +80,7 @@ helix(b) to the last token, and MLPs 14–18 build helix(a + b).
   logit difference, versus {{patch_full|pct}} for the full layer, {{patch_pca9|pct}} for the top-9 PCA directions and
   {{patch_linear|pct}} for the linear direction alone ({{patch_n}} prompts).
 - With 5-fold cross-validation over the numbers and the best layer chosen for every basis (the shuffled control
-  included), the helix reaches $R^2$ = {{helix_cv_r2}} (layer {{cv_layer}}) vs {{shuffled_cv_r2}} shuffled: just under the
+  included), the helix reaches $R^2$ = {{helix_cv_r2_str}} (layer {{cv_layer}}) vs {{shuffled_cv_r2}} shuffled: just under the
   pre-stated 0.5, partial as before.
 - Confirmatory patch test (pre-stated 2026-11-28), at every layer where the full-layer patch recovers at least half
   the effect: {{patch_spec}} (mean per-prompt recovery; paired differences with 95% bootstrap CIs). The helix carries

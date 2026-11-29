@@ -1,5 +1,17 @@
 # Plan — Atlas of Circuits & Manifolds in Neural Networks (approved 2026-11-27)
 
+> **As built (note added by the independent audit, 2026-11-29).** This is the original plan, kept unchanged below.
+> Several specs were superseded during the work, and the code, `reports/planned-runs.md` and the entry pages describe
+> what was actually run:
+> - emotions: 71 emotions with human norms and about 1,650 self-written stories (not 171 emotions / ~10k stories);
+> - world model: 64×64 frames (not 128²);
+> - manifold steering: the 6-D span of the answer-day centroids at layers 22–26 (not a 64-D PCA);
+> - stories: 0–9 ratings (not 0–10; Qwen tokenizes "10" as two tokens);
+> - `replication.json` rows have no `ci95` field (CIs, where computed, are in the row text and summary keys), and about a
+>   third of verdict rows carry a CI, not all of them.
+>
+> The audit itself is in [`reviews/independent-audit-2026-11-28.md`](reviews/independent-audit-2026-11-28.md).
+
 ## Context
 The user wants a public, interactive, heavily-cited website ("atlas") of the most interesting mechanistic-
 interpretability findings — circuits, manifolds / neural geometry, neurons, SAE features, steering vectors,

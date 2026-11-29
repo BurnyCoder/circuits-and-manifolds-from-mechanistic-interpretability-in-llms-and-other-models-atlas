@@ -38,7 +38,7 @@ citations:
     year: 2025
     url: https://www.neuronpedia.org/graph/info
   - id: anthropic-open
-    title: Open-sourcing circuit tracing tools
+    title: Open-sourcing circuit-tracing tools
     authors: Anthropic
     year: 2025
     url: https://www.anthropic.com/research/open-source-circuit-tracing

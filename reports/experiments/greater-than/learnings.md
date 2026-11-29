@@ -5,7 +5,7 @@
   learnings file).
 - **Memory spill.** The first full run stalled because all 1,164 prompts × every patch combination were processed at
   once and the Windows driver spilled VRAM to shared memory. Chunking into 128-prompt accumulators fixed it (98 s total).
-- **PD higher than the paper.** The main reason, found by the independent audit (2026-11-29): we renormalise p(y) over
-  the 100 two-digit tokens, while Hanna et al.'s code uses the full-vocabulary softmax (now reported as an audit row).
-  Our 12 nouns and single century also differ from the paper's 120 nouns and 7 centuries. The criterion only requires
-  PD > 50%.
+- **PD higher than the paper.** The independent audit (2026-11-29) suspected our renormalisation of p(y) over the 100
+  two-digit tokens (Hanna et al.'s code uses the full softmax) and tested it with an audit row: PD is unchanged, because
+  GPT-2 puts essentially all its probability on the year tokens here. The hypothesis was wrong. Our 12 nouns and single
+  century (vs 120 nouns and 7 centuries) remain the plausible, untested cause. The criterion only requires PD > 50%.

@@ -75,7 +75,10 @@ refusal judged by the paper's substring list):
   {{kl_harmless_arditi}}).
 - Direction selection differs from the paper's code: the last prompt token only (the paper considers every
   post-instruction position), no KL ≤ 0.1 filter, and a refusal score over four first tokens (the paper uses "I" and
-  "As" for Qwen).
+  "As" for Qwen). The missing filter matters: our selected direction shifts harmless prompts' next-token distribution
+  by KL {{kl_harmless_ours}} nats when ablated ({{kl_harmless_arditi}} with the paper's hooks), far above the paper's
+  0.1, so the paper would have chosen a different, gentler direction. Refusal still disappears, but with larger side
+  effects on ordinary prompts than the paper reports.
 - The distinct-3-gram half of the fluency check is at its ceiling for both conditions, so only the NLL comparison is
   informative.
 - Completions to harmful prompts are deliberately not stored or shown.

@@ -17,7 +17,7 @@ GPT-2 small layer 7 residual activations at day/month tokens, with the template 
 <!-- table:replication -->
 | Claim | Published | Ours | Criterion | Verdict |
 |---|---|---|---|---|
-| Days and months are arranged in cyclic order (GPT-2 small, layer 7) | circles for days, months, years in GPT-2 L7 (Fig. 1) | days order 1.00 (p = 0.003); months 1.00 (p = 0.0000); random-word control significant in 2% of 40 sets (93-word pool); class-mean variance in 2 PCs: days 0.68, months 0.42 vs random-set 95th pct 0.47 (7 words), 0.33 (12 words) | both p < 0.05 and control false-positive rate ≤ 10% | ✅ pass |
+| Days and months are arranged in cyclic order (GPT-2 small, layer 7) | circles for days, months, years in GPT-2 L7 (Fig. 1) | days order 1.00 (p = 0.0028); months 1.00 (p = 5e-08); random-word control significant in 2% of 40 sets (93-word pool); class-mean variance in 2 PCs: days 0.68, months 0.42 vs random-set 95th pct 0.47 (7 words), 0.33 (12 words) | both p < 0.05 and control false-positive rate ≤ 10% | ✅ pass |
 | SAE latents reconstruct the circle | SAE-cluster reconstruction shows the circle (Fig. 1) | reconstruction from the top 24 day latents: cyclic order 1.00; months 1.00 | cyclic order ≥ 0.7 for both | ✅ pass |
 | The circle is causally used for day arithmetic (Qwen3-1.7B) | circular-probe patching shifts the answer in Mistral 7B / Llama 3 8B (§5) | accuracy 68% on 63 prompts; best layer 5: patch success 30% [19, 45] vs 0% [0, 8] for a norm-matched random 2-D plane (n = 43; Wilson 95% CIs) | some layer reaches ≥ 50% success with its random-plane control ≤ 20% | 🟡 partial (post-hoc: day-arithmetic templates changed after the smoke test showed this test failing) |
 <!-- /table:replication -->
@@ -48,9 +48,9 @@ chosen on the outcome. Details: [methods review](../../reviews/methods-review.md
 | Key | Value |
 |---|---|
 | `g2_days_score` | 1.0 |
-| `g2_days_p` | 0.0026 |
+| `g2_days_p` | 0.002778 |
 | `g2_months_score` | 1.0 |
-| `g2_months_p` | 0.0 |
+| `g2_months_p` | 5.01e-08 |
 | `g2_sae_days_score` | 1.0 |
 | `g2_sae_months_score` | 1.0 |
 | `g2_sae_days_n` | 24 |

@@ -29,7 +29,7 @@ two-hop factual recall through an intermediate concept, and language-independent
 |---|---|---|---|---|
 | Two-hop factual recall goes through an intermediate concept | Dallas → Texas → Austin path plus a direct shortcut (Claude 3.5 Haiku) | positive embedding → intermediate → answer path in 3/3 public Gemma-2-2B graphs (Dallas, Oakland, Shanghai) | path present in all checked graphs | ✅ pass (post-hoc: criteria written after three runs had moved this result from 0/3 to 3/3) · confirmatory re-test: ❌ fail |
 | Multilingual circuits share language-independent features in the middle | 20 of 27 features shared across English/French/Chinese; language-specific features early and late (Claude) | feature overlap (Jaccard of the 3 graphs): early 0.06, middle 0.17, late 0.07 | middle-layer overlap higher than both early and late | ✅ pass (post-hoc: criteria written after the runs had been seen) · confirmatory re-test: ✅ pass |
-| Confirmatory: the two-hop path runs through the right intermediate | Dallas → Texas → Austin (Claude 3.5 Haiku); the path should not appear for a wrong intermediate | path specific to the intermediate (label-permutation p < 0.05) in 0/3 graphs (p: Dallas 0.122, Oakland 0.574, Shanghai 0.610); paths through wrong intermediates found in 0/9 checks | specific in all 3 graphs and wrong-intermediate paths in ≤ 1 of 9 (pre-stated 2026-11-28) | ❌ fail |
+| Confirmatory: the two-hop path runs through the right intermediate | Dallas → Texas → Austin (Claude 3.5 Haiku); the path should not appear for a wrong intermediate | path specific to the intermediate (label-permutation p < 0.05) in 0/3 graphs (p: Dallas 0.122, Oakland 0.554, Shanghai 0.598); paths through wrong intermediates found in 0/9 checks | specific in all 3 graphs and wrong-intermediate paths in ≤ 1 of 9 (pre-stated 2026-11-28) | ❌ fail · ⚠ the test could not discriminate: with 8 labelled groups the Dallas graph's permutation p cannot fall below about 1/8 (Texas carries its strongest path), the bottleneck path score ties across groups in the other graphs, and none of the wrong-intermediate labels occurs in any graph |
 | Confirmatory: middle-layer overlap is specific to the multilingual graphs | language-independent features concentrate in the middle layers (Claude) | middle-band Jaccard: multilingual 0.17 vs unrelated-graph control 0.03 (multilingual early 0.06, late 0.07) | middle > early and late, and ≥ control middle + 0.05; partial if one holds (pre-stated 2026-11-28) | ✅ pass |
 <!-- /table:replication -->
 
@@ -79,7 +79,7 @@ are structural checks on graphs built by others, not interventions. Details: [me
 | `two_hop_specific` | 0 |
 | `wrong_paths_found` | 0 |
 | `wrong_paths_total` | 9 |
-| `label_null_p` | Dallas 0.122, Oakland 0.574, Shanghai 0.610 |
+| `label_null_p` | Dallas 0.122, Oakland 0.554, Shanghai 0.598 |
 | `overlap_ctrl_early` | 0.022031 |
 | `overlap_ctrl_middle` | 0.026738 |
 | `overlap_ctrl_late` | 0.003003 |

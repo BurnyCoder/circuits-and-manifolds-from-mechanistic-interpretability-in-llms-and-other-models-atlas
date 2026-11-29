@@ -18,33 +18,33 @@ from `results/<slug>/replication.json`. Do not edit it by hand.
 <!-- table:scoreboard -->
 | Entry | Models | Pre-stated claims | ✅ pass | 🟡 partial | ❌ fail | Post-hoc rows (not counted) | Runtime (s) | Generated (UTC) |
 |---|---|---|---|---|---|---|---|---|
-| [actadd](actadd/experiment.md) | gpt2-xl | 2 | 1 | 0 | 1 | 0 | 442 | 2026-11-28 00:55 UTC |
-| [attribution-graphs](attribution-graphs/experiment.md) | gemma-2-2b (Neuronpedia public graphs) | 2 | 1 | 0 | 1 | 2 | 72 | 2026-11-28 05:33 UTC |
+| [actadd](actadd/experiment.md) | gpt2-xl | 2 | 1 | 0 | 1 | 0 | 455 | 2026-11-29 03:20 UTC |
+| [attribution-graphs](attribution-graphs/experiment.md) | gemma-2-2b (Neuronpedia public graphs) | 2 | 1 | 0 | 1 | 2 | 78 | 2026-11-29 02:56 UTC |
 | [belief-fractal](belief-fractal/experiment.md) | 4-layer transformer (trained here) | 2 | 1 | 0 | 1 | 0 | 1463 | 2026-11-27 22:17 UTC |
-| [block-sparse-featurizers](block-sparse-featurizers/experiment.md) | BSF / TopK SAE (trained here), InceptionV1 | 4 | 3 | 0 | 1 | 1 | 109 | 2026-11-28 05:47 UTC |
+| [block-sparse-featurizers](block-sparse-featurizers/experiment.md) | BSF / TopK SAE (trained here), InceptionV1 | 4 | 3 | 0 | 1 | 2 | 167 | 2026-11-29 02:47 UTC |
 | [calculator-probes](calculator-probes/experiment.md) | EleutherAI/pythia-410m, EleutherAI/pythia-1.4b, EleutherAI/pythia-2.8b | 2 | 0 | 1 | 1 | 1 | 867 | 2026-11-28 06:30 UTC |
-| [calendar-circles](calendar-circles/experiment.md) | gpt2, Qwen/Qwen3-1.7B | 2 | 2 | 0 | 0 | 1 | 398 | 2026-11-28 06:36 UTC |
-| [colour-bicone](colour-bicone/experiment.md) | diffusers/FLUX.1-vae (VAE) | 3 | 3 | 0 | 0 | 0 | 33 | 2026-11-28 08:08 UTC |
-| [copy-suppression](copy-suppression/experiment.md) | gpt2 | 4 | 3 | 1 | 0 | 0 | 123 | 2026-11-28 05:35 UTC |
+| [calendar-circles](calendar-circles/experiment.md) | gpt2, Qwen/Qwen3-1.7B | 2 | 2 | 0 | 0 | 1 | 492 | 2026-11-29 03:48 UTC |
+| [colour-bicone](colour-bicone/experiment.md) | diffusers/FLUX.1-vae (VAE) | 3 | 3 | 0 | 0 | 1 | 17 | 2026-11-29 02:44 UTC |
+| [copy-suppression](copy-suppression/experiment.md) | gpt2 | 4 | 3 | 1 | 0 | 1 | 50 | 2026-11-29 02:40 UTC |
 | [curve-detectors](curve-detectors/experiment.md) | InceptionV1 (Lucid weights via Lucent) | 3 | 3 | 0 | 0 | 0 | 205 | 2026-11-28 05:46 UTC |
 | [emotions](emotions/experiment.md) | Qwen/Qwen3-1.7B | 5 | 2 | 1 | 2 | 0 | 539 | 2026-11-28 06:45 UTC |
-| [greater-than](greater-than/experiment.md) | gpt2 | 3 | 3 | 0 | 0 | 0 | 98 | 2026-11-27 17:57 UTC |
+| [greater-than](greater-than/experiment.md) | gpt2 | 3 | 3 | 0 | 0 | 1 | 52 | 2026-11-29 02:43 UTC |
 | [grokking](grokking/experiment.md) | 1L transformer (trained here) | 5 | 5 | 0 | 0 | 0 | 1585 | 2026-11-27 18:23 UTC |
-| [grokking-runs](grokking-runs/experiment.md) | BurnyCoder/grokking-modular-addition-runs | 0 | 0 | 0 | 0 | 5 | 131 | 2026-11-27 19:07 UTC |
+| [grokking-runs](grokking-runs/experiment.md) | BurnyCoder/grokking-modular-addition-runs | 0 | 0 | 0 | 0 | 5 | 26 | 2026-11-29 02:57 UTC |
 | [induction-heads](induction-heads/experiment.md) | attn-only-2l, gpt2, EleutherAI/pythia-160m | 4 | 4 | 0 | 0 | 0 | 341 | 2026-11-28 05:42 UTC |
-| [ioi](ioi/experiment.md) | gpt2 | 6 | 6 | 0 | 0 | 0 | 106 | 2026-11-28 05:36 UTC |
-| [jlens](jlens/experiment.md) | Qwen/Qwen3-1.7B, neuronpedia/jacobian-lens | 2 | 0 | 1 | 1 | 2 | 95 | 2026-11-28 05:52 UTC |
+| [ioi](ioi/experiment.md) | gpt2 | 6 | 6 | 0 | 0 | 0 | 116 | 2026-11-29 02:42 UTC |
+| [jlens](jlens/experiment.md) | Qwen/Qwen3-1.7B, neuronpedia/jacobian-lens | 2 | 0 | 2 | 0 | 3 | 115 | 2026-11-29 02:55 UTC |
 | [linebreak-manifold](linebreak-manifold/experiment.md) | Qwen/Qwen3-1.7B, gpt2 | 6 | 2 | 2 | 2 | 0 | 607 | 2026-11-28 07:42 UTC |
-| [manifold-steering](manifold-steering/experiment.md) | Qwen/Qwen3-1.7B | 1 | 0 | 0 | 1 | 2 | 1180 | 2026-11-28 07:08 UTC |
-| [neuron-basis](neuron-basis/experiment.md) | Qwen/Qwen3-1.7B | 3 | 1 | 1 | 1 | 0 | 159 | 2026-11-28 05:57 UTC |
-| [number-helix](number-helix/experiment.md) | EleutherAI/pythia-160m, EleutherAI/pythia-410m, EleutherAI/pythia-1b, EleutherAI/pythia-1.4b, EleutherAI/pythia-2.8b | 4 | 1 | 2 | 1 | 0 | 589 | 2026-11-28 08:04 UTC |
+| [manifold-steering](manifold-steering/experiment.md) | Qwen/Qwen3-1.7B | 1 | 0 | 1 | 0 | 3 | 1126 | 2026-11-29 03:39 UTC |
+| [neuron-basis](neuron-basis/experiment.md) | Qwen/Qwen3-1.7B | 3 | 1 | 1 | 1 | 1 | 225 | 2026-11-29 02:50 UTC |
+| [number-helix](number-helix/experiment.md) | EleutherAI/pythia-160m, EleutherAI/pythia-410m, EleutherAI/pythia-1b, EleutherAI/pythia-1.4b, EleutherAI/pythia-2.8b | 4 | 1 | 2 | 1 | 1 | 561 | 2026-11-29 03:57 UTC |
 | [othello-gpt](othello-gpt/experiment.md) | othello-gpt | 3 | 3 | 0 | 0 | 0 | 113 | 2026-11-28 05:50 UTC |
-| [refusal-direction](refusal-direction/experiment.md) | Qwen/Qwen2.5-1.5B-Instruct | 3 | 3 | 0 | 0 | 1 | 140 | 2026-11-28 05:54 UTC |
+| [refusal-direction](refusal-direction/experiment.md) | Qwen/Qwen2.5-1.5B-Instruct | 3 | 3 | 0 | 0 | 2 | 164 | 2026-11-29 02:53 UTC |
 | [sae-features](sae-features/experiment.md) | gpt2, gpt2-small-res-jb SAE | 0 | 0 | 0 | 0 | 2 | 161 | 2026-11-28 06:48 UTC |
 | [sae-manifolds](sae-manifolds/experiment.md) | TopK SAEs on synthetic manifolds (trained here) | 2 | 1 | 0 | 1 | 2 | 1434 | 2026-11-28 07:32 UTC |
 | [stories-in-space](stories-in-space/experiment.md) | Qwen/Qwen2.5-1.5B-Instruct, SimpleStories | 3 | 1 | 1 | 1 | 1 | 767 | 2026-11-28 07:55 UTC |
 | [world-model](world-model/experiment.md) | mountain-car world model (trained here) | 2 | 1 | 0 | 1 | 1 | 1113 | 2026-11-28 06:15 UTC |
-| **Total (26 entries)** | | **76** | **50** | **10** | **16** | **21** | | |
+| **Total (26 entries)** | | **76** | **50** | **12** | **14** | **30** | | |
 <!-- /table:scoreboard -->
 
 ## Networks used

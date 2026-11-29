@@ -33,10 +33,11 @@ row removes. The criterion is relative to the other late heads.
 <!-- table:replication -->
 | Claim | Published | Ours | Criterion | Verdict |
 |---|---|---|---|---|
-| L10H7's OV circuit suppresses the token it attends to | 84.70% of tokens: diagonal among 10 most negative; 98.86% in bottom 5% (column ranking) | 66.6% in top-10 most negative; 94.0% in bottom 5% (row ranking, 5000 tokens); other L10–11 heads: median 0.0% | > 50% top-10 and > 5× the median other head in layers 10–11 | ✅ pass |
+| L10H7's OV circuit suppresses the token it attends to | 84.70% of tokens: diagonal among 10 most negative; 98.86% in bottom 5% (§3.1, all tokens) | 66.6% in top-10 most negative; 94.0% in bottom 5% (same ranking as the paper, 5000 token ids 300–5,299, effective embedding + mean position); other L10–11 heads: median 0.0% | > 50% top-10 and > 5× the median other head in layers 10–11 | ✅ pass |
 | L10H7's QK circuit attends to tokens that are being predicted | 95.72% of rows have the diagonal as maximum | 85.6% diagonal-max over 5000 tokens | > 50% diagonal-max | ✅ pass |
-| On natural prompts L10H7 lowers the logit of a copied token | worked examples, e.g. 'All's fair in love and' (Table 1) | negative direct effect on 8/8 prompts; ablation raises the copied token's probability on 5/8 | negative direct effect on ≥ 75% of prompts | ✅ pass · confirmatory re-test: 🟡 partial |
+| On natural prompts L10H7 lowers the logit of a copied token | worked examples, e.g. 'All's fair in love and' (Fig. 1, §1) | negative direct effect on 8/8 prompts; ablation raises the copied token's probability on 5/8 | negative direct effect on ≥ 75% of prompts | ✅ pass · confirmatory re-test: 🟡 partial |
 | Confirmatory: L10H7 suppresses the copied token specifically | copy suppression lowers the logit of tokens that appear earlier in the context (McDougall et al.) | direct effect lower on the copied token than on a control token (most probable next token not in the prompt) on 62% [43, 79] of 24 prompts; negative on 100% [86, 100] (Wilson 95% CIs) | both ≥ 75% of the 24 prompts; partial if one holds (pre-stated 2026-11-28) | 🟡 partial |
+| Audit: the paper's OV statistic over the full vocabulary | 84.70% diagonal among 10 most negative, 98.86% in bottom 5% (OV, §3.1); 95.72% QK diagonal-max (§3.2) | effective embedding as in the paper's code (W_E + layer-0 self-attention + MLP0, no position), all 50257 tokens: OV 84.04% top-10, 98.80% bottom 5%; QK diagonal-max 80.26% | > 50% top-10 (pre-stated 2026-11-29, audit re-analysis) | ✅ pass (post-hoc: audit re-analysis (2026-11-29): paper-faithful variant written after the original results were seen) |
 <!-- /table:replication -->
 
 ## Interpretation
@@ -60,7 +61,10 @@ quarter to a half of prompts.
 ## Deviations from the paper
 
 - 5,000 token ids instead of all 50,257, and a mean positional embedding in the effective embedding (both removed in the
-  audit row). The ranking direction is the paper's (see above).
+  audit row). The ranking direction is the paper's (see above). With both removed, the OV statistics match the paper
+  closely (`full_ov_top10` 84.0% vs 84.70%, `full_ov_bottom5` 98.8% vs 98.86%). The QK diagonal-max stays lower
+  (`full_qk_diag` 80.3% vs 95.72%), plausibly because of query scaling and the omitted query/key biases (the paper's code
+  scales W_U by its standard deviation; not tested).
 - Zero-ablation instead of the paper's mean-ablation.
 
 ## Limitations
@@ -89,4 +93,8 @@ quarter to a half of prompts.
 | `n_ablation_up_all` | 13 |
 | `mean_attn_copy` | 0.335905 |
 | `n_below_control` | 15 |
+| `full_n_tokens` | 50257 |
+| `full_ov_top10` | 0.840361 |
+| `full_ov_bottom5` | 0.987982 |
+| `full_qk_diag` | 0.802555 |
 <!-- /table:summary -->

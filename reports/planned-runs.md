@@ -243,7 +243,7 @@ unchanged. Rows are recomputed, and the old verdicts and numbers are kept in the
 | ioi | The faithfulness CI divided the numerator's CI by the point denominator. | Paired bootstrap of the ratio (CI only; the criterion is on the point value). |
 | calendar-circles | The cyclic-order p-value had no +1 correction (months printed "p = 0.0000"). | Exact p = 2n/n! for a perfect order, otherwise `perm_pvalue`. |
 | refusal-direction | The addition-side control checks were one-sided, but the criterion says "changes by < 15 points". | `abs()`. |
-| number-helix | Row 2 printed "0.50" for 0.4998 next to a partial verdict. | Three decimals. |
+| number-helix | Row 2 printed "0.50" for 0.4998 next to a partial verdict. | Three decimals. (Display amendment, 2026-11-29: four decimals, because three still print 0.4998 as "0.500". The verdict is computed from the stored value and is unaffected.) |
 
 **Audit re-analyses.** Each is a separate row, flagged post-hoc and never counted in the tally, because the original
 data had been seen. Each follows the source paper where our pre-stated test deviated from it. The original rows stay

@@ -40,7 +40,7 @@ citations:
     title: Replicating Circuit Tracing for a Simple Known Mechanism
     authors: Merullo et al. (Goodfire)
     year: 2025
-    url: https://www.goodfire.ai/research/replicating-circuit-tracing-for-a-simple-mechanism
+    url: https://www.goodfire.com/research/replicating-circuit-tracing-for-a-simple-mechanism
 replications:
   - who: This atlas
     url: https://github.com/BurnyCoder/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/blob/main/src/atlas/entries/greater_than.py
@@ -48,7 +48,7 @@ replications:
     outcome: ours
     note: Probability difference, year × year heatmaps for all 32 on/off patching combinations, circuit-only faithfulness and a random-head control.
   - who: Goodfire — replicating circuit tracing for a simple mechanism
-    url: https://www.goodfire.ai/research/replicating-circuit-tracing-for-a-simple-mechanism
+    url: https://www.goodfire.com/research/replicating-circuit-tracing-for-a-simple-mechanism
     model: GPT-2 small + cross-layer transcoder
     outcome: partial
     note: Finds greater-than features plus parity and multiple-of-5 features; the top features show much less dependence on the start year than Hanna et al.'s MLP neurons, while other features are year-specific; one feature does the inverse (promotes small years).
@@ -69,8 +69,10 @@ $\text{PD} = \sum_{y > YY} p(y) - \sum_{y \le YY} p(y)$ over the 100 two-digit c
 patching from a corrupted prompt with start year "01" isolates heads 5.1, 5.5, 6.9, 7.10, 8.8, 8.11 and 9.1 (moving YY
 to the END position) and MLPs 8–11: MLPs 9–11 compute greater-than directly (upper-triangular logit-lens patterns), while
 MLP 8 contributes mostly indirectly, through the later MLPs (§3.3, §4); the circuit alone keeps 89.5% of PD. Our p(y) is
-renormalised over the 100 year tokens; the paper's code uses the full-vocabulary softmax (audit row: {{pd_raw|pct}} that
-way, with {{year_mass|pct}} of the probability on year tokens).
+renormalised over the 100 year tokens; the paper's code uses the full-vocabulary softmax. That makes no difference
+here: the audit row gives {{pd_raw|pct}} with the full softmax, because GPT-2 puts {{year_mass|pct}} of its
+probability on the year tokens. Our higher PD than the paper's 81.7% therefore more likely comes from our narrower
+data (one century, 12 nouns vs centuries 11–17 and 120 nouns; not tested).
 
 **What we measured** ({{n_prompts}} prompts, {{n_years}} start years 1702–1798):
 
