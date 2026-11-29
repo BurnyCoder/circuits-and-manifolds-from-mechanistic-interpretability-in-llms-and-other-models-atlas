@@ -17,14 +17,15 @@ Qwen3-1.7B (28 layers × 6,144 neurons) on 48 × 512 WikiText-103 tokens. Per-to
 <!-- table:replication -->
 | Claim | Published | Ours | Criterion | Verdict |
 |---|---|---|---|---|
-| Most neuron activations can be zeroed per token with little damage | keep 320/4,096 (92.2% ablated): loss 1.886 → 1.940 (+2.9%), KL 0.140 (Qwen3.6-35B-A3B MoE); open Qwen3-1.7B replication: KL ≈ 0.80 | keep 480/6,144 (92.2% ablated): loss 3.030 → 4.112 (+35.7% [+34.1, +37.2], 95% CI over 48 sequences), KL 1.609; random-480 → 14.202 | relative loss increase < 25% and KL < 1.0, and the random-480 control at least 3× worse in loss increase | 🟡 partial |
+| Most neuron activations can be zeroed per token with little damage | keep 320/4,096 (92.2% ablated): loss 1.886 → 1.940 (+2.9%), KL 0.140 (Qwen3.6-35B-A3B MoE); open Qwen3-1.7B replication: KL ≈ 0.80 | keep 480/6,144 (92.2% ablated): loss 3.030 → 4.112 (+35.7% [+34.1, +37.2], 95% CI over 48 sequences), KL 1.609; random-480 → 14.532 | relative loss increase < 25% and KL < 1.0, and the random-480 control at least 3× worse in loss increase | 🟡 partial |
 | The few large activations carry the computation | ablating only the top 12.5% per expert → loss 4.587 (bottom-448 control) | zeroing only the top 480 per token → loss 14.329 (base 3.030) | loss increase ≥ 5× that of keeping only the top 480 | ✅ pass |
 | Gate-open quadrants carry causal weight although most activations are gate-closed | top attributed cells: Q1 39–50% + Q2 43–57%; 71–72% of all activations in Q3/Q4 | top-1% gradient×activation cells: 56% gate-open (Q1+Q2); all activations: 80% gate-closed | ≥ 80% of top cells gate-open and ≥ 50% of all activations gate-closed | ❌ fail |
+| Audit: at Goodfire's matched sparsity, most neuron activations can be zeroed with little damage | keep 320 routed + 512 shared of 4,608 active neurons (81.9% zeroed): loss +2.9%, KL 0.140 (Qwen3.6-35B-A3B) | keep 1110/6,144 (81.9% zeroed): loss +6.7%, KL 0.492; random-1110 +328.7% | loss increase < 25%, KL < 1.0, random ≥ 3× worse in loss increase (pre-stated 2026-11-29, audit re-analysis) | ✅ pass (post-hoc: audit re-analysis (2026-11-29): paper-faithful variant written after the original results were seen) |
 <!-- /table:replication -->
 
 ## Interpretation
 
-In this dense model, Goodfire's rule at 92.2% sparsity costs much more than in their MoE: the claim is partial, since random neurons are far worse but the KL is above the threshold. ericzhou12's gentler rule gives a KL close to their reported value, so the gap with that replication comes from the selection rule. Zeroing only the strongest activations is catastrophic, confirming that the few large activations carry the computation. Most activations are gate-closed, as Goodfire found, but the top attributed cells are only modestly gate-open (fail).
+In this dense model, Goodfire's rule at 92.2% sparsity costs much more than in their MoE: the claim is partial, since random neurons are far worse but the KL is above the threshold. That comparison is harsher than Goodfire's: their 92.2% counts routed neurons only and leaves the 512-neuron shared expert untouched, so they keep 832 of 4,608 active neurons per token (81.9% zeroed). The audit row repeats the test at that matched sparsity (`kmatch_rel`, `kmatch_kl`). ericzhou12's gentler rule gives a KL close to their reported value, so the gap with that replication comes from the selection rule. Zeroing only the strongest activations is catastrophic, confirming that the few large activations carry the computation. Most activations are gate-closed, as Goodfire found. Our top-1% cell set (about 8,800 cells per sequence) is only modestly gate-open (fail against our ≥ 80% bar), but the bar came from Goodfire's top-100 sets; for their top-8,000 set they report about 52–57% gate-open, in line with ours, so this does not show a weaker pattern.
 
 ## Limitations
 
@@ -42,7 +43,7 @@ In this dense model, Goodfire's rule at 92.2% sparsity costs much more than in t
 | `k480_rel_lo` | 0.341462 |
 | `k480_rel_hi` | 0.372396 |
 | `k480_kl` | 1.609199 |
-| `random480_loss` | 14.202173 |
+| `random480_loss` | 14.532092 |
 | `drop480_loss` | 14.328905 |
 | `band_loss` | 3.045164 |
 | `band_kl` | 0.052616 |
@@ -50,5 +51,9 @@ In this dense model, Goodfire's rule at 92.2% sparsity costs much more than in t
 | `k480_meanrule_loss` | 3.498474 |
 | `gate_closed_frac` | 0.803565 |
 | `top_attr_gate_open` | 0.556747 |
+| `k_match` | 1110 |
+| `kmatch_rel` | 0.066582 |
+| `kmatch_kl` | 0.492049 |
+| `random_kmatch_rel` | 3.287463 |
 | `n_tokens` | 24528 |
 <!-- /table:summary -->

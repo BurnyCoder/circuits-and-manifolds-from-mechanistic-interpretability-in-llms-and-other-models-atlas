@@ -1,14 +1,14 @@
 {
  "meta": {
   "slug": "block-sparse-featurizers",
-  "generated": "2026-11-28 05:47 UTC",
-  "git_commit": "c2cf7ef690dafa2037c97ad90d848be55cb4112b",
+  "generated": "2026-11-29 02:47 UTC",
+  "git_commit": "b222c3103d6f6cd93e23cf6f7edfe039465fcc45",
   "src_dirty_at_start": false,
   "models": [
    "BSF / TopK SAE (trained here)",
    "InceptionV1"
   ],
-  "runtime_s": 109.154951,
+  "runtime_s": 166.828037,
   "quick": false
  },
  "summary": {
@@ -25,6 +25,8 @@
   "sup_n_seeds": 3,
   "sup_bsf_wins": 3,
   "randinit_h123": 0.731257,
-  "shift_null_h123": 0.634947
+  "shift_null_h123": 0.634947,
+  "abs_topk_r2_median": 0.999998,
+  "abs_topk_sup": 0.969176
  }
 }

@@ -1,8 +1,8 @@
 {
  "meta": {
   "slug": "number-helix",
-  "generated": "2026-11-28 08:04 UTC",
-  "git_commit": "c2cf7ef690dafa2037c97ad90d848be55cb4112b",
+  "generated": "2026-11-29 03:57 UTC",
+  "git_commit": "7ef99d8c9a28bf664fbfbf7276b389d96704ae6e",
   "src_dirty_at_start": false,
   "models": [
    "EleutherAI/pythia-160m",
@@ -11,7 +11,7 @@
    "EleutherAI/pythia-1.4b",
    "EleutherAI/pythia-2.8b"
   ],
-  "runtime_s": 589.490205,
+  "runtime_s": 560.539788,
   "quick": false
  },
  "summary": {
@@ -30,7 +30,11 @@
   "patch_n": 80,
   "top_periods": "100, 50, 33.3, 2",
   "n_models": 5,
+  "layer0_top3_high": "10, 5.01, 2.01",
+  "layer0_hits": 3,
+  "layer0_hits_by_model": "pythia-160m 3/3; pythia-410m 3/3; pythia-1b 3/3; pythia-1.4b 3/3; pythia-2.8b 3/3",
   "helix_cv_r2": 0.499817,
+  "helix_cv_r2_str": "0.4998",
   "shuffled_cv_r2": -0.106889,
   "linear_cv_r2": 0.259422,
   "circles_cv_r2": 0.378872,

@@ -54,7 +54,8 @@ export default function CopySuppression({ data }: VizProps) {
           <HowTo>
             Pick a prompt. Earlier layers want to repeat a word already in the context (e.g. “love” in “All's fair in love
             and”). Head 10.7 attends back to that word (purple) and pushes its logit <b>down</b>. Removing the head
-            (zero-ablation) makes the repeated word more likely.
+            (zero-ablation) makes the repeated word more likely on only about half of the prompts; other heads appear to
+            compensate.
           </HowTo>
           <select className="sel" value={i} onChange={(e) => setI(+e.target.value)}>
             {d.examples.map((e, k) => (

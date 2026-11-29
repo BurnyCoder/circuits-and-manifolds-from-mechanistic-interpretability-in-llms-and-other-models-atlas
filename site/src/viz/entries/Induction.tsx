@@ -110,8 +110,8 @@ export default function Induction({ data }: VizProps) {
         <>
           <HowTo>
             Causal test: zero out a head's output and measure the loss on the repeated half (lower = better copying).
-            Error bars are 95% bootstrap confidence intervals over sequences. The control ablates the same number of
-            random non-induction heads in layer 1.
+            Error bars are 95% bootstrap confidence intervals over sequences. The control is the mean over every same-size
+            set of non-induction heads in layer 1; the worst such set is shown as well.
           </HowTo>
           <Bars
             bars={Object.entries(d.a2.ablations).map(([k, [v, lo, hi]], i) => ({

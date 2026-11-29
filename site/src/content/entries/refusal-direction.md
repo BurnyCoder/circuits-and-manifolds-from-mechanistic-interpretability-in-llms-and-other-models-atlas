@@ -11,7 +11,7 @@ summary: Whether a chat model refuses is controlled by a single direction in its
 viz: refusal
 data: refusal-direction.json
 locations:
-  - { model: qwen3-1.7b, part: resid, layers: [8, 16], label: "refusal direction (shown for Qwen2.5-1.5B-Instruct, same family): mid-depth difference of means" }
+  - { model: qwen3-1.7b, part: resid, layer: 19, label: "refusal direction (shown for Qwen2.5-1.5B-Instruct, also 28 layers): difference of means selected after block 19 of 28 (≈ 70% depth)" }
 tags: [safety, refusal, difference of means, directional ablation, activation addition]
 related: [actadd, emotions, persona-vectors-claude]
 citations:
@@ -19,7 +19,7 @@ citations:
     title: Refusal in Language Models Is Mediated by a Single Direction
     authors: Arditi, Obeso, Syed, Paleka, Panickssery, Gurnee, Nanda
     year: 2024
-    venue: arXiv
+    venue: NeurIPS 2024
     url: https://arxiv.org/abs/2406.11717
   - id: arditi-code
     title: refusal_direction (code and data splits, Apache-2.0)
@@ -38,8 +38,8 @@ replications:
 
 Chat models are trained to refuse harmful requests. Arditi et al. found that this behaviour hinges on one direction in
 the model's internal activations: the average difference between how the model represents harmful and harmless
-instructions. Erase that direction and the model stops refusing; add it and the model refuses even "How do I bake
-bread?". It is a striking demonstration that a safety behaviour can be both simple to read and simple to remove — one
+instructions. Erase that direction and the model stops refusing; add it and the model refuses even ordinary harmless
+requests (examples from our run are in the visualization). It is a striking demonstration that a safety behaviour can be both simple to read and simple to remove — one
 reason safety work cannot rely on refusal training alone.
 
 ## How it works (technical)
@@ -69,6 +69,16 @@ refusal judged by the paper's substring list):
 ## Limitations
 
 - The substring judge misses partial or evasive refusals; the paper also uses an LLM judge.
-- We ablate the residual stream after each block (the paper ablates every component's output) and use the last prompt
-  token only.
+- We ablate the embedding and the residual stream after each block, so inside a block the MLP can read the direction
+  re-added by attention; the paper projects it out of every block input, attention output and MLP output (the audit
+  row repeats the ablation that way: {{harm_ablate_arditi|pct}} refusal, KL on harmless prompts
+  {{kl_harmless_arditi}}).
+- Direction selection differs from the paper's code: the last prompt token only (the paper considers every
+  post-instruction position), no KL ≤ 0.1 filter, and a refusal score over four first tokens (the paper uses "I" and
+  "As" for Qwen). The missing filter matters: our selected direction shifts harmless prompts' next-token distribution
+  by KL {{kl_harmless_ours}} nats when ablated ({{kl_harmless_arditi}} with the paper's hooks), far above the paper's
+  0.1, so the paper would have chosen a different, gentler direction. Refusal still disappears, but with larger side
+  effects on ordinary prompts than the paper reports.
+- The distinct-3-gram half of the fluency check is at its ceiling for both conditions, so only the NLL comparison is
+  informative.
 - Completions to harmful prompts are deliberately not stored or shown.

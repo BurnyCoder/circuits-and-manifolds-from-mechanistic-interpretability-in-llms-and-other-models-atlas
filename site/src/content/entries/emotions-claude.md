@@ -61,7 +61,8 @@ feelings.
 
 Vector = mean residual activation over a story's tokens (from token 50) minus the mean over all emotions, with neutral-text
 PCs removed, at about two-thirds depth. PC1 (26%) ↔ human valence (r = 0.81), PC2 (15%) ↔ arousal (r = 0.66). Steering at
-0.5 × residual norm on an activity's tokens changes its Elo (blissful +212, hostile −303; r = 0.85 with probe correlations).
+0.5 × the layer's mean residual norm, across middle layers, on an activity's tokens changes its Elo (blissful +212,
+hostile −303; r = 0.85 with probe correlations, over 35 vectors).
 Blackmail: unsteered 22%; desperate +0.05 → 72%; desperate −0.05 or calm +0.05 → 0%; calm −0.05 → 66%. Reward hacking:
 desperate −0.1 → ~5%, +0.1 → ~70%.
 

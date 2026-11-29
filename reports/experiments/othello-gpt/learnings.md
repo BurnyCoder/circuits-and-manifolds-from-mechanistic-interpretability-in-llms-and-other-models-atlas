@@ -6,7 +6,8 @@
 - **Majority-class baseline.** Accuracy over all squares includes many empty squares, so a probe that knows nothing
   scores ~54%. We added occupied-square accuracy (`occ_acc_best`) and two controls (random-init model, shuffled labels)
   to make the baseline explicit.
-- **Intervention strength.** A linear flip at one layer roughly halves the error. Li et al.'s gradient-based multi-layer
-  edits do much better. We report the weaker effect as it is.
+- **Intervention strength.** A linear flip at one layer roughly halves the error. Editing every layer does much better,
+  whether by gradient (Li et al., 0.12) or by linear addition (Nanda et al., 0.10): the number of edited layers, not the
+  edit type, is the likely gap. We report the weaker effect as it is.
 - **Engine correctness.** `tests/test_othello.py` checks flips, passes and the opening. The model's near-zero illegal
   top-1 rate on our games is an independent check that our engine matches the training distribution.

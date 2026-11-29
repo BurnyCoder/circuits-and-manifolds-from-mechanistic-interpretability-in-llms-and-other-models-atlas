@@ -1,7 +1,7 @@
 [
  {
   "claim": "Grokking replicates across seeds (companion project's 11 runs)",
-  "published": "grokking with wd = 1 on a 30% split (Nanda et al. 2023, one run)",
+  "published": "grokking with wd = 1 on a 30% split (Nanda et al. 2023: one mainline run analysed; grokking shown for 5 seeds, Fig. 2)",
   "ours": "11/11 seeds reach > 99% test accuracy; test-95% step \u00f7 train-99% step: median 57.2\u00d7 (min 32.2\u00d7)",
   "criterion": "\u2265 9 of 11 seeds grok, with delay \u2265 3\u00d7 in each",
   "verdict": "pass",
@@ -25,16 +25,18 @@
  },
  {
   "claim": "Restricted loss falls before test loss (progress measure; companion H1, cross-check)",
-  "published": "restricted loss drops during circuit formation, before test loss (\u00a75.1, Fig. 7); companion: 11/11 seeds",
+  "published": "restricted loss drops during circuit formation, before test loss (\u00a75.2, Fig. 7); companion: 11/11 seeds",
   "ours": "11/11 seeds; restricted loss reaches 10% of its t1 value 700\u20132100 steps before test loss; 11/11 seeds match the companion's per-seed steps exactly",
   "criterion": "earlier in \u2265 10 of 11 seeds",
-  "verdict": "pass"
+  "verdict": "pass",
+  "post_hoc": "not blind: the companion's 11/11 verdict was known before the criterion was written"
  },
  {
   "claim": "Excluded loss rises during circuit formation (progress measure; companion H2, cross-check)",
-  "published": "excluded loss rises while train and test loss barely move (\u00a75.1); companion: 11/11 seeds",
+  "published": "excluded loss rises while train and test loss barely move (\u00a75.2, Fig. 7); companion: 11/11 seeds",
   "ours": "11/11 seeds; excluded loss at t2 is 12.6\u00d7 to 7.89e+05\u00d7 its value at t1",
   "criterion": "> 10\u00d7 in \u2265 10 of 11 seeds",
-  "verdict": "pass"
+  "verdict": "pass",
+  "post_hoc": "not blind: the companion's 11/11 verdict was known before the criterion was written"
  }
 ]

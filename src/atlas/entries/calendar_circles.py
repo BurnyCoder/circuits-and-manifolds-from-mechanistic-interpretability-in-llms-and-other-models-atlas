@@ -4,11 +4,12 @@ Recomputes Engels, Michaud, Liao, Gurnee, Tegmark, "Not All Language Model Featu
 (https://arxiv.org/abs/2405.14860, ICLR 2025):
 - Geometry: residual-stream activations at day/month tokens, with the template's mean removed (so only the
   day/month identity remains), projected on their top principal components, arrange the 7 days / 12 months in their
-  cyclic order (paper Fig. 1: GPT-2 small layer 7; Mistral 7B). We test cyclic order with a permutation null and
-  compare against sets of random words (control).
+  cyclic order (paper Fig. 1: GPT-2 small layer 7; Mistral 7B in Fig. 15, App. F.2). We test cyclic order with a
+  permutation null (exact p = 2n/n! for a perfect order; audit 2026-11-29) and compare against sets of random words.
 - SAE view (GPT-2 small, layer 7, SAELens ``gpt2-small-res-jb`` — the Bloom 2024 SAEs the paper uses): reconstructing
-  day-token activations from the SAE latents that fire most on days gives the circle; we also show how individual
-  latents tile it (each prefers a few neighbouring days), the "capture vs. dilution" question of Bhalla et al. 2026.
+  day-token activations from the SAE latents that fire most on days gives the circle; we also show which days each
+  latent responds to (in practice most top latents are specific to one day/month or active on all of them; few span
+  neighbouring days — audit 2026-11-29), the "capture vs. dilution" question of Bhalla et al. 2026.
 - Causal test (Qwen3-1.7B, day arithmetic it solves, "If today is Monday, then two days later it is"): patching
   the 2-D circle component at the day token to another day's position shifts the model's answer by the same amount
   (paper §5 uses circular probes on Mistral/Llama); control: the same patch in a random 2-D subspace.
@@ -132,7 +133,7 @@ def gpt2_part(ctx) -> dict:
         st = circle_stats(X, y, g, len(words))
         out[name] = st
         out[name + "_X"] = (X, y, g)
-        log.info("GPT-2 L7 %s: cyclic order %.2f (p=%.4f), PC var %s", name, st["score"], st["p"], np.round(st["var"], 3))
+        log.info("GPT-2 L7 %s: cyclic order %.2f (p=%.2g), PC var %s", name, st["score"], st["p"], np.round(st["var"], 3))
     # Control: random word sets of the same sizes.
     rng = np.random.default_rng(ctx.seed)
     ctrl = []
@@ -172,7 +173,7 @@ def gpt2_part(ctx) -> dict:
             "p": st["p"],
             "var": st["var"],
         }
-        log.info("GPT-2 SAE %s: %d latents, cyclic order %.2f (p=%.4f)", name, len(top), st["score"], st["p"])
+        log.info("GPT-2 SAE %s: %d latents, cyclic order %.2f (p=%.2g)", name, len(top), st["score"], st["p"])
     return out
 
 
@@ -299,7 +300,7 @@ def compute(ctx) -> None:
         verdict_row(
             "Days and months are arranged in cyclic order (GPT-2 small, layer 7)",
             "circles for days, months, years in GPT-2 L7 (Fig. 1)",
-            f"days order {g2['days']['score']:.2f} (p = {g2['days']['p']:.3f}); months {g2['months']['score']:.2f} (p = {g2['months']['p']:.4f}); "
+            f"days order {g2['days']['score']:.2f} (p = {g2['days']['p']:.2g}); months {g2['months']['score']:.2f} (p = {g2['months']['p']:.2g}); "
             f"random-word control significant in {ctrl_rate * 100:.0f}% of {len(ctrl)} sets ({g2['pool_size']}-word pool); "
             f"class-mean variance in 2 PCs: days {g2['days']['var2_means']:.2f}, months {g2['months']['var2_means']:.2f} vs random-set 95th pct "
             f"{summary['ctrl_var2_p95_7']:.2f} (7 words), {summary['ctrl_var2_p95_12']:.2f} (12 words)",

@@ -35,8 +35,8 @@ for the intervention; the unedited model's error against the edited board.
 | Claim | Published | Ours | Criterion | Verdict |
 |---|---|---|---|---|
 | Othello-GPT predicts legal moves | illegal top-1 rate 0.01% (Li et al.) | 0.07% illegal top-1 moves on 500 held-out synthetic games | < 1% | ✅ pass |
-| The board is linearly decodable relative to the current player | linear mine/theirs probes ≈ 99.5% from layer 4; black/white ≈ 75% (Nanda et al.) | mine/theirs 98.9% [98.8, 99.0] (best layer 6; occupied squares only 97.9% [97.7, 98.2]; 95% CIs over test games); black/white 75.6%; random-init model 72.2%; shuffled labels 53.9% | mine/theirs > 95% and ≥ 10 points above black/white, random-init and shuffled-label controls | ✅ pass |
-| Editing the linear board representation changes predicted legal moves | flip error 0.10 (linear) vs 2.72 (no intervention) (Nanda et al. Table) | layer 5: error 0.57 vs 1.26 without intervention and 1.26 for a random direction (n = 150) | intervention error < 50% of the no-intervention error and below the random-direction error | ✅ pass |
+| The board is linearly decodable relative to the current player | linear mine/theirs probes ≥ 99% from layer 4 (99.0%), peak 99.6%; black/white ≈ 75% (Nanda et al. Table 1) | mine/theirs 98.9% [98.8, 99.0] (best layer 6; occupied squares only 97.9% [97.7, 98.2]; 95% CIs over test games); black/white 75.6%; random-init model 72.2%; shuffled labels 53.9% | mine/theirs > 95% and ≥ 10 points above black/white, random-init and shuffled-label controls | ✅ pass |
+| Editing the linear board representation changes predicted legal moves | flip error 0.10 (linear addition at every layer) vs 2.72 (no intervention) (Nanda et al. Table 2) | layer 5: error 0.57 vs 1.26 without intervention and 1.26 for a random direction (n = 150) | intervention error < 50% of the no-intervention error and below the random-direction error | ✅ pass |
 <!-- /table:replication -->
 
 ## Interpretation
@@ -48,7 +48,11 @@ pretrained configs set `init_weights=False`); properly initialised, it reaches a
 decodable from token and position embeddings alone. The trained model still beats it by more than 25 points, so the
 verdict is unchanged. Editing the board representation halves the disagreement
 with the edited board's legal moves while a random direction changes nothing; the effect is clearly causal but weaker
-than Li et al.'s (their error 0.10 vs 2.72), probably because we edit one layer with a simple linear flip.
+than Nanda et al.'s linear addition at every layer (error 0.10 vs 2.72, their Table 2) and Li et al.'s gradient edit
+(0.12 vs 2.68, Fig. 3), most likely because we edit a single layer. Nanda et al. show linear vector addition at every
+layer works as well as gradient editing, so the gap is the number of layers, not linear vs gradient. Our random-init
+control (about 72% probe accuracy) is well above Nanda et al.'s randomized-model probe (34–37%) and their
+probabilistic baseline (62%); the pass holds either way.
 
 ## Deviations from the paper
 

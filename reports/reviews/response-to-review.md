@@ -8,7 +8,7 @@ each finding. Current numbers are in the regenerated tables ([README](../../READ
 Status: **fixed** = code or text changed and the entry rerun where needed · **flagged** = row marked post-hoc (shown,
 not counted; list in [`src/atlas/common/post_hoc.py`](../../src/atlas/common/post_hoc.py)) and the write-up corrected ·
 **re-tested** = a new confirmatory row was pre-stated in [`planned-runs.md`](../planned-runs.md) and pushed before it ran
-(review follow-ups, commit `3090314`, 2026-11-28 04:40 UTC; code `b4059db`) · **to do** = on the README to-do list.
+(review follow-ups, commit `3090314`, 2026-11-28 04:38:59 UTC; code `b4059db`) · **to do** = on the README to-do list.
 
 ## Methods review
 
@@ -27,7 +27,7 @@ not counted; list in [`src/atlas/common/post_hoc.py`](../../src/atlas/common/pos
 | M9 | verdict layer = argmax of test R²; margins within noise | fixed; re-tested | Confirmatory rows on fresh documents / stories with validation-chosen layers and bootstrap CIs: linebreak decodability and early-layer ratio both **inconclusive** (CI straddles the bar); stories decodability inconclusive, above a bag-of-words baseline; stories RSA fails. |
 | M10 | site summaries assert claims our recomputation fails | fixed | Summaries state our outcome; every entry page shows a generated "our recomputation" line; summaries updated again after the follow-ups. |
 | M11 | J-lens rank row n = 3, arithmetic case removed after its ranks were seen | flagged; re-tested | Row post-hoc; a confirmatory test on 24 fresh prompts (commit `8d1376e`) is partial (the J-lens wins most prompts, sign test just above p = 0.05). Swap rows now carry Wilson CIs. |
-| M12 | emotions dose-sweep pass has little weight | fixed; re-tested | Confirmatory sweep (8 phrasings, sugar as benign control, permutation nulls): the afraid − calm slope is significant for Tylenol, but sugar rises almost as much, and the difference is not significant (partial). Preference shifts and the valence r carry bootstrap CIs. |
+| M12 | emotions dose-sweep pass has little weight | fixed; re-tested | Confirmatory sweep (8 phrasings, sugar as benign control, permutation nulls): the afraid − calm slope is significant for Tylenol, but sugar rises about 70% as much, and the difference is not significant (partial). Preference shifts and the valence r carry bootstrap CIs. |
 | M13 | BSF curve-ring claim cannot fail; toy evaluated out of distribution | fixed; re-tested | On superposed inputs over 3 seeds the BSF still beats TopK (pass). An untrained InceptionV1 is *more* orientation-harmonic than the trained one (control fails); the circular-shift null reproduces the observed share, as predicted. |
 | M14 | refusal random-direction ablation cannot fail; substring judge | fixed; re-tested | Label-shuffled control (passes); Wilson CIs; text-free coherence check: ablated completions are fluent under the unmodified model (pass). Logs now withhold every non-refusing harmful completion. |
 | M15 | grokking-runs rows 1–3 had no pre-stated criterion | flagged | Rows marked descriptive (post-hoc). |

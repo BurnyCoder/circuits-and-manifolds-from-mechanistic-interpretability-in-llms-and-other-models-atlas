@@ -4,15 +4,15 @@ title: A geometric calculator (base-10 circles)
 category: circuit
 collection: goodfire-geometry
 models: [Llama-3.1-8B (paper), Pythia-410M/1.4B/2.8B (our probes)]
-fidelity: replicated
-evidence: causal
+fidelity: recomputed
+evidence: mixed
 order: 640
-summary: Asked "16 months after August?", Llama turns August into 8, adds 16 on base-10 circles like a calculator, and maps 24 back to a month. Fourier probes in Pythia show only weak parity and mod-10 signals.
+summary: Asked what month comes six months after August, Llama turns August into 8, adds 6 on base-10 circles like a calculator, and maps 14 back to a month (February). Fourier probes in Pythia show only weak parity and mod-10 signals.
 viz: geometric-calculator
 data: calculator-probes.json
 locations:
   - { model: llama-3.1-8b, part: mlp, layer: 18, label: 28 shared neurons compute the sum on circles of period 2, 5, 10 (Feucht et al.) }
-  - { model: pythia-160m, part: resid, layers: [3, 9], label: Fourier probes for (a+b) on base-10 circles (our probes run on Pythia-410M–2.8B) }
+  - { model: pythia-160m, part: resid, layers: [3, 9], label: "Fourier probes for (a+b) on base-10 circles (drawn on Pythia-160M; our probes ran on Pythia-410M, 1.4B and 2.8B at ¼, ½, ⅔ and ¾ depth)" }
 tags: [arithmetic, Fourier features, circles, cyclic concepts]
 related: [number-helix, calendar-circles, grokking, manifold-steering]
 citations:
@@ -42,10 +42,10 @@ replications:
 
 ## In plain words
 
-How would you compute "16 months after August"? Feucht et al. found Llama-3.1-8B does something surprisingly
-calculator-like. It converts August to the number 8, adds 16 using the same machinery it uses for ordinary addition —
-numbers stored on little circles that repeat every 2, 5 and 10 (like the ones digit and odd/even) — and turns 24 back
-into a month (December). A small set of 28 neurons in layer 18 does the adding for months, weekdays, hours and plain
+How would you compute "six months after August"? Feucht et al. found Llama-3.1-8B does something surprisingly
+calculator-like. It converts August to the number 8, adds 6 using the same machinery it uses for ordinary addition —
+numbers stored on little circles that repeat every 2, 5 and 10 (like the ones digit and odd/even) — and turns 14 back
+into a month (February). A small set of 28 neurons in layer 18 does the adding for months, weekdays, hours and plain
 numbers alike.
 
 ## How it works (technical)
@@ -64,7 +64,8 @@ test prompts split by unordered pair {a, b} so that "a+b" and "b+a" never stradd
 if its held-out $R^2$ exceeds 0.05. The top-8 such peaks are {{conf_valid_top}}; the base-10 hits are {{conf_hits}}
 ($R^2$ at $T = 5$ is {{conf_r2_T5}}, at $T = 10$ {{conf_r2_T10}}). Both nulls are passed (label permutation p =
 {{conf_p_perm}}, random period sets p = {{conf_p_set}}), but two hits make the row partial. With the leak-free split,
-$R^2(T = 10)$ drops well below the row-split value above: some of that signal came from repeated pairs. Smaller models:
+$R^2(T = 10)$ drops well below the row-split value above, consistent with leakage from repeated and commuted pairs (the
+two splits also differ in their random partition, so this is not tested separately). Smaller models:
 {{conf_other_models}}. The evidence is for parity and a weak mod-10 code, not for a set of base-10 circles.
 
 ## Limitations

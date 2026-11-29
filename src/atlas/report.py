@@ -17,10 +17,13 @@ import re
 from pathlib import Path
 
 from .common.env import RESULTS, ROOT
+from .verdict_diff import table as verdict_changes  # rows changed since the commit before the audit (needs git)
 
 EXPERIMENTS = ROOT / "reports" / "experiments"
 # Files whose `scoreboard` table lists every recomputed entry.
 SCOREBOARD_FILES = [ROOT / "README.md", EXPERIMENTS / "experiments.md"]
+# The independent audit's report: its `audit` table lists every "Audit:" re-analysis row (generated, never hand-typed).
+AUDIT_FILE = ROOT / "reports" / "reviews" / "independent-audit-2026-11-28.md"
 VERDICT_ICON = {"pass": "✅ pass", "partial": "🟡 partial", "fail": "❌ fail", "n/a": "n/a"}
 
 
@@ -77,13 +80,22 @@ def scoreboard_table(res: dict[str, dict], from_dir: Path = ROOT) -> str:
 
 
 def verdict_cell(row: dict) -> str:
-    """Verdict with icon; post-hoc rows are marked with their reason."""
+    """Verdict with icon, plus the annotations of common/post_hoc.py: the post-hoc reason (row not counted), the verdict
+    of the confirmatory re-test of the same claim, and a note on what the verdict does not show."""
     v = VERDICT_ICON.get(row.get("verdict", "n/a"), row.get("verdict"))
-    return f"{v} (post-hoc: {_cell(row['post_hoc'])})" if row.get("post_hoc") else v
+    if row.get("post_hoc"):
+        v += f" (post-hoc: {_cell(row['post_hoc'])})"
+    if row.get("retest"):
+        v += f" · confirmatory re-test: {VERDICT_ICON.get(row['retest'], row['retest'])}"
+    if row.get("note"):
+        v += f" · ⚠ {_cell(row['note'])}"
+    return v
 
 
 def headline_table(res: dict[str, dict]) -> str:
-    """One row per entry: its first (headline) claim, the published value, ours, and the verdict."""
+    """One row per entry: its first (headline) claim, the published value, ours, and the verdict. The verdict cell also
+    shows the confirmatory re-test of the same claim and any note (independent audit 2026-11-28: a bare row-0 verdict
+    overstated five entries whose confirmatory re-tests were weaker)."""
     lines = ["| Entry | Headline claim | Published | Ours | Verdict |", "|---|---|---|---|---|"]
     for slug, r in res.items():
         row = r["replication"][0]
@@ -95,6 +107,18 @@ def headline_table(res: dict[str, dict]) -> str:
 CONTENT = ROOT / "site" / "src" / "content" / "entries"
 FIDELITY_ICON = {"recomputed": "🟢 recomputed", "replicated": "🔵 open replication", "redrawn": "🟠 redrawn"}
 SITE_URL = "https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/"
+
+
+def audit_table(res: dict[str, dict]) -> str:
+    """Every paper-faithful audit re-analysis row (claim starts with "Audit:"), one per line. Audit rows are post-hoc
+    and never counted."""
+    lines = ["| Entry | Audit re-analysis | Published | Ours | Criterion | Verdict |", "|---|---|---|---|---|---|"]
+    for slug, r in res.items():
+        for row in r["replication"]:
+            if row.get("claim", "").startswith("Audit:"):
+                lines.append(f"| {slug} | " + " | ".join(_cell(row.get(k, "")) for k in ("claim", "published", "ours", "criterion"))
+                             + f" | {VERDICT_ICON.get(row.get('verdict', 'n/a'))} |")
+    return "\n".join(lines)
 
 
 def catalogue_table() -> str:
@@ -133,7 +157,7 @@ def summary_table(summary: dict) -> str:
 
 def replace_block(text: str, name: str, body: str) -> str:
     """Replace the content between <!-- table:name --> and <!-- /table:name --> (markers kept)."""
-    pattern = re.compile(rf"(<!-- table:{re.escape(name)} -->)(.*?)(<!-- /table:{re.escape(name)} -->)", re.S)
+    pattern = re.compile(rf"(<!-- table:{re.escape(name)} -->)(.*?)(<!-- /table:{re.escape(name)} -->)", re.DOTALL)
     return pattern.sub(lambda m: f"{m.group(1)}\n{body}\n{m.group(3)}", text)
 
 
@@ -170,6 +194,8 @@ def main() -> None:
         tables = {"scoreboard": scoreboard_table(res, f.parent), "headlines": headline_table(res), "catalogue": catalogue_table()}
         if update_file(f, tables):
             changed.append(f)
+    if update_file(AUDIT_FILE, {"audit": audit_table(res), "audit-changes": verdict_changes()}):
+        changed.append(AUDIT_FILE)
     for slug, r in res.items():
         f = ensure_experiment_file(slug)
         if update_file(f, {"replication": replication_table(r["replication"]), "summary": summary_table(r["summary"])}):

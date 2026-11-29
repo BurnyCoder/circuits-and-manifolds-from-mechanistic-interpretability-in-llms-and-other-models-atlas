@@ -4,14 +4,18 @@
   "published": "per-block R\u00b2: BSF 0.93\u20130.97 vs TopK SAE \u2248 0.53 (toy, Fel et al. 2026)",
   "ours": "median per-concept R\u00b2: BSF 1.00 vs TopK SAE 0.64 (32 sphere concepts in 3-D subspaces of d = 128)",
   "criterion": "BSF median \u2265 0.8 and \u2265 0.2 above the SAE",
-  "verdict": "pass"
+  "verdict": "pass",
+  "retest": "pass",
+  "note": "undermined by the audit row: with the paper's absolute-TopK baseline (signed codes) the SAE matches the BSF on this toy, so the pass depended on our weaker ReLU-TopK baseline"
  },
  {
   "claim": "InceptionV1 curve responses form an orientation ring described by a few harmonics",
   "published": "one b = 16 block covers all orientations; harmonics 1\u20133 explain 59/18/12% (89%)",
   "ours": "top-16 PCs of mixed3b curve responses: harmonics 1\u20133 explain 28/26/9% (63%; shuffled-orientation null 95th pct 3%)",
   "criterion": "harmonics 1\u20133 \u2265 50% and above the null's 95th percentile",
-  "verdict": "pass"
+  "verdict": "pass",
+  "note": "undermined by controls: the shuffled-orientation null cannot fail by construction, and an untrained InceptionV1 is at least as harmonic (confirmatory control row), so this measure tracks stimulus smoothness",
+  "retest": "fail"
  },
  {
   "claim": "Control: random mixed3b channels are less harmonic than the curve neurons",
@@ -26,7 +30,8 @@
   "published": "per-block R\u00b2: BSF 0.93\u20130.97 vs TopK SAE \u2248 0.53 (toy, Fel et al. 2026)",
   "ours": "median per-concept R\u00b2 on superposed inputs (L0 = 4), mean over 3 seeds: BSF 1.00 vs TopK SAE 0.45; BSF ahead in 3/3 seeds",
   "criterion": "BSF \u2265 0.8 and \u2265 TopK + 0.2 with BSF ahead in all seeds; partial if BSF > TopK on average (pre-stated 2026-11-28)",
-  "verdict": "pass"
+  "verdict": "pass",
+  "note": "undermined by the audit row: with the paper's absolute-TopK baseline the SAE nearly matches the BSF on superposed inputs too, so the pass depended on our ReLU-TopK baseline"
  },
  {
   "claim": "Confirmatory control: the orientation ring is learned (random-init InceptionV1)",
@@ -34,5 +39,13 @@
   "ours": "harmonics 1\u20133 of the top-16 PCs: trained 63% vs random-init network 73% (per-channel circular-shift null 63%, reported)",
   "criterion": "trained \u2265 random-init + 10 points (pre-stated 2026-11-28)",
   "verdict": "fail"
+ },
+ {
+  "claim": "Audit: blocks beat the paper's absolute-TopK SAE baseline",
+  "published": "per-block R\u00b2: BSF 0.93\u20130.97 vs TopK SAE \u2248 0.53; baseline = absolute-TopK (b = 1 vanilla BSF, Fel et al. App. H)",
+  "ours": "median per-concept R\u00b2, isolated / superposed (mean over 3 seeds): BSF 1.00 / 1.00 vs absolute-TopK SAE 1.00 / 0.97 (ReLU-TopK, pre-stated rows: 0.64 / 0.45)",
+  "criterion": "BSF \u2265 0.8 and \u2265 abs-TopK + 0.2 on both evaluations (pre-stated 2026-11-29, audit re-analysis)",
+  "verdict": "partial",
+  "post_hoc": "audit re-analysis (2026-11-29): paper-faithful variant written after the original results were seen"
  }
 ]

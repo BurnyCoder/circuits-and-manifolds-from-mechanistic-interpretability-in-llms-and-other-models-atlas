@@ -7,13 +7,13 @@ models: [InceptionV1]
 fidelity: recomputed
 evidence: correlational
 order: 50
-summary: Ten neurons in an image classifier each detect curves of one orientation — together they cover the whole circle, like a compass rose.
+summary: Ten neurons in an image classifier each detect curves of one orientation — together they cover nearly the whole circle, like a compass rose (with a few gaps, as the article notes).
 viz: curve-detectors
 data: curve-detectors.json
 locations:
   - { model: inceptionv1, part: stage, name: mixed3b, label: "10 curve detectors (379, 406, 385, 343, 342, 388, 324, 340, 330, 349)" }
   - { model: inceptionv1, part: stage, name: mixed3a, label: earlier curve family (Cammarata et al.) }
-  - { model: inceptionv1, part: stage, name: conv2d2, label: curve precursors (Cammarata et al.) }
+  - { model: inceptionv1, part: stage, name: conv2d2, label: earlier curve families (concentric curves and combed edges; Cammarata et al.) }
 tags: [vision, feature visualization, equivariance, Distill]
 related: [block-sparse-featurizers]
 citations:

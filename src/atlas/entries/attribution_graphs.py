@@ -37,7 +37,7 @@ CASES = {
     "gemma-small-big-en": "Antonym (English): small → big",
     "gemma-small-big-fr": "Antonym (French): petit → grand",
     "gemma-small-big-zh": "Antonym (Chinese): 小 → 大",
-    "gemma-it-rabbit-habit": "Poem planning: rabbit / habit",
+    "gemma-it-rabbit-habit": "Rhyme lookup (chat prompt): rabbit → habit",  # a lookup prompt, not a planning graph (audit 2026-11-29)
     "gemma-addition": "Addition",
     "gemma-michael-jordan": "Known entity: Michael Jordan",
 }
@@ -174,7 +174,9 @@ def summarize(slug: str, g: dict) -> dict:
 
 
 def path_strength(s: dict, start_label: str, mid_label: str, end_label: str) -> tuple[float, float]:
-    """Best product of positive edge weights start→mid→end, and the direct start→end weight (group labels, substring match)."""
+    """Bottleneck strength of the best start→mid→end path (the minimum edge weight along it, allowing one extra group per
+    hop), and the direct start→end weight (group labels, substring match). Note: Ameisen et al. define path influence as
+    a product of edge weights; the minimum is our simpler score, and it ties often when paths share a bottleneck edge."""
     by = {n["id"]: n for n in s["nodes"]}
     W = {(e["s"], e["t"]): e["w"] for e in s["edges"]}
     starts = [n["id"] for n in s["nodes"] if start_label.lower() in n["label"].lower() and n["kind"] == "embed"]

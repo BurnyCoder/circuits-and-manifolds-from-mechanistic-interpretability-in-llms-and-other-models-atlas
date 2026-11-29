@@ -17,8 +17,8 @@ MountainCar-v0, 100 rollouts with mixed policies; conv encoder → 64-D LayerNor
 <!-- table:replication -->
 | Claim | Published | Ours | Criterion | Verdict |
 |---|---|---|---|---|
-| The world model's latents encode the car's state | linear probes: position R² ≈ 0.95, velocity ≈ 0.90 (Wurgaft et al. App. B) | position R² 1.00, velocity 0.06 (untrained encoder: position 0.97) | position R² ≥ 0.8 and ≥ 0.2 above the untrained encoder | ❌ fail |
-| Distances along the manifold match distances in the world; straight lines don't | arc-length r = 0.996 (manifold) vs 0.06 (chord) | r = 0.994 [0.992, 0.995] along the spline vs 0.472 for straight chords (50 anchors, 1,225 pairs; 95% CI over rollouts) | manifold r ≥ 0.9 and > chord r | ✅ pass |
+| The world model's latents encode the car's state | linear probes on the single-frame encoder latent: position R² ≈ 0.95, velocity ≈ 0.90 (Wurgaft et al. App. B.1) | position R² 1.00, velocity 0.06 (untrained encoder: position 0.97) | position R² ≥ 0.8 and ≥ 0.2 above the untrained encoder | ❌ fail · ⚠ the fail comes from the pre-stated control: an untrained encoder already decodes position (the car is a visible blob). Velocity, not part of the criterion, is near zero on our single-frame latent, while the paper reports R² ≈ 0.90 from its single-frame latent (Wurgaft et al. App. B.1): unexplained |
+| Distances along the manifold match distances in the world; straight lines don't | arc-length r = 0.996 (manifold) vs 0.06 (chord) | r = 0.994 [0.992, 0.995] along the spline vs 0.472 for straight chords (50 anchors, 1,225 pairs; 95% CI over rollouts) | manifold r ≥ 0.9 and > chord r | ✅ pass · ⚠ undermined by control: the untrained encoder's latents give an equally isometric position curve (control row) |
 | Control: the isometry is specific to the trained model | the manifold reflects learned world structure | untrained encoder: arc r = 0.998, chord r = 0.419 (trained: 0.994 / 0.472); contrast -0.058 [-0.075, -0.014] (95% CI over rollouts) | trained arc-minus-chord gap ≥ 0.2 larger than the untrained encoder's | ❌ fail (post-hoc: control added after the methods review) |
 <!-- /table:replication -->
 
@@ -30,13 +30,19 @@ correlation (`r_arc_untrained`, `r_chord_untrained` vs `r_arc`, `r_chord` in the
 through means binned by the true position, so arc length is close to monotone in position whatever the encoder has
 learned; the pass has no discriminating power. Our metric also differs from the paper's, which compares arc lengths on
 the activation manifold with arc lengths on the behaviour manifold. The probe claim fails against its pre-stated control
-because even an untrained encoder decodes position well: the car is a visible blob. Post hoc, the GRU memory encodes
-velocity far better after training (`r2_velocity_gru` vs `r2_velocity_gru_untrained`), which a single frame cannot show;
-that is the only training effect seen here. Details: [methods review](../../reviews/methods-review.md), M5.
+because even an untrained encoder decodes position well: the car is a visible blob. Velocity is near zero on our
+single-frame latent, whereas the paper reports R² ≈ 0.90 from its single-frame latent (App. B.1); a frame does not show
+velocity directly, but under the paper's policies velocity may be predictable from position, and why ours differs is not
+known. Post hoc, the GRU memory encodes velocity far better after training (`r2_velocity_gru` vs
+`r2_velocity_gru_untrained`); that is the only training effect seen here. Details: [methods review](../../reviews/methods-review.md), M5.
 
 ## Limitations
 
 - Smaller resolution (64×64) than the paper.
+- Our encoder is also trained to reconstruct the current frame (auxiliary decoder loss); the paper's is trained only
+  through next-frame prediction. Spline bins and weighting differ from the paper's (100 bins, √count weights).
+- The isometry CI resamples rollouts 200 times (the pre-registration said position bins and 2,000 resamples; rollouts
+  are the more independent unit).
 - Position decodability and the spline isometry are not evidence of learning when an untrained encoder shows them too.
 - To do: the paper's activation-vs-behaviour isometry, and a pixel-PCA baseline.
 

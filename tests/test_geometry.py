@@ -17,6 +17,22 @@ def test_cyclic_order_shuffled_is_rarely_perfect():
     assert p < 0.01  # 2 of 720 arrangements up to rotation are perfect
 
 
+def test_cyclic_order_pvalue_exact_for_perfect_score():
+    # Audit 2026-11-28: 2n of n! arrangements score 1.0, so p is exact and never 0 (months used to print p = 0.0000).
+    assert abs(cyclic_order_pvalue(1.0, 7) - 14 / 5040) < 1e-12
+    assert 0 < cyclic_order_pvalue(1.0, 12) < 1e-7
+    # Brute force over all 7! arrangements agrees with the closed form.
+    from itertools import permutations
+
+    perfect = sum(cyclic_order_score(np.array(p, float)) == 1.0 for p in permutations(range(7)))
+    assert perfect == 2 * 7
+
+
+def test_cyclic_order_pvalue_monte_carlo_is_never_zero():
+    # An imperfect score that no random arrangement reaches still gets p >= 1 / (n_perm + 1) (Phipson & Smyth 2010).
+    assert cyclic_order_pvalue(0.99, 12, n_perm=200) >= 1 / 201
+
+
 def test_pca_circle_plane():
     t = np.linspace(0, 2 * np.pi, 50, endpoint=False)
     X = np.stack([np.cos(t), np.sin(t), np.zeros_like(t), np.zeros_like(t)], 1) @ np.linalg.qr(np.random.default_rng(0).normal(size=(4, 4)))[0]
@@ -67,3 +83,15 @@ def test_ridge_predict_matches_ridge_r2():
     y = X @ rng.normal(size=5) + 0.1 * rng.normal(size=200)
     pred = ridge_predict(X[:150], y[:150, None], X[150:], [1e-2, 1e0, 1e2])
     assert r2_score(y[150:, None], pred) == ridge_r2(X[:150], y[:150, None], X[150:], y[150:, None], [1e-2, 1e0, 1e2])
+
+
+def test_bc_distance_is_to_the_nearest_point_of_the_behaviour_manifold():
+    """Audit 2026-11-29: manifold_steering used -log(BC).min(), the distance to the FARTHEST manifold point."""
+    from atlas.entries.manifold_steering import bc_distance
+
+    beh = np.sqrt(np.array([[0.98, 0.01, 0.01], [0.01, 0.98, 0.01], [0.01, 0.01, 0.98]]))
+    beh /= np.linalg.norm(beh, axis=1, keepdims=True)
+    p_on = np.array([0.98, 0.01, 0.01])  # equal to one manifold point
+    assert bc_distance(p_on, beh) < 1e-9
+    p_mid = np.array([0.5, 0.5, 0.0])
+    assert 0 < bc_distance(p_mid, beh) < -np.log(np.sqrt(0.5 * 0.01) + np.sqrt(0.5 * 0.01))  # nearer than the far point

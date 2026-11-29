@@ -11,7 +11,7 @@ summary: A transformer trained only on Othello move lists builds an internal, ed
 viz: othello
 data: othello-gpt.json
 locations:
-  - { model: othello-gpt, part: resid, layers: [3, 7], label: linear mine/theirs/empty board representation (≈97% probe accuracy) }
+  - { model: othello-gpt, part: resid, layers: [3, 7], label: linear mine/theirs/empty board representation (≈ 99% probe accuracy at the best layer) }
   - { model: othello-gpt, part: resid, layers: [3, 5], label: editing the probe direction (best of these layers) changes predicted legal moves }
   - { model: othello-gpt, part: unembed, label: outputs a distribution over legal next moves }
 tags: [world models, linear representation, probing, intervention]

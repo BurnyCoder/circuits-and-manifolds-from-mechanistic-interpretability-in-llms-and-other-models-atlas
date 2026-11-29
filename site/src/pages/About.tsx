@@ -27,8 +27,11 @@ export default function About() {
       </ul>
       <p>
         Recomputed entries are produced by <code>uv run python -m atlas.run</code>, which writes one JSON file per entry.
-        Numbers in the prose are filled in from those files, never typed by hand, and every entry shows the published
-        value next to ours with a pass criterion fixed in advance.
+        Key numbers in the entry pages are filled in from those files through templates. Some explanatory prose still
+        quotes values by hand, and the independent audit (reports/reviews/independent-audit-2026-11-28.md) checked those
+        against the result files. Every entry shows the published value next to ours with a pass criterion. Most criteria
+        were written before the run; rows whose analysis was chosen after results were seen are marked post-hoc and not
+        counted.
       </p>
       <h2>Quotes, figures and licenses</h2>
       <p>

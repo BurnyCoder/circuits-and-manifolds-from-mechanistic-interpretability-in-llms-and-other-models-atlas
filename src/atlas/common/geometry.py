@@ -38,12 +38,24 @@ def cyclic_order_score(angles: np.ndarray) -> float:
 
 
 def cyclic_order_pvalue(score: float, n: int, n_perm: int = 20000, seed: int = 0) -> float:
-    """P(score >= observed) for uniformly random class arrangements on the circle (permutation null)."""
+    """P(score >= observed) for uniformly random class arrangements on the circle (permutation null).
+
+    A perfect score (1.0) has an exact null probability: of the n! arrangements, exactly 2n put every class next to its
+    successor (n rotations x 2 directions, n >= 3), so p = 2n / n! (7 days: 0.0028; 12 months: 5.0e-8). Other scores
+    use the Monte Carlo null with the +1 correction of Phipson & Smyth (2010, https://arxiv.org/abs/1603.05766), via
+    ``stats.perm_pvalue``, so an estimate is never exactly 0 (audit 2026-11-28: the months p printed as "p = 0.0000").
+    """
+    from math import factorial
+
+    from .stats import perm_pvalue
+
     if not np.isfinite(score):
         return 1.0  # tied angles (NaN score): never significant
+    if score >= 1 - 1e-12 and n >= 3:
+        return 2 * n / factorial(n)
     rng = np.random.default_rng(seed)
     null = np.array([cyclic_order_score(rng.permutation(n).astype(float)) for _ in range(n_perm)])
-    return float((null >= score - 1e-12).mean())
+    return perm_pvalue(score, null)
 
 
 def ridge_r2(X_tr, y_tr, X_te, y_te, alpha: float | list[float] = 1.0, groups=None) -> float:

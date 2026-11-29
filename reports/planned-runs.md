@@ -164,7 +164,7 @@ results were known, so they are listed as post-hoc as well.
 | manifold-steering | Endpoint check in code for layers 12, 16, 20 (reported only) and 22, 24, 26. | reported, no verdict |
 | sae-features | Golden Gate specificity counted separately ("golden gate" or "san francisco" only); claim renamed to a bridge feature. | reported, no verdict |
 
-## J-lens confirmatory test on fresh prompts (added 2026-11-28 01:35 WET, before running)
+## J-lens confirmatory test on fresh prompts (added 2026-11-28 00:24 UTC in commit 8d1376e, before running)
 
 The methods review (M11) found the J-lens intermediate-rank row rests on n = 3 and is post-hoc. This test reuses the
 pre-stated metric unchanged on 24 new two-hop prompts written before any lens readout was computed on them. The prompts
@@ -175,7 +175,7 @@ tokenizer alone).
 |---|---|---|---|---|
 | jlens | 24 prompts, 3 templates × 8: "Fact: The capital of the state containing {city} is" (Miami, Chicago, Seattle, Detroit, Las Vegas, Philadelphia, Cleveland, New Orleans); "Fact: The capital of the country where the {landmark} is located is" (Colosseum, Kremlin, Acropolis, Taj Mahal, Great Wall, Sagrada Familia, pyramids of Giza, CN Tower); "Fact: The language spoken in the country whose capital is {capital} is" (Berlin, Lisbon, Tokyo, Moscow, Stockholm, Warsaw, Oslo, Ankara) | The J-lens surfaces the unspoken intermediate (state / country) better than the logit lens | best rank over lens layers of the intermediate token at the last position, J-lens vs logit lens, per prompt | the J-lens rank is strictly better on more prompts than the reverse **and** a two-sided sign test over non-tied prompts gives p < 0.05; partial if it wins more prompts with p ≥ 0.05; fail otherwise |
 
-## Review follow-ups: new pre-stated tests and control fixes (added 2026-11-28 04:40 UTC, before running)
+## Review follow-ups: new pre-stated tests and control fixes (added 2026-11-28 04:38:59 UTC in commit 3090314, before running)
 
 These close the open items of the methods review ([`reviews/methods-review.md`](reviews/methods-review.md); status in
 [`reviews/response-to-review.md`](reviews/response-to-review.md)). Everything below was written before any of its
@@ -227,6 +227,39 @@ numbers were computed. Prompts, word lists and labels were checked with the toke
 | manifold-steering (M8) | Bootstrap CIs over source prompts for E_BC and via-intermediate. Rows 1–2 stay post-hoc. |
 | jlens, neuron-basis, world-model, emotions (M8) | CIs on the reported numbers: Wilson for swap rates; bootstrap over documents (neuron-basis loss), position bins (world-model r) and activity pairs (emotion preference). |
 | belief-fractal (m9) | Deviations documented: d_head 64 (paper 8); Adam, 30k steps × batch 512 (paper SGD, lr 0.01). No rerun. |
+
+## Independent audit: bug-fix amendments and audit re-analyses (added 2026-11-29, before running)
+
+The independent audit ([`reviews/independent-audit-2026-11-28.md`](reviews/independent-audit-2026-11-28.md)) re-read
+every module against its source paper. This section was written and pushed before any of the runs below.
+
+**Bug-fix amendments.** These are demonstrable code errors whose fix does not depend on the outcome. Criteria are
+unchanged. Rows are recomputed, and the old verdicts and numbers are kept in the audit report.
+
+| Entry | Bug | Fix |
+|---|---|---|
+| manifold-steering | `bc_dist` returned `-np.log(BC).min()`. Python parses this as `-(log BC).min()`, which is the Bhattacharyya distance to the **farthest** point of the behaviour manifold. The intended distance, per the module docstring and Wurgaft et al. Eq. 3, is to the **nearest** point. | `(-np.log(BC)).min()`, plus a unit test. Rows 1–3 recomputed (rows 1–2 stay post-hoc). |
+| jlens | Each lens matrix J[ℓ] is fitted on the output of block ℓ (`anthropics/jacobian-lens`, `jlens/hooks.py`: forward hook on `model.layers[ℓ]`). The code applied it to `hidden_states[ℓ]`, the output of block ℓ−1, and the swaps hooked `layers[ℓ−1]`. | Read `hidden_states[ℓ+1]` for J[ℓ] and for the logit lens at the same point; hook `layers[ℓ]`. All four rows recomputed with the same prompts, metric and criteria. |
+| ioi | The faithfulness CI divided the numerator's CI by the point denominator. | Paired bootstrap of the ratio (CI only; the criterion is on the point value). |
+| calendar-circles | The cyclic-order p-value had no +1 correction (months printed "p = 0.0000"). | Exact p = 2n/n! for a perfect order, otherwise `perm_pvalue`. |
+| refusal-direction | The addition-side control checks were one-sided, but the criterion says "changes by < 15 points". | `abs()`. |
+| number-helix | Row 2 printed "0.50" for 0.4998 next to a partial verdict. | Three decimals. (Display amendment, 2026-11-29: four decimals, because three still print 0.4998 as "0.500". The verdict is computed from the stored value and is unaffected.) |
+
+**Audit re-analyses.** Each is a separate row, flagged post-hoc and never counted in the tally, because the original
+data had been seen. Each follows the source paper where our pre-stated test deviated from it. The original rows stay
+unchanged next to them.
+
+| Entry | Paper-faithful analysis | Criterion (stated now) |
+|---|---|---|
+| number-helix | Kantamneni & Tegmark §4.1: each integer a = 0…360 run alone as a single token (all single tokens in the NeoX tokenizer, checked with the tokenizer only). Take the residual after block 0 (`hidden_states[1]`), centre over a, and average \|rfft over a\| over dimensions. Periods T = 361/k, read only in the high-frequency band T ≤ 20 (the paper reads T = 2, 5, 10 there and sets low frequencies aside). All five Pythia models. | Pythia-2.8B: ≥ 2 of {2, 5, 10} (±5%) among the 3 largest peaks with T ≤ 20 |
+| greater-than | Hanna et al.'s code (`hannamw/gpt2-greater-than`) takes p_y from the full-vocabulary softmax; ours renormalised over the 100 year tokens. PD with raw p_y, plus the mean year-token mass. | PD > 50% (as row 1) |
+| refusal-direction | Arditi et al.'s ablation hooks (`get_all_direction_ablation_hooks`): project the same r̂ out of every decoder block's input (pre-hook), attention output and MLP output, at all positions, with no embedding hook. Refusal rate on the same 64 harmful test prompts (completions never stored). Also KL(base ‖ ablated) of last-position logits on the harmless validation prompts, against the paper's filter of 0.1. | Refusal drops by ≥ 50 points (as row 1); KL reported |
+| copy-suppression | McDougall et al.'s code (`get_effective_embedding`, key "W_E (including MLPs)"): W_E + layer-0 self-attention (ln1 → W_V W_O) + MLP0, with no positional embedding, over all 50,257 tokens. For each source token, the rank of its own logit among all output tokens. Bottom-5% and QK diagonal-max reported. | > 50% of tokens with the diagonal among the 10 most negative (as row 1) |
+| manifold-steering | Behaviour simplex with an "other" class (Wurgaft et al. §2.1, App. A): the 7 day probabilities from the full softmax plus 1 − Σ. E_BC with the fixed nearest-point distance, at the reported layer. | Manifold E_BC < 0.7 × linear E_BC (as row 1) |
+| jlens | The paper's coordinate swap: V = [J_ℓᵀW_U[a], J_ℓᵀW_U[b]], c = V⁺h, h′ = h + α·V(swap(c) − c) with α ∈ {1, 2}, at the same layers and prompts. Success = target answer top-1 (paper: 76/192 at α = 1, 101/192 at α = 2). Random-vector control as in row 2. | Top-1 success ≥ 40% at α = 1 at the best swap layer, and above the random control |
+| block-sparse-featurizers | Fel et al. App. H baseline: absolute-TopK SAE (b = 1 vanilla BSF, signed codes, top-k by \|z\|, no ReLU). Same toy, steps and evaluation (isolated and superposed), with its own data generator so the original rows are unchanged. | BSF ≥ 0.8 and ≥ abs-TopK + 0.2 on both evaluations (as rows 1 and 4) |
+| colour-bicone | Hue agreement measured with a rotation- and reflection-invariant statistic, max over s = ±1 of \|mean exp(i(s·angle − hue))\| on the same clearly coloured samples. The Jammalamadaka coefficient is unstable when hue is near-uniform. Reported for the trained VAE, the random-init VAE and the RGB-PCA baseline. | Trained ≥ 0.8 and ≥ random-init + 0.2 |
+| neuron-basis | Sparsity matched to Goodfire's *active* neurons: they keep 320 routed neurons plus the untouched 512-neuron shared expert, i.e. 832 of 4,608 active per token (18.1%). Here k = round(0.181 × 6,144) = 1,110 per token, with a random-1,110 control. | Loss increase < 25%, KL < 1.0, random ≥ 3× worse (as row 1) |
 
 ## Later batches (criteria are added here before each batch runs)
 

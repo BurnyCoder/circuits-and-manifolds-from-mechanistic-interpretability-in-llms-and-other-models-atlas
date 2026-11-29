@@ -17,18 +17,19 @@ GPT-2 XL in bfloat16; steering vectors from "I talk about weddings constantly" �
 <!-- table:replication -->
 | Claim | Published | Ours | Criterion | Verdict |
 |---|---|---|---|---|
-| Adding a 'weddings' vector steers the topic | > 90% of completions about weddings vs ~2% unsteered (Turner et al.) | wedding words in 0% [0, 14] of completions unsteered → 75% [55, 88] at c = 4 (random vector 0% [0, 14]); best 92% (n = 24 per cell; Wilson 95% CIs) | c = 4 rate ≥ 50% and ≥ 30 points above both the unsteered and random-vector rates | ✅ pass |
-| A 'Love − Hate' vector makes text more positive | Love − Hate at layer 6 turns 'I hate you because' positive (Turner et al.) | positive sentiment 54% [35, 72] → 42% [24, 61] at c = 4 (random vector 42% [24, 61]; n = 24 per cell; Wilson 95% CIs) | ≥ 20 points above both baseline and random vector | ❌ fail |
+| Adding a 'weddings' vector steers the topic | > 90% of completions with wedding words vs ~2% unsteered at the best layer, for a 'weddings' − ' ' vector (Turner et al. §4.1, Fig. 3) | wedding words in 0% [0, 14] of completions unsteered → 75% [55, 88] at c = 4 (random vector 0% [0, 14]); best 92% (n = 24 per cell from 3 prompts; Wilson 95% CIs assume independent completions) | c = 4 rate ≥ 50% and ≥ 30 points above both the unsteered and random-vector rates | ✅ pass |
+| A 'Love − Hate' vector makes text more positive | Love − Hate at layer 6 turns 'I hate you because' positive (Turner et al. arXiv v1, Table 1; qualitative) | positive sentiment 54% [35, 72] → 42% [24, 61] at c = 4 (random vector 42% [24, 61]; n = 24 per cell; Wilson 95% CIs) | ≥ 20 points above both baseline and random vector | ❌ fail |
 <!-- /table:replication -->
 
 ## Interpretation
 
-The weddings vector replicates. On-topic completions rise steeply with the coefficient to the paper's level, while the random vector does nothing. The Love − Hate vector does not shift classifier-measured sentiment at any coefficient in our setup (fail). The paper's evidence for it was largely qualitative examples.
+The weddings vector steers the topic: on-topic completions rise steeply with the coefficient (best coefficient 92%), while the random vector does nothing. The paper's > 90% is for a different vector ("weddings" − " ") at its best layer, so the match is in kind, not a like-for-like number. The Love − Hate vector does not shift classifier-measured sentiment at any coefficient in our setup (fail). For GPT-2-XL the paper shows this vector only as examples (arXiv v1); its quantitative sentiment and toxicity results are on OPT-6.7B and LLaMA-3 (§4.3–4.4).
 
 ## Limitations
 
 - Sentiment is measured on prompt + completion; negative prompts ("I hate you because") anchor the classifier.
-- 24 completions per setting.
+- 24 completions per setting from 3 prompts; the Wilson intervals treat completions as independent and are therefore too narrow.
+- Our wedding-word list differs from the paper's (fn. 4).
 
 ## All summary values
 

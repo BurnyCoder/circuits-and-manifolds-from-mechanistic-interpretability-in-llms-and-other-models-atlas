@@ -1,5 +1,5 @@
 // Calendar circles: day/month representations in GPT-2 small (raw residual and SAE reconstruction), how SAE latents
-// tile the circle, a Qwen3-1.7B layer sweep, and the causal "move the day along the circle" test.
+// fire on the circle's classes, a Qwen3-1.7B layer sweep, and the causal "move the day along the circle" test.
 import * as d3 from 'd3'
 import { useMemo, useState } from 'react'
 import type { VizProps } from '../registry'
@@ -80,7 +80,7 @@ export default function CalendarCircles({ data }: VizProps) {
       <Tabs
         tabs={[
           ['gpt2', '1 · The circle in GPT-2'],
-          ['sae', '2 · SAE latents tile it'],
+          ['sae', '2 · SAE latents'],
           ['qwen', '3 · Layer by layer (Qwen3)'],
           ['causal', '4 · Move the day (causal)'],
         ]}
@@ -117,9 +117,10 @@ export default function CalendarCircles({ data }: VizProps) {
       {tab === 'sae' && (
         <>
           <HowTo>
-            Rows = sparse-autoencoder latents (GPT-2 small, layer 7) that fire most on {kind}; columns = the {kind}. Each latent
-            prefers a few <b>neighbouring</b> {kind} — together they tile the circle like overlapping arcs (cf. “capture vs.
-            dilution” in Bhalla et al. 2026).
+            Rows = sparse-autoencoder latents (GPT-2 small, layer 7) that fire most on {kind}; columns = the {kind}. Most
+            latents are specific to <b>one</b> of the {kind} or fire on <b>all</b> of them; few span neighbouring {kind}, so the
+            circle comes from the single-class decoder directions, not from overlapping arcs (cf. “capture vs. dilution” in
+            Bhalla et al. 2026).
           </HowTo>
           {toggles}
           <Heatmap
@@ -163,7 +164,7 @@ export default function CalendarCircles({ data }: VizProps) {
       {tab === 'causal' && (
         <>
           <HowTo>
-            Prompt: “Let's do some day of the week math. Two days from Monday is …”. At the Monday token we move the activation
+            Prompt (one of 3 offsets × 3 prefixes): “If today is Monday, then two days later it is …”. At the Monday token we move the activation
             <b> along the circle</b> to another day's position (e.g. Wednesday) and check whether the model's answer shifts
             accordingly (Friday instead of Wednesday). Control: the same-size move in a random 2-D plane.
           </HowTo>

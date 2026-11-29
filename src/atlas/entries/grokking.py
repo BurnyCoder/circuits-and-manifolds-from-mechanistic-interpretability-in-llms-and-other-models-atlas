@@ -209,7 +209,7 @@ def compute(ctx) -> None:
         ),
         verdict_row(
             "The embedding is sparse in the Fourier basis",
-            "W_E has ~6 non-negligible frequencies of 56 (§5.1)",
+            "W_E has ~6 non-negligible frequencies of 56 (§4.1, Fig. 3)",
             f"≤ {summary['n_freq_90_max']} frequencies carry 90% of ‖W_E‖² (worst seed)",
             "≤ 10 frequencies carry 90% of the norm in every seed",
             summary["n_freq_90_max"] <= 10,
@@ -223,14 +223,14 @@ def compute(ctx) -> None:
         ),
         verdict_row(
             "The key frequencies are causally necessary",
-            "ablating key frequencies destroys performance; other frequencies don't matter (§5.2, Fig. 6)",
+            "ablating key frequencies destroys performance; ablating the others slightly improves loss (§4.4, Fig. 6; ablation in the logits)",
             f"test acc {summary['abl_clean']:.3f} → {summary['abl_key']:.3f} (key removed) vs {summary['abl_rand']:.3f} (random removed)",
             "key removal → < 20% acc; random removal → > 90%",
             summary["abl_key"] < 0.2 and summary["abl_rand"] > 0.9,
         ),
         verdict_row(
             "Weight decay is needed for grokking",
-            "no grokking without regularization in this setup (§5.3 / App.)",
+            "no grokking without regularization in this setup (§5.3, App. D.1)",
             f"wd=0: final train {summary['wd0_final_train_acc']:.3f}, test {summary['wd0_final_test_acc']:.3f} after {epochs} epochs",
             "wd=0 test accuracy stays < 50%",
             summary["wd0_final_test_acc"] < 0.5,

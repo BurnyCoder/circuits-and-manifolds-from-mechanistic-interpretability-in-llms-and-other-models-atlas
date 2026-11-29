@@ -17,13 +17,13 @@ Does a small transformer trained on the Mess3 hidden Markov process linearly rep
 <!-- table:replication -->
 | Claim | Published | Ours | Criterion | Verdict |
 |---|---|---|---|---|
-| Belief states are linearly decodable from the final residual stream | Mess3: linear regression recovers the belief fractal (MSE ≈ 4e-4, paper Fig. 3) | held-out R² 0.975 (MSE 3.99e-03) after 30000 steps vs 0.932 at initialization | R² ≥ 0.9 and ≥ 0.3 above the random-init control | ❌ fail |
-| The model approaches the optimal predictor | trained to near the process's entropy rate | final loss 0.8034 nats vs optimal 0.8032 and uniform 1.0986 | excess loss < 10% of the uniform-to-optimal gap | ✅ pass |
+| Belief states are linearly decodable from the final residual stream | Mess3: linear regression recovers the belief fractal (Fig. 5C; MSE ≈ 4e-4 before the final LayerNorm, Fig. S1) | held-out R² 0.975 (MSE 3.99e-03) after 30000 steps vs 0.932 at initialization | R² ≥ 0.9 and ≥ 0.3 above the random-init control | ❌ fail · ⚠ criterion near ceiling: the current token alone determines most of the belief, so the untrained network already decodes it well; the fail shows the test was insensitive, not that beliefs are absent |
+| The model approaches the optimal predictor | validation loss near the theoretical optimum (Fig. S2) | final loss 0.8034 nats vs optimal 0.8032 and uniform 1.0986 | excess loss < 10% of the uniform-to-optimal gap | ✅ pass |
 <!-- /table:replication -->
 
 ## Interpretation
 
-The model reaches the Bayes-optimal loss almost exactly, and its residual stream holds the belief geometry (high held-out R², fractal readout on the site). The pre-stated criterion still fails because the random-init control is already strong. In Mess3 each token is highly informative about the hidden state, so the last token's embedding, present in any residual stream, linearly predicts most of the belief. Post hoc, training cuts the readout MSE several-fold relative to initialization, which is the more discriminating comparison.
+The model reaches the Bayes-optimal loss (10-token context) almost exactly, and a linear readout of its residual stream recovers the beliefs with high held-out R² (fractal readout on the site). The pre-stated criterion still fails because the random-init control is already strong. In Mess3 each token is highly informative about the hidden state, so the last token's embedding, present in any residual stream, linearly predicts most of the belief. The criterion is therefore near its ceiling: the fail shows an insensitive test, not absent beliefs. Post hoc, training cuts the readout MSE about 2.7× relative to initialization (0.0109 → 0.0040), which is the more discriminating comparison; the paper's MSE is about 10× smaller (≈ 4e-4, Fig. S1), consistent with our shorter training and a different estimand (sampled, probability-weighted sequences vs the paper's all input sequences).
 
 ## Limitations
 

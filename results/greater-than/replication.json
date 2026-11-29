@@ -19,5 +19,13 @@
   "ours": "patching 7 random heads \u2192 median PD 89.6% (circuit heads \u2192 -53.4%)",
   "criterion": "random median PD > circuit-heads PD + 10 points",
   "verdict": "pass"
+ },
+ {
+  "claim": "Audit: GPT-2 small predicts later years with full-vocabulary probabilities (Hanna et al.'s code)",
+  "published": "probability difference 81.7% (p_y from the full softmax in the paper's code)",
+  "ours": "PD = 90.2% [89.7, 90.7] with unnormalised p_y (renormalised: 90.2%); mean probability on the 100 year tokens 100%",
+  "criterion": "PD > 50% (pre-stated 2026-11-29, audit re-analysis)",
+  "verdict": "pass",
+  "post_hoc": "audit re-analysis (2026-11-29): paper-faithful variant written after the original results were seen"
  }
 ]

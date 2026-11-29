@@ -109,4 +109,8 @@ export interface ReplicationResult {
   verdict: 'pass' | 'partial' | 'fail' | 'n/a'
   /** Reason the row is post-hoc (src/atlas/common/post_hoc.py); such rows are shown but not counted. */
   post_hoc?: string
+  /** Verdict of the "Confirmatory" row that re-tests the same claim (post_hoc.RETESTS); shown next to this verdict. */
+  retest?: 'pass' | 'partial' | 'fail' | 'n/a'
+  /** What this verdict does not show, e.g. a pass undercut by a later control (post_hoc.NOTES). Never changes a count. */
+  note?: string
 }

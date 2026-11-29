@@ -28,7 +28,7 @@ citations:
     year: 2025
     url: https://github.com/safety-research/persona_vectors
   - id: assistant-axis
-    title: The Assistant Axis
+    title: "The Assistant Axis: Situating and Stabilizing the Default Persona of Language Models"
     authors: Lu et al.
     year: 2026
     url: https://arxiv.org/abs/2601.10387
@@ -37,7 +37,7 @@ replications:
     url: https://www.lesswrong.com/posts/aCxCkzPoRKHxkqsML/do-persona-vectors-detect-implicitly-elicited-traits-1
     model: Qwen2.5-7B/32B, Qwen3-32B
     outcome: partial
-    note: Extends the method to larger models; "evil" resists elicitation by situation alone.
+    note: Extends the method to larger models (correlations reported for Qwen2.5-7B); "evil" resists elicitation by situation alone on Qwen2.5 but not on Qwen3-32B. The post was not accepted to the LessWrong front page.
 ---
 
 ## In plain words

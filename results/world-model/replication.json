@@ -1,17 +1,19 @@
 [
  {
   "claim": "The world model's latents encode the car's state",
-  "published": "linear probes: position R\u00b2 \u2248 0.95, velocity \u2248 0.90 (Wurgaft et al. App. B)",
+  "published": "linear probes on the single-frame encoder latent: position R\u00b2 \u2248 0.95, velocity \u2248 0.90 (Wurgaft et al. App. B.1)",
   "ours": "position R\u00b2 1.00, velocity 0.06 (untrained encoder: position 0.97)",
   "criterion": "position R\u00b2 \u2265 0.8 and \u2265 0.2 above the untrained encoder",
-  "verdict": "fail"
+  "verdict": "fail",
+  "note": "the fail comes from the pre-stated control: an untrained encoder already decodes position (the car is a visible blob). Velocity, not part of the criterion, is near zero on our single-frame latent, while the paper reports R\u00b2 \u2248 0.90 from its single-frame latent (Wurgaft et al. App. B.1): unexplained"
  },
  {
   "claim": "Distances along the manifold match distances in the world; straight lines don't",
   "published": "arc-length r = 0.996 (manifold) vs 0.06 (chord)",
   "ours": "r = 0.994 [0.992, 0.995] along the spline vs 0.472 for straight chords (50 anchors, 1,225 pairs; 95% CI over rollouts)",
   "criterion": "manifold r \u2265 0.9 and > chord r",
-  "verdict": "pass"
+  "verdict": "pass",
+  "note": "undermined by control: the untrained encoder's latents give an equally isometric position curve (control row)"
  },
  {
   "claim": "Control: the isometry is specific to the trained model",

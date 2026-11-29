@@ -1,20 +1,25 @@
 """Steering along the manifold vs. straight lines (Wurgaft et al. 2026), on Qwen3-1.7B weekday arithmetic.
 
 Paper: Wurgaft, Rager, Kowal, et al., "Manifold Steering Reveals the Shared Geometry of Neural Network Representation and
-Behavior" (https://arxiv.org/abs/2605.05115; Goodfire post https://www.goodfire.ai/research/manifold-steering). In
+Behavior" (https://arxiv.org/abs/2605.05115; Goodfire post https://www.goodfire.com/research/manifold-steering). In
 Llama-3.1-8B (layer 28, 64-d PCA) they fit a periodic cubic spline through the activation centroids of the 7 weekday
 answers and steer from one day to another either along the spline or along the straight chord. Along the manifold the
 output distribution moves through the intermediate days and stays near the behaviour manifold (Bhattacharyya energy
 E_BC 0.34 vs 0.93 for linear on weekdays; isometry r .99 vs .89).
 Here (layers 22/24/26 of 28, where an endpoint check shows the answer-day subspace controls the output): day-arithmetic
 prompts Qwen3-1.7B solves ("If today is {D}, then two days later it is"; calendar_circles.day_prompts;
-the original "N days from D" template was answered correctly only 0-57% of the time), last-token activations at a middle
-layer, the 6-d subspace spanned by the answer-day centroids (instead of the paper's 64-d PCA, which needs many more
+the original "N days from D" template was answered correctly only 0-57% of the time), last-token activations at those
+layers, the 6-d subspace spanned by the answer-day centroids (instead of the paper's 64-d PCA, which needs many more
 prompts), periodic spline (scipy CubicSpline, bc_type='periodic') through the 7 centroids of *correctly answered*
 prompts grouped by answer day (so each centroid is what the model represents when it says that day). For every
-ordered pair of days 2–3 apart we replace the 64-d component of a source prompt's activation with points on (a) the spline
-arc and (b) the chord, read the 7-day output distribution, and measure: E_BC = mean Bhattacharyya distance to the
-behaviour manifold (spline through the √p centroids), and the fraction of path points whose argmax is an intermediate day.
+ordered pair of days 2–3 apart we replace the 6-d component of a source prompt's activation with points on (a) the spline
+arc, (b) the chord and (c) a piecewise-linear path through the intermediate centroids, read the 7-day output
+distribution (softmax over the 7 day tokens; the paper adds an "other" class for off-concept mass, which the audit row
+below reports), and measure: E_BC = mean over path points of the Bhattacharyya distance to the *nearest* point of the
+behaviour manifold (spline through the √p centroids; Wurgaft et al. Eq. 3), and the fraction of path points whose argmax
+is an intermediate day.
+Independent audit 2026-11-29: `bc_dist` used to return the distance to the *farthest* manifold point (operator
+precedence, -x.min() == -(x.min())); fixed and unit-tested (tests/test_geometry.py), rows recomputed.
 """
 
 from __future__ import annotations
@@ -55,6 +60,31 @@ def periodic_spline(points: np.ndarray) -> CubicSpline:
     return CubicSpline(t, np.vstack([points, points[:1]]), bc_type="periodic")
 
 
+def to_simplex8(logits: torch.Tensor, day_ids: list[int]) -> np.ndarray:
+    """[8] = full-vocabulary softmax probabilities of the 7 day tokens + the remaining 'other' mass (Wurgaft et al. §2.1)."""
+    pd = logits.softmax(-1)[day_ids].cpu().numpy().astype(np.float64)
+    return np.r_[pd, max(0.0, 1.0 - pd.sum())]
+
+
+def behaviour_manifold(Pc: np.ndarray, n: int = 400) -> np.ndarray:
+    """[n, c] unit-norm points densely sampled on the periodic cubic spline through the √p centroids (Hellinger
+    embedding of the behaviour manifold, Wurgaft et al.); rows are √q for the Bhattacharyya coefficient."""
+    dense = periodic_spline(np.sqrt(Pc))(np.linspace(0, len(Pc), n))
+    return dense / np.linalg.norm(dense, axis=1, keepdims=True)
+
+
+def bc_distance(p: np.ndarray, beh_dense: np.ndarray) -> float:
+    """Bhattacharyya distance from distribution p to the NEAREST point of the behaviour manifold.
+
+    beh_dense: [m, c] unit-norm √q points sampled densely along the behaviour spline, so beh_dense @ √p is the
+    Bhattacharyya coefficient BC(p, q) for each sample q; D_B = −log BC (Bhattacharyya 1943), and the distance to the
+    manifold is its minimum over q (Wurgaft et al. 2026, Eq. 3). Note the parentheses: −log(BC).min() would be the
+    distance to the farthest point (the bug fixed by the independent audit, 2026-11-29).
+    """
+    sq = np.sqrt(np.clip(p, 1e-12, 1))
+    return float((-np.log(np.clip(beh_dense @ sq, 1e-12, 1))).min())
+
+
 def compute(ctx) -> None:
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -66,15 +96,16 @@ def compute(ctx) -> None:
     results = []
     endpoint_only = []
     for L in (ENDPOINT_ONLY + LAYERS) if not ctx.quick else LAYERS[:1]:
-        H, P, ans = [], [], []
+        H, P, P8, ans = [], [], [], []
         for k, d, text in prompts:
             ids = tok(text, return_tensors="pt", add_special_tokens=False).input_ids.to(ctx.device)
             with torch.no_grad():
                 out = model(ids, output_hidden_states=True)
             H.append(out.hidden_states[L][0, -1].float().cpu().numpy())
             P.append(out.logits[0, -1, day_ids].float().softmax(-1).cpu().numpy())
+            P8.append(to_simplex8(out.logits[0, -1].float(), day_ids))
             ans.append((d + k) % 7)
-        H, P, ans = np.stack(H), np.stack(P), np.array(ans)
+        H, P, P8, ans = np.stack(H), np.stack(P), np.stack(P8), np.array(ans)
         acc = float((P.argmax(1) == ans).mean())
         ok = P.argmax(1) == ans  # correctly answered prompts define the centroids and the steering sources
         # Steering subspace = span of the 7 answer-day centroids (6-d). The paper's 64-d PCA came from many prompts; on our
@@ -86,15 +117,15 @@ def compute(ctx) -> None:
         C = (Cfull - mu) @ B.T  # centroids in the 6-d day subspace
         Pc = np.stack([P[ok & (ans == c)].mean(0) for c in range(7)])
         act_spline = periodic_spline(C)
-        beh_spline = periodic_spline(np.sqrt(Pc))
-        beh_dense = beh_spline(np.linspace(0, 7, 400))
-        beh_dense = beh_dense / np.linalg.norm(beh_dense, axis=1, keepdims=True)
+        beh_dense = behaviour_manifold(Pc)
+        # Audit re-analysis (paper-faithful, post-hoc): the same with the paper's 8-class simplex (7 days + "other").
+        beh_dense8 = behaviour_manifold(np.stack([P8[ok & (ans == c)].mean(0) for c in range(7)]))
 
         def bc_dist(p):
-            sq = np.sqrt(np.clip(p, 1e-12, 1))
-            return float(-np.log(np.clip(beh_dense @ sq, 1e-12, 1)).min())
+            return bc_distance(p, beh_dense)
 
-        def run_path(src_idx: int, path_z: np.ndarray) -> np.ndarray:
+        def run_path8(src_idx: int, path_z: np.ndarray) -> np.ndarray:
+            """[K, 8] full-softmax day probabilities + 'other' mass along a path (see run_path)."""
             text = prompts[src_idx][2]
             ids = tok(text, return_tensors="pt", add_special_tokens=False).input_ids.to(ctx.device)
             h0 = torch.tensor(H[src_idx], device=ctx.device)
@@ -111,9 +142,14 @@ def compute(ctx) -> None:
 
                 hk = model.model.layers[L - 1].register_forward_hook(fn)
                 with torch.no_grad():
-                    outs.append(model(ids).logits[0, -1, day_ids].float().softmax(-1).cpu().numpy())
+                    outs.append(to_simplex8(model(ids).logits[0, -1].float(), day_ids))
                 hk.remove()
             return np.stack(outs)
+
+        def run_path(src_idx: int, path_z: np.ndarray) -> np.ndarray:
+            """[K, 7] day distribution (softmax over the 7 day tokens = full-softmax day probabilities renormalised)."""
+            p8 = run_path8(src_idx, path_z)
+            return p8[:, :7] / p8[:, :7].sum(1, keepdims=True)
 
         # Endpoint check (the evidence behind choosing layers 22–26; see the amendment): writing day j's centroid into a
         # correctly answered prompt should make the model answer j if the day subspace is causal at this layer.
@@ -137,9 +173,12 @@ def compute(ctx) -> None:
                     ts = np.linspace(0, 1, K)
                     arc = act_spline(i + step * ts)  # shorter arc between the two days (step sign = direction)
                     chord = (1 - ts)[:, None] * C[i] + ts[:, None] * C[j]
-                    pm, pl, pp = run_path(src, arc), run_path(src, chord), run_path(src, polyline(C, i, step, ts))
+                    pm8, pl8, pp8 = run_path8(src, arc), run_path8(src, chord), run_path8(src, polyline(C, i, step, ts))
+                    pm, pl, pp = (x[:, :7] / x[:, :7].sum(1, keepdims=True) for x in (pm8, pl8, pp8))
                     inter = {(i + np.sign(step) * s_) % 7 for s_ in range(1, abs(step))}
-                    paths.append({"src": src, "E_man": np.mean([bc_dist(p) for p in pm]), "E_lin": np.mean([bc_dist(p) for p in pl]),
+                    paths.append({"src": src, "E_man8": np.mean([bc_distance(p, beh_dense8) for p in pm8]),
+                                  "E_lin8": np.mean([bc_distance(p, beh_dense8) for p in pl8]),
+                                  "E_man": np.mean([bc_dist(p) for p in pm]), "E_lin": np.mean([bc_dist(p) for p in pl]),
                                   "E_pl": np.mean([bc_dist(p) for p in pp]), "via_man": np.mean([p.argmax() in inter for p in pm]),
                                   "via_lin": np.mean([p.argmax() in inter for p in pl]), "via_pl": np.mean([p.argmax() in inter for p in pp])})
                     if len(examples) < 6 and step in (3, -3) and src == srcs[0]:
@@ -151,7 +190,8 @@ def compute(ctx) -> None:
         res = {"layer": L, "accuracy": acc, "endpoint_success": endpoint, "n_paths": len(paths), "n_sources": int(len(np.unique(g))),
                "centroids_2d": C[:, :2], "examples": examples, "d_spline_pl": float(d_pl.mean()), "d_spline_pl_ci": ci(d_pl)}
         for k, v in col.items():
-            res[{"E_man": "E_manifold", "E_lin": "E_linear", "E_pl": "E_polyline", "via_man": "via_manifold", "via_lin": "via_linear", "via_pl": "via_polyline"}[k]] = float(v.mean())
+            res[{"E_man": "E_manifold", "E_lin": "E_linear", "E_pl": "E_polyline", "via_man": "via_manifold", "via_lin": "via_linear", "via_pl": "via_polyline",
+                 "E_man8": "E_manifold_other", "E_lin8": "E_linear_other"}[k]] = float(v.mean())
             res[k + "_ci"] = ci(v)
         results.append(res)
         log.info("manifold steering L%d: acc %.2f, E_BC manifold %.3f vs linear %.3f vs polyline %.3f; spline − polyline %.3f [%.3f, %.3f]; "
@@ -191,7 +231,17 @@ def compute(ctx) -> None:
             n_below == len(results) == 3,
             partial=n_below >= 1,
         ),
+        verdict_row(
+            "Audit: steering along the manifold with the paper's behaviour simplex (7 days + 'other')",
+            "weekdays, Llama-3.1-8B: E_BC 0.34 (manifold) vs 0.93 (linear); behaviour space includes an 'other' class (Wurgaft et al. §2.1, App. A)",
+            f"Qwen3-1.7B layer {best['layer']}: E_BC {best['E_manifold_other']:.3f} {c('E_man8_ci')} (manifold) vs {best['E_linear_other']:.3f} {c('E_lin8_ci')} (linear), "
+            f"full-softmax day probabilities plus 'other' mass, same paths",
+            "manifold E_BC < 0.7 × linear E_BC (pre-stated 2026-11-29, audit re-analysis)",
+            best["E_manifold_other"] < 0.7 * best["E_linear_other"],
+            partial=best["E_manifold_other"] < best["E_linear_other"],
+        ),
     ]
+    summary.update({"E_manifold_other": best["E_manifold_other"], "E_linear_other": best["E_linear_other"]})
     summary["endpoint_by_layer"] = ", ".join(f"L{e['layer']} {e['endpoint_success']:.2f}" for e in endpoint_only + [{"layer": r["layer"], "endpoint_success": r["endpoint_success"]} for r in results])
     write_entry(SLUG, {"layers": results, "endpoint_only": endpoint_only, "days": DAYS}, summary, repl, models=[MODEL], runtime_s=time.time() - t0, ndigits=3)
     del model

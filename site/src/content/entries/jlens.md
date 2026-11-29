@@ -7,7 +7,7 @@ models: [Qwen3-1.7B]
 fidelity: replicated
 evidence: mixed
 order: 500
-summary: A lens that reads what each layer "is about to say" exposes unspoken intermediate steps in Claude, and swapping its coordinates swaps the concept. In Qwen3-1.7B the J-lens beats the logit lens on most of 24 fresh prompts, narrowly missing significance, and the swaps fail.
+summary: A lens that reads what each layer "is about to say" exposes unspoken intermediate steps in Claude, and swapping its coordinates swaps the concept. In Qwen3-1.7B the paper's coordinate swap works (5 of 8 swaps top-1, an audit re-analysis), while the J-lens's edge over the logit lens on 24 fresh prompts is small and not significant.
 viz: jlens
 data: jlens.json
 locations:
@@ -51,8 +51,8 @@ replications:
   - who: Viswanath — "Models are blind outside the J-space. NLAs aren't."
     url: https://www.lesswrong.com/posts/LhDJdccLszLEAqgZ9/models-are-blind-outside-the-j-space-nlas-aren-t
     model: Llama-3.3-70B
-    outcome: replicated
-    note: The J-space part of concept vectors holds ~6.1% of their energy (paper 6–7%); injections outside J-space are never verbalized.
+    outcome: partial
+    note: The J-space part of concept vectors holds ~6.1% of their energy (paper 6–7%); in the best injection setting, found after a sweep over ranks, injections outside J-space were not verbalized (an earlier rank-200 run went the other way).
   - who: avalur/JLens
     url: https://github.com/avalur/JLens
     model: Qwen2.5-1.5B/7B, Gemma-2-2B/9B
@@ -62,7 +62,7 @@ replications:
     url: https://www.lesswrong.com/posts/tgn3pD2gLpZvepkWk/j-lens-a-failed-replication-on-gpt-2
     model: GPT-2 small / medium
     outcome: failed
-    note: The J-lens loses to the logit lens at every layer (0/11 on GPT-2 small, 1/23 on medium), and the gap widens with scale; a commenter suggests weight tying.
+    note: The J-lens loses to the logit lens at nearly every layer (0/11 on GPT-2 small; 1/23 on medium, a near-tie at layer 0), and the gap widens from small to medium; a commenter suggests weight tying.
 ---
 
 ## In plain words
@@ -74,7 +74,7 @@ saying 49 — and editing those concepts changes the answer. We use a lens fitte
 
 ## How it works (technical)
 
-$J_\ell = \mathbb{E}\big[\partial h_{\text{late}, t'} / \partial h_{\ell, t}\big]$, averaged over prompts and positions; the
+$J_\ell = \mathbb{E}\big[\partial h_{\text{final}, t'} / \partial h_{\ell, t}\big]$, averaged over prompts and positions; the
 lens reads $\text{softmax}(W_U\, \text{norm}(J_\ell h_\ell))$ (the logit lens is $J_\ell = I$). In Claude Sonnet 4.5 the readable
 band spans roughly 38–92% of depth with ~25 concepts at a time; swapping the J-lens coordinates of two concepts (France →
 China) changes capital, language and continent answers together (76/192 top-1 across 16 functions; 101/192 at double
@@ -89,14 +89,19 @@ the concept vector vs 5% with the rest.
   ranks, which favoured the logit lens, had been seen.
 - **Confirmatory test** (pre-stated before running, 24 fresh two-hop prompts with one-token intermediates): the J-lens
   ranks the intermediate better on {{confirm_wins_j|int}} prompts, the logit lens on {{confirm_wins_logit|int}}, and
-  they tie on the rest; two-sided sign test p = {{confirm_sign_p}}, just above the pre-stated 0.05, so the verdict is
+  they tie on the rest; two-sided sign test p = {{confirm_sign_p}}, above the pre-stated 0.05, so the verdict is
   partial. Median best rank {{confirm_median_rank_j}} vs {{confirm_median_rank_logit}}; top 10 for
   {{confirm_top10_j|int}} vs {{confirm_top10_logit|int}} of {{confirm_n|int}}. See tab 4 of the visualization.
-- Swapping the J-lens coordinates of two countries at the country token (layer {{swap_layer}}) puts the other country's
-  answer in the top 5 for {{swap_top5|pct}} of {{swap_n}} prompts, vs {{swap_random|pct}} for a random direction.
+- Swapping the J-lens coordinates of two countries at the country token (layer {{swap_layer}}) with our simple
+  projection exchange puts the other country's answer in the top 5 for {{swap_top5|pct}} of {{swap_n}} prompts, vs
+  {{swap_random|pct}} for a random direction. The paper's own coordinate swap (pseudoinverse coordinates c = V⁺h,
+  audit re-analysis) makes the other country's answer the top prediction for {{pinv_top1|pct}} of prompts at α = 1
+  ({{pinv2_top1|pct}} at α = 2; random vector {{pinv_random_top1|pct}}), at or above the paper's 76/192 (40%) top-1.
+- Layer indexing (fixed by the independent audit, 2026-11-29): the lens matrix for layer ℓ is fitted on the output of
+  block ℓ; an earlier version applied it one block early, which weakened every J-lens readout and swap.
 
 ## Limitations
 
-- Small model, few prompts, single-token concepts only.
+- Small model, few prompts (8 swap prompts, so wide intervals), single-token concepts only.
 - The lens was fitted by Neuronpedia on WikiText; we did not refit it. The paper's selectivity, occupancy and auditing
   results are not tested here.

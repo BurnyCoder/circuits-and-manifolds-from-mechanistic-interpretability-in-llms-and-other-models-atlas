@@ -1,13 +1,13 @@
 {
  "meta": {
   "slug": "neuron-basis",
-  "generated": "2026-11-28 05:57 UTC",
-  "git_commit": "c2cf7ef690dafa2037c97ad90d848be55cb4112b",
+  "generated": "2026-11-29 02:50 UTC",
+  "git_commit": "b222c3103d6f6cd93e23cf6f7edfe039465fcc45",
   "src_dirty_at_start": false,
   "models": [
    "Qwen/Qwen3-1.7B"
   ],
-  "runtime_s": 159.31667,
+  "runtime_s": 225.350986,
   "quick": false
  },
  "summary": {
@@ -17,7 +17,7 @@
   "k480_rel_lo": 0.341462,
   "k480_rel_hi": 0.372396,
   "k480_kl": 1.609199,
-  "random480_loss": 14.202173,
+  "random480_loss": 14.532092,
   "drop480_loss": 14.328905,
   "band_loss": 3.045164,
   "band_kl": 0.052616,
@@ -25,6 +25,10 @@
   "k480_meanrule_loss": 3.498474,
   "gate_closed_frac": 0.803565,
   "top_attr_gate_open": 0.556747,
+  "k_match": 1110,
+  "kmatch_rel": 0.066582,
+  "kmatch_kl": 0.492049,
+  "random_kmatch_rel": 3.287463,
   "n_tokens": 24528
  }
 }

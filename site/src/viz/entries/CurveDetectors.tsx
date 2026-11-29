@@ -97,8 +97,8 @@ export default function CurveDetectors({ data }: VizProps) {
           <HowTo>
             We show InceptionV1 synthetic curves (arcs) at every orientation and read each curve neuron in layer mixed3b.
             Each colored petal is one neuron's response by orientation (at its best radius), normalized to its peak and
-            colored by its preferred orientation. Together the ten petals cover the full 360°. Dashed gray: 20 random
-            other mixed3b neurons (control) — mostly round, i.e. not orientation-tuned.
+            colored by its preferred orientation. Together the ten petals cover nearly the full 360° (with gaps, as the article
+            notes). Dashed gray: 10 of the 20 random other mixed3b control neurons — mostly round, i.e. not orientation-tuned.
           </HowTo>
           <div className="two-col">
             <Polar

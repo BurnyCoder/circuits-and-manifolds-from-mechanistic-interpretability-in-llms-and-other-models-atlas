@@ -1,12 +1,14 @@
 {
  "meta": {
   "slug": "grokking-runs",
-  "generated": "2026-11-27 19:07 UTC",
-  "git_commit": "f8fd27745856eeeba1a4d64bbb49b574fb87c2ad",
+  "generated": "2026-11-29 02:57 UTC",
+  "git_commit": "b222c3103d6f6cd93e23cf6f7edfe039465fcc45",
+  "src_dirty_at_start": false,
   "models": [
    "BurnyCoder/grokking-modular-addition-runs"
   ],
-  "runtime_s": 131.122887
+  "runtime_s": 25.806088,
+  "quick": false
  },
  "summary": {
   "n_runs": 22,

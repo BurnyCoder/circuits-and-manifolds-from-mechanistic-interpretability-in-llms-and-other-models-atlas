@@ -32,8 +32,12 @@ export default function Scoreboard() {
         <b>post-hoc</b> had their analysis or criterion chosen after results for that claim had been seen (or never had a
         pre-stated criterion); they stay in the table with the reason but are not counted below. Rows starting with{' '}
         <b>Confirmatory:</b> are re-tests written down and pushed before they ran, after an adversarial review, with
-        stronger controls, fresh data or more seeds; they are counted. A partial verdict can also mean inconclusive: the
-        95% confidence interval straddles the pass threshold.
+        stronger controls, fresh data or more seeds; they are counted. Rows starting with <b>Audit:</b> are paper-faithful
+        re-analyses added by the independent audit (pre-stated, but after the original results were seen), so they are
+        post-hoc and not counted. Under a verdict, <i>confirmatory re-test</i> gives the verdict of the later test of the
+        same claim, and a <b>⚠</b> note says what the verdict does not show (e.g. a pass undercut by a control, or a fail
+        from a test that could not detect the effect). A partial verdict can also mean inconclusive: the 95% confidence
+        interval straddles the pass threshold.
       </p>
       <div className="kpis">
         <div className="kpi">

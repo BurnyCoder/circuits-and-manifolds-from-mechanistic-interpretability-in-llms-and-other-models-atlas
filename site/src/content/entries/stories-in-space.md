@@ -11,7 +11,7 @@ summary: As Llama reads a story sentence by sentence, its internal state wanders
 viz: stories
 data: stories-in-space.json
 locations:
-  - { model: qwen3-1.7b, part: resid, layers: [5, 11], label: "running emotional reading of a story (shown for Qwen2.5-1.5B-Instruct)" }
+  - { model: qwen3-1.7b, part: resid, layers: [16, 22], label: "running emotional reading of a story (shown for Qwen2.5-1.5B-Instruct): probe layers chosen on validation (fresh stories) and on test (main run)" }
 tags: [in-context learning, emotions, trajectories, belief space]
 related: [emotions, manifold-steering, belief-fractal]
 quote:
@@ -25,8 +25,8 @@ citations:
     venue: arXiv (CC BY 4.0)
     url: https://arxiv.org/abs/2605.12412
   - id: stories-blog
-    title: Meandering on Manifolds (Neural Geometry series)
-    authors: Goodfire
+    title: "Meandering on Manifolds: The Neural Geometry of Stories Over Time (Neural Geometry series)"
+    authors: Bigelow, Sarfati, Wurgaft, Lewis, McGrath, Merullo, Geiger, Lubana (Goodfire)
     year: 2026
     url: https://www.goodfire.com/research/stories-in-space
   - id: simplestories
@@ -58,8 +58,10 @@ layout matches how humans place emotions by pleasantness and intensity.
 
 For each story prefix the behavioural readout is the expected 0–9 rating (single-digit answers) from the model's digit probabilities, one query
 per emotion. Ridge probes map the prefix's final-token activation to the six ratings; in Llama-3.1-8B-Instruct (layer 9)
-the probes reach RMSE 0.09, behaviour and activation distance matrices correlate at r = .92, and the emotions' layout
-matches human valence–arousal ratings (r = .93).
+the probes reach RMSE 0.09; the distances between the six emotion-concept centroids of the behaviour and activation
+manifolds (UMAP, built from the 1,000 sentences that most activate each concept) correlate at Pearson r = .92 over 15
+pairs, and the emotions' layout matches human valence–arousal ratings (r = .93). The paper samples 2,500 stories, 500
+per style (adventure, classic, lighthearted, melancholy, tragic).
 
 **What we measured** ({{n_stories}} SimpleStories, {{n_prefixes}} prefixes): held-out-story probe $R^2$ =
 {{best_r2}} at layer {{best_layer}}. Representational similarity across {{n_rsa_prefixes}} prefixes: pairwise distances
@@ -69,10 +71,15 @@ gives at most {{r_geom_null95}} (95th percentile).
 **Confirmatory re-test** (pre-stated 2026-11-28; {{f_n_stories}} fresh stories, layer chosen on validation stories,
 95% CI from resampling test stories): $R^2$ = {{f_r2}} ({{f_r2_lo}}–{{f_r2_hi}}) at layer {{f_layer}}, so the 0.5 bar is
 inside the interval (inconclusive). A bag-of-words model on the same prefix text reaches {{f_bow_r2}}, so the
-activations carry more than the words alone. Geometry again agrees only weakly: RSA r = {{f_rsa}} against a
+activations carry more than this bag-of-words baseline (a sentence-position baseline was not run). Geometry again agrees only weakly: RSA r = {{f_rsa}} against a
 story-shuffle 95th percentile of {{f_rsa_null95}} (above chance, far below the 0.3 bar, fail).
 
 ## Limitations
 
 - Smaller instruct model; trajectories use human norms of the six emotion words to place ratings in 2-D, a simplification
   of the paper's UMAP/PCA spaces; steering experiments are not reproduced.
+- Our geometry test is a prefix-level Spearman RSA over hundreds of prefixes; the paper's r = .92 is a Pearson
+  correlation of 15 centroid distances between UMAP manifolds. Ours is a different and much stronger requirement, so
+  its fail does not contradict the paper's value; the paper's centroid analysis was not run.
+- We draw 160 random test-split stories, of which only about 8% are melancholic or tragic (the paper stratifies 40%
+  of its stories into those styles); prompts differ from the paper's App. B and no isotonic calibration is applied.

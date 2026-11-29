@@ -44,8 +44,8 @@ replications:
   - who: Viswanath
     url: https://www.lesswrong.com/posts/LhDJdccLszLEAqgZ9/models-are-blind-outside-the-j-space-nlas-aren-t
     model: Llama-3.3-70B
-    outcome: replicated
-    note: J-space share of concept energy ≈ 6.1% (paper 6–7%).
+    outcome: partial
+    note: J-space share of concept energy ≈ 6.1% (paper 6–7%) replicates; the introspection-style result (injections outside J-space not verbalized) depends on the injection rank chosen after a sweep.
   - who: avalur/JLens
     url: https://github.com/avalur/JLens
     model: Qwen2.5, Gemma-2 (≤ 9B)
@@ -65,7 +65,7 @@ destroys multi-step reasoning while routine tasks survive.
 
 ## How it works (technical)
 
-The Jacobian lens reads layer ℓ through the prompt-averaged Jacobian $J_\ell$ of a late layer w.r.t. layer ℓ; J-space is a
+The Jacobian lens reads layer ℓ through the prompt-averaged Jacobian $J_\ell$ of the final layer w.r.t. layer ℓ; J-space is a
 sparse non-negative combination of up to ~25 J-lens vectors. Published results: workspace band ≈ 38–92% of depth; concept
 swaps succeed in the top 5 for 59% (J-space component) vs 5% (non-J component); multi-hop coordinate swaps 54–70% across
 Haiku/Sonnet/Opus 4.5; ablating broadcast heads drops injected-thought reports from 0.54 to 0.09; ablating

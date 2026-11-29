@@ -76,7 +76,7 @@ export function ScalingMono(_: VizProps) {
       )}
       {tab === 'clamp' && (
         <>
-          <HowTo>Clamping feature 34M/31164353 (“Golden Gate Bridge”) to 10× its maximum activation; the public demo ran for about a day in May 2024.</HowTo>
+          <HowTo>Clamping feature 34M/31164353 (“Golden Gate Bridge”) to 10× its maximum activation (paper); a public demo with the feature turned up ran for 24 hours in May 2024.</HowTo>
           <label>
             <input type="checkbox" checked={clamp} onChange={(e) => setClamp(e.target.checked)} /> clamp the Golden Gate Bridge feature (10× max)
           </label>
@@ -208,7 +208,7 @@ export function PersonaClaude(_: VizProps) {
           ['preventative steering: coherence kept', '> 80'],
         ]}
       />
-      <p className="viz-note">Traits studied: evil, sycophancy, hallucination (plus politeness, apathy, humor, optimism). Code: safety-research/persona_vectors (Apache-2.0).</p>
+      <p className="viz-note">Traits studied: evil, sycophancy, hallucination (plus impoliteness, apathy, humor, optimism). Code: safety-research/persona_vectors (Apache-2.0).</p>
     </div>
   )
 }

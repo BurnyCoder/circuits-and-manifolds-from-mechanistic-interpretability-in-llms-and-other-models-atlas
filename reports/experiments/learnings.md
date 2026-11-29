@@ -121,7 +121,7 @@ The full audit is in [`../reviews/methods-review.md`](../reviews/methods-review.
   neurons (block-sparse featurizers), and an untrained encoder gives the same spline isometry as the trained world model.
 - **Dimension-match baselines.** The helix patch looked good against a 1-D linear patch, but a 9-D PCA patch does as
   well, unlike in the paper.
-- **Check keyword metrics against the outputs.** "Golden Gate" steering counted any "bridge"; 0 of 24 steered
+- **Check keyword metrics against the outputs.** "Golden Gate" steering counted any "bridge"; 0 of 24 (now 0 of 48) steered
   completions mentioned Golden Gate or San Francisco. The specific rate is now reported separately.
 - **Read the replication you cite, not its abstract.** Five "replicated by others" rows overstated the source (e.g.
   the Goodfire greater-than post reports clear differences from the original mechanism, and zroe1's phase diagrams only
@@ -137,9 +137,11 @@ clean `src/`. Numbers are in the regenerated tables; what we learned:
 
 - **Re-testing a weak pass with a real control is the most informative thing we did.** Five new controls changed how
   an earlier pass reads: the two-hop attribution path is not specific to the intermediate (label-permutation null); a
-  piecewise-linear path through the same day centroids does as well as the "manifold" spline (manifold steering); an
-  untrained InceptionV1 is *more* orientation-harmonic than the trained one; the "danger" emotion signal rises almost
-  as much for sugar as for Tylenol; the copied token is not singled out against a strict control token. Two controls
+  piecewise-linear path through the same day centroids does about as well as the "manifold" spline (manifold steering;
+  after the audit's E_BC bug fix the spline is better at one layer of three); an
+  untrained InceptionV1 is *more* orientation-harmonic than the trained one; the "danger" emotion signal also rises for
+  sugar (about 70% as much as for Tylenol, difference not significant); the copied token is singled out against a
+  strict control token on only 62% of prompts (partial). Two controls
   confirmed a pass that had looked fragile: the multilingual overlap beats unrelated graphs, and the bicone is absent
   in a random-init VAE.
 - **Seeds can rescue a claim as well as sink it.** The SAE-manifold "sweet spot" looked like single-seed noise; with six
@@ -165,3 +167,38 @@ clean `src/`. Numbers are in the regenerated tables; what we learned:
   withholds every non-refusing completion of a harmful prompt, and run-output `.txt` files in `logs/` are gitignored too.
 - **Benign controls must stay benign over the whole range.** The review suggested water for the dose sweep, but 8–16
   litres of water is dangerous; sugar was used instead (stated in the pre-registration).
+
+## Lessons from the independent audit (2026-11-29)
+
+Full findings and evidence: [`../reviews/independent-audit-2026-11-28.md`](../reviews/independent-audit-2026-11-28.md).
+
+- **One operator-precedence slip can invert a verdict.** `-np.log(bc).min()` is `-(np.log(bc).min())`: the distance to the
+  *farthest* point of the behaviour manifold, not the nearest. The manifold-steering E_BC verdicts rested on it for two
+  review rounds. A three-line unit test with a point on the manifold would have caught it. Every hand-written distance or
+  metric now gets one.
+- **Check which activation a borrowed tool was fitted on.** The pre-fitted J-lens maps the output of block ℓ, which is
+  Hugging Face `hidden_states[ℓ + 1]`; the code applied it one block early. Off-by-one conventions between libraries
+  (TransformerLens hooks, HF hidden states, a paper's "layer ℓ") need an explicit check against the tool's source.
+- **Read the matrix orientation before calling two statistics different.** "The paper ranks columns, we rank rows" was
+  the same statistic for a transposed matrix. Recomputed exactly as the paper's code does, the copy-suppression OV
+  statistic lands within 0.7 points of the published 84.70%.
+- **A pre-stated test can be insensitive, and a fail then says little.** Several fails came from tests that could not
+  detect the effect: a criterion at its ceiling (belief fractal), a global ranking dominated by a magnitude trend
+  (number helix, calculator), a permutation null whose minimum p was above the threshold (attribution graphs), a
+  fixed-width replication compared with mixed-width data (linebreak), a prefix-level RSA compared with a 15-pair
+  centroid correlation (stories). Before pre-registering, compute the attainable range of the statistic under the
+  hypothesis and under the null.
+- **Follow the paper's own method before concluding.** Run as Kantamneni & Tegmark did (layer-0 output over 0–360,
+  high-frequency band), the number spectrum peaks at T = 5, 10 and 2 in small Pythia models; with our variant it
+  "failed".
+- **Baselines must be the paper's baselines.** A ReLU TopK SAE is a weaker baseline than the paper's signed absolute-TopK
+  on sphere-shaped concepts; it was undocumented and pushed the result toward the claim. Not every suspected deviation
+  matters: renormalising greater-than's probabilities over the year tokens looked like an inflating step, but the audit
+  row shows the year tokens already hold almost all the probability, so PD is unchanged. Test the suspicion before
+  writing it into the prose.
+- **Like-for-like comparisons need the denominator.** Goodfire's "92.2% ablated" counts routed neurons with a dense
+  shared expert kept (82% of active neurons zeroed); their gate-open shares are for the top-100 cells, not our top-1%.
+- **Prose drifts from results unless it is templated or audited.** About 50 hand-written statements no longer matched
+  the result files (counts, verdict words, stale runtimes, a dropped prompt template still quoted in two visualizations).
+- **Headlines must carry their re-tests.** A bare first-row verdict showed ✅ where the confirmatory re-test of the same
+  claim was partial or failed; tables now show both.

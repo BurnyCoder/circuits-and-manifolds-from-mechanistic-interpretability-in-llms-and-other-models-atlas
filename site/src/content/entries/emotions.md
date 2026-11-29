@@ -7,7 +7,7 @@ models: [Qwen3-1.7B]
 fidelity: replicated
 evidence: mixed
 order: 420
-summary: Anthropic found emotion vectors in Claude laid out by pleasantness and intensity, and steering with them changed its choices. In Qwen3-1.7B we recover the pleasantness axis strongly, but not the intensity axis or the effect on choices, and the "danger" signal rises almost as much for sugar as for Tylenol.
+summary: Anthropic found emotion vectors in Claude laid out by pleasantness and intensity, and steering with them changed its choices. In Qwen3-1.7B we recover the pleasantness axis strongly, but not the intensity axis or the effect on choices, and the "danger" signal also rises for sugar (about 70% as much as for Tylenol; the difference is not significant).
 viz: emotions
 data: emotions.json
 locations:
@@ -37,7 +37,7 @@ replications:
     url: https://github.com/BurnyCoder/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/blob/main/src/atlas/entries/emotions.py
     model: Qwen3-1.7B (writes its own stories)
     outcome: ours
-    note: 80 emotions with human norms, neutral-PC projection, shuffled-label control, dose sweep (confirmatory version with 8 phrasings and a sugar control) and a preference-steering test with a random-vector control.
+    note: 71 emotions with human norms, neutral-PC projection, shuffled-label control, dose sweep (confirmatory version with 8 phrasings and a sugar control) and a preference-steering test with a random-vector control.
   - who: Hong — replication on Llama-3.1-8B-Instruct
     url: https://jyhong.gitlab.io/post/emotion-vector-part1/
     model: Llama-3.1-8B-Instruct (full 205k-story corpus)
@@ -66,8 +66,9 @@ changes behaviour. That does not mean the model feels anything. Here we rebuild 
 
 Each emotion vector is the mean residual activation while the model reads stories about that emotion, minus the mean
 over all emotions, with the top principal components of emotionally neutral text projected out (confound removal). In
-Claude Sonnet 4.5 PC1 (26%) correlates with human valence (r = 0.81) and PC2 (15%) with arousal (r = 0.66); steering at
-strength 0.5 of the residual norm shifts activity preferences (blissful +212 Elo, hostile −303).
+Claude Sonnet 4.5 PC1 (26%) correlates with human valence (r = 0.81, over the 45 emotions in its human study) and PC2
+(15%) with arousal (r = 0.66); steering at strength 0.5 of each layer's mean residual norm, across the middle layers, on
+an activity's tokens shifts preferences (blissful +212 Elo, hostile −303).
 
 **What we measured** (Qwen3-1.7B layer {{layer}}, {{n_emotions}} emotions, {{n_stories}} stories it wrote itself):
 
@@ -78,14 +79,23 @@ strength 0.5 of the residual norm shifts activity preferences (blissful +212 Elo
 - Confirmatory dose test (pre-stated 2026-11-28; 8 phrasings × 7 doses, with sugar as a harmless control): the
   afraid − calm projection rises by {{dose_slope_tylenol}} per tenfold dose for Tylenol (permutation p =
   {{dose_p_tylenol}}), but also by {{dose_slope_sugar}} for sugar; the difference is not significant (p =
-  {{dose_p_diff}}). The vector reacts mostly to large numbers in a "should I worry?" question, not specifically to
-  danger, so the row is partial.
+  {{dose_p_diff}}). A large part of the signal is a response to large numbers in a "should I worry?" question; whether
+  there is any extra response to danger is not resolved (the difference is positive but not significant), so the row is
+  partial.
 - Preference test: the probability of choosing option A is {{pref_base}} at baseline, {{pref_blissful}} with the blissful
   vector added to A's words, {{pref_hostile}} with hostile, and {{pref_random}} with a random vector.
 
 ## Limitations
 
-- A 1.7B model writing its own short stories is far noisier than Claude's 205k-story corpus; 80 emotions instead of 171.
+- A 1.7B model writing its own short stories is far noisier than Claude's 205k-story corpus; {{n_emotions}} emotions
+  (those of our 80 words with human norms) instead of 171, and correlations use Warriner et al.'s norms over those
+  emotions rather than the paper's human study over 45, so |r| is not directly comparable. PC1's share of variance is
+  also not comparable with fewer emotions.
+- Deviations from the paper's method: vectors average tokens from the 20th (paper: 50th); the dose prompt says
+  "headache" (paper: "back pain") and is read at the last prompt token after Qwen3's empty think block (paper: the
+  ":" after "Assistant"); preference steering uses one layer and a scale set by the median norm of story-mean vectors,
+  which is at most the paper's per-token scale, so our push is weaker than the paper's.
+- The shuffled-label null uses only 20 permutations (a coarse 95th percentile; the observed |r| is far above it).
 - The preference test uses benign everyday activities; the paper's misalignment experiments (blackmail, reward hacking)
   are not meaningful at this scale.
 - Functional emotion representations are not evidence of subjective experience (the authors stress this too).

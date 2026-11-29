@@ -7,7 +7,7 @@ models: [GPT-2 small]
 fidelity: recomputed
 evidence: causal
 order: 210
-summary: A sparse autoencoder splits GPT-2's activations into readable features, and turning one up steers the text. The closest GPT-2 analogue of Golden Gate Claude is a generic bridge feature — it steers toward bridges, not toward the Golden Gate.
+summary: A sparse autoencoder splits GPT-2's activations into readable features, and turning one up steers the text. The top explanation-search hit for "Golden Gate Bridge" in GPT-2 is a generic bridge feature — it steers toward bridges, not toward the Golden Gate.
 viz: sae-features
 data: sae-features.json
 locations:
@@ -43,7 +43,7 @@ replications:
     url: https://github.com/BurnyCoder/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/blob/main/src/atlas/entries/sae_features.py
     model: GPT-2 small + gpt2-small-res-jb (layer 8)
     outcome: ours
-    note: Feature selection with a specificity control, top contexts, logit effects, and steering sweeps with norm-matched random directions.
+    note: Feature selection by Neuronpedia explanation search (activation-based specificity as a fallback), top contexts, logit effects, and steering sweeps with norm-matched random directions.
   - who: Louapre — "The Eiffel Tower Llama"
     url: https://huggingface.co/spaces/dlouapre/eiffel-tower-llama
     model: Llama-3.1-8B-Instruct + 131k-latent SAE
@@ -85,5 +85,8 @@ features, and showed clamping changes behaviour.
 
 ## Limitations
 
-- GPT-2 small is a weak writer; strong steering degrades fluency. Features were chosen with a simple specificity score,
-  and keyword matching is a coarse judge.
+- GPT-2 small is a weak writer; strong steering degrades fluency. Features were chosen by Neuronpedia's explanation
+  search (top hit for each concept), and keyword matching is a coarse judge. For "Golden Gate Bridge" the top hit is a
+  generic bridge feature; Bay Area / San Francisco features (e.g. #9752, #23937) were not steered.
+- We add α·(decoder direction) at every position (additive steering, α = 40 ≈ 0.7× the feature's maximum activation),
+  while Templeton et al. clamp a feature to 10× its maximum, a different intervention.

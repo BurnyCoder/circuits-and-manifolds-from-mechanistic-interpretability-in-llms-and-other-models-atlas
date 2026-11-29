@@ -76,8 +76,8 @@ $$
 
 so the key at $i$ carries information about the *previous* token (this is **K-composition**, Elhage et al. 2021). When
 the current token equals the token before $i$, the score is high, and the head's OV circuit copies the token at $i$ to
-the output. Olsson et al. define induction heads behaviourally: on a random token sequence repeated twice, a head is an
-induction head if it attends from each token in the repeat to the token *after* that token's first occurrence
+the output. Olsson et al. define induction heads behaviourally: on a repeated random token sequence (their prefix-matching
+score repeats 25 tokens four times; we repeat them twice), a head is an induction head if it attends from each token in the repeat to the token *after* that token's first occurrence
 (prefix matching) and increases that token's logit (copying).
 
 **What we measured.** On repeated random tokens ({{a2_loss_first}} nats loss on the first half — worse than uniform

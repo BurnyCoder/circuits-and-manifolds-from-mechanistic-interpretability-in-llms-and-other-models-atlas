@@ -7,7 +7,10 @@ keeping a random 64 of 512 per expert gives loss 4.214. They also split SwiGLU a
 quadrants (Q1 g>0,u>0; Q2 g>0,u<0; Q3 g<0,u<0; Q4 g<0,u>0) and find the most causally important cells are gate-open
 (Q1/Q2), although 71–72% of all activations are gate-closed (Q3/Q4).
 (Their layer top-320 keeps neurons "by absolute activation strength" and zeroes the rest before the down projection;
-their percentile-band experiments mean-ablate.)
+their percentile-band experiments mean-ablate. Their table notes that the 512-neuron shared expert is left untouched, so
+320 + 512 = 832 of 4,608 active MLP neurons per token are kept (81.9% zeroed, not 92.2%); the audit row (2026-11-29)
+compares at that matched sparsity: k = round(0.181 × 6,144) = 1,110. Their quadrant shares (Q1 39–50% + Q2 43–57%) are for
+the top-100 RelP cells; larger sets have lower gate-open shares (≈52–57% for the top 8,000).)
 Here (dense Qwen3-1.7B, 28 layers × 6,144 neurons): per-token top-k over |a| before the down projection in every layer,
 for k from 6,144 down to 64 (k = 480 ≙ 92.2% ablated), loss/KL on held-out WikiText-103; controls: random-k and
 "drop only the top-480"; P25–P75 band mean-ablation; quadrant census and gradient×activation attribution by quadrant.
@@ -117,6 +120,13 @@ def compute(ctx) -> None:
         sp.mode, sp.k = mode, 480
         controls[mode] = dict(zip(("loss", "kl"), eval_loss(model, seqs, sp)))
         log.info("control %s-480: %s", mode, controls[mode])
+    # Audit re-analysis (pre-stated 2026-11-29): sparsity matched to Goodfire's active neurons (shared expert kept).
+    K_MATCH = 1110  # pre-stated value (planned-runs.md, 2026-11-29); 832 / 4,608 × 6,144 = 1,109.3
+    matched = {}
+    for mode in ("topk", "random"):
+        sp.mode, sp.k = mode, K_MATCH
+        matched[mode] = dict(zip(("loss", "kl"), eval_loss(model, seqs, sp)))
+        log.info("audit: %s-%d (matched to Goodfire's 832/4,608 active neurons): %s", mode, K_MATCH, matched[mode])
 
     # Band ablation (P25–P75 mean-ablated) with per-neuron statistics from separate calibration text.
     sp.mode = None
@@ -204,6 +214,10 @@ def compute(ctx) -> None:
         "k480_meanrule_loss": controls["topk_mean_480"]["loss"],
         "gate_closed_frac": float(all_frac[2] + all_frac[3]),
         "top_attr_gate_open": float(attr_frac[0] + attr_frac[1]),
+        "k_match": K_MATCH,
+        "kmatch_rel": matched["topk"]["loss"] / base_loss - 1,
+        "kmatch_kl": matched["topk"]["kl"],
+        "random_kmatch_rel": matched["random"]["loss"] / base_loss - 1,
         "n_tokens": n_seq * (L - 1),
     }
     repl = [
@@ -229,6 +243,15 @@ def compute(ctx) -> None:
             "≥ 80% of top cells gate-open and ≥ 50% of all activations gate-closed",
             summary["top_attr_gate_open"] >= 0.8 and summary["gate_closed_frac"] >= 0.5,
             partial=summary["top_attr_gate_open"] >= 0.6,
+        ),
+        verdict_row(
+            "Audit: at Goodfire's matched sparsity, most neuron activations can be zeroed with little damage",
+            "keep 320 routed + 512 shared of 4,608 active neurons (81.9% zeroed): loss +2.9%, KL 0.140 (Qwen3.6-35B-A3B)",
+            f"keep {K_MATCH}/6,144 ({(1 - K_MATCH / 6144) * 100:.1f}% zeroed): loss {summary['kmatch_rel'] * 100:+.1f}%, KL {summary['kmatch_kl']:.3f}; "
+            f"random-{K_MATCH} {summary['random_kmatch_rel'] * 100:+.1f}%",
+            "loss increase < 25%, KL < 1.0, random ≥ 3× worse in loss increase (pre-stated 2026-11-29, audit re-analysis)",
+            summary["kmatch_rel"] < 0.25 and summary["kmatch_kl"] < 1.0 and summary["random_kmatch_rel"] > 3 * summary["kmatch_rel"],
+            partial=summary["random_kmatch_rel"] > 3 * summary["kmatch_rel"],
         ),
     ]
     payload = {"curve": [{"k": 6144, "frac_ablated": 0.0, "loss": base_loss, "kl": 0.0}] + curve, "controls": controls, "census": census_frac, "attr_frac": attr_frac, "mag_frac": mag_q / mag_q.sum(), "all_frac": all_frac}

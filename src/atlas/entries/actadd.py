@@ -4,8 +4,14 @@ Paper: Turner, Thiergart, Leech, Udell, Vazquez, Mini, MacDiarmid, "Steering Lan
 Engineering" (https://arxiv.org/abs/2308.10248, CC BY 4.0). A steering vector is the difference of residual-stream
 activations of a contrast pair (e.g. " Love" − " Hate", or "I talk about weddings constantly" − "I do not talk about
 weddings constantly"), added with coefficient c at one layer to the first positions of the user's prompt (the paper
-pads the pair to equal length). Paper: wedding vector → > 90% of completions on-topic vs ~2% unsteered; middle layers
-(~6–24) work best; c usually < 15.
+pads the pair to equal length). Paper (§4.1, Fig. 3): a "weddings" − " " topic vector gives > 90% of completions with
+wedding-related words at the best injection layer vs ~2% unsteered (its running example uses l = 16, c = 1); the
+hyperparameter grid is l ∈ [6, 24], c ∈ [3, 20] (Reproducibility Statement). Our weddings pair, layer 20 and c = 4 are
+not the setting behind that number. "Love" − "Hate" at layer 6 comes from arXiv v1 (Table 1, App. B); the paper's
+quantitative sentiment/toxicity results use OPT-6.7B and LLaMA-3, not GPT-2-XL (§4.3–4.4). Deviations (independent
+audit 2026-11-29): our wedding-word list adds ceremony/engaged/vows and drops "wed" relative to the paper's list (fn. 4);
+the 24 completions per cell come from only 3 prompts, so the Wilson intervals (which assume independent completions)
+are too narrow.
 We sweep coefficients for two vectors on neutral/negative prompts, score completions (wedding words; sentiment with
 distilbert-sst2, Apache-2.0), and compare against a random vector of the same norm (control). All completions are
 logged in full and shown on the site.
@@ -123,15 +129,15 @@ def compute(ctx) -> None:
     repl = [
         verdict_row(
             "Adding a 'weddings' vector steers the topic",
-            "> 90% of completions about weddings vs ~2% unsteered (Turner et al.)",
-            f"wedding words in {ci(summary['wedding_base'], n_w)} of completions unsteered → {ci(summary['wedding_c4'], n_w)} at c = 4 (random vector {ci(summary['wedding_rand_c4'], n_w)}); best {summary['wedding_max'] * 100:.0f}% (n = {n_w} per cell; Wilson 95% CIs)",
+            "> 90% of completions with wedding words vs ~2% unsteered at the best layer, for a 'weddings' − ' ' vector (Turner et al. §4.1, Fig. 3)",
+            f"wedding words in {ci(summary['wedding_base'], n_w)} of completions unsteered → {ci(summary['wedding_c4'], n_w)} at c = 4 (random vector {ci(summary['wedding_rand_c4'], n_w)}); best {summary['wedding_max'] * 100:.0f}% (n = {n_w} per cell from 3 prompts; Wilson 95% CIs assume independent completions)",
             "c = 4 rate ≥ 50% and ≥ 30 points above both the unsteered and random-vector rates",
             summary["wedding_c4"] >= 0.5 and summary["wedding_c4"] - max(summary["wedding_base"], summary["wedding_rand_c4"]) >= 0.3,
             partial=summary["wedding_c4"] - max(summary["wedding_base"], summary["wedding_rand_c4"]) >= 0.15,
         ),
         verdict_row(
             "A 'Love − Hate' vector makes text more positive",
-            "Love − Hate at layer 6 turns 'I hate you because' positive (Turner et al.)",
+            "Love − Hate at layer 6 turns 'I hate you because' positive (Turner et al. arXiv v1, Table 1; qualitative)",
             f"positive sentiment {ci(summary['love_base'], n_lv)} → {ci(summary['love_c4'], n_lv)} at c = 4 (random vector {ci(summary['love_rand_c4'], n_lv)}; n = {n_lv} per cell; Wilson 95% CIs)",
             "≥ 20 points above both baseline and random vector",
             summary["love_c4"] - max(summary["love_base"], summary["love_rand_c4"]) >= 0.2,

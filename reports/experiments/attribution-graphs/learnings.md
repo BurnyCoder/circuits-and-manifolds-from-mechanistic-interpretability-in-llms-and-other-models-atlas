@@ -7,5 +7,9 @@
 - **Labels.** Raw graph JSON has feature indices only. Neuronpedia's feature endpoint provides auto-interp explanations.
 - **Uncurated graphs.** Graphs without supernodes are pruned to the 30 most influential features, which keeps the
   viewer readable.
-- **Error nodes.** About a quarter of attribution flows through error nodes (`error_share_median`): the replacement
-  model explains only part of the computation.
+- **Error nodes.** Error nodes supply about a quarter of the direct input to the logits (`error_share_median`): the
+  replacement model explains only part of the computation. (This is a direct-edge share, not the paper's completeness
+  score, which weights all nodes by their influence on the logits.)
+- **A permutation test needs enough units.** With 8 labelled groups, a label-permutation p-value cannot go below about
+  1/8, so a pre-stated "p < 0.05 in every graph" was impossible for the Dallas graph. Check the attainable minimum of a
+  null before pre-registering a threshold on it (independent audit, 2026-11-29).

@@ -55,7 +55,7 @@ export default function GreaterThan({ data }: VizProps) {
           ['probability difference P(>YY) − P(≤YY), clean', `${(d.summary.pd_clean * 100).toFixed(1)}%`],
           ['with your patches', `${(combo.pd * 100).toFixed(1)}%`],
           [`${d.heads.length} random heads patched (median of ${d.rand_pd.length})`, `${((d3.median(d.rand_pd) ?? NaN) * 100).toFixed(1)}%`],
-          ['circuit only (everything else patched)', `${(d.summary.pd_circuit_only * 100).toFixed(1)}%`],
+          ['circuit only (other 137 heads patched, MLPs clean)', `${(d.summary.pd_circuit_only * 100).toFixed(1)}%`],
         ]}
       />
     </div>
