@@ -60,9 +60,9 @@ def scoreboard_table(res: dict[str, dict], from_dir: Path = ROOT) -> str:
 
     Links are written relative to ``from_dir`` (the directory of the file the table goes into).
     """
-    lines = ["| Entry | Models | Pre-stated claims | ✅ pass | 🟡 partial | ❌ fail | Post-hoc rows (not counted) | Runtime (s) | Generated (UTC) |",
+    lines = ["| Entry | Models | Pre-stated verdict rows | ✅ pass | 🟡 partial | ❌ fail | Post-hoc rows (not counted) | Runtime (s) | Generated (UTC) |",
              "|---|---|---|---|---|---|---|---|---|"]
-    totals = {"pass": 0, "partial": 0, "fail": 0, "claims": 0, "post_hoc": 0}
+    totals = {"pass": 0, "partial": 0, "fail": 0, "claims": 0, "post_hoc": 0, "retested": 0}
     for slug, r in res.items():
         # Post-hoc rows (analysis chosen after seeing results for that claim) are listed but never counted.
         pre = [row for row in r["replication"] if not row.get("post_hoc")]
@@ -73,6 +73,9 @@ def scoreboard_table(res: dict[str, dict], from_dir: Path = ROOT) -> str:
             totals[k] += v
         totals["claims"] += len(verdicts)
         totals["post_hoc"] += n_post
+        # Counted rows whose claim a counted confirmatory row re-tests (common/post_hoc.py RETESTS): the same claim then
+        # appears twice in the counts (second independent audit, 2026-11-29: the column used to say "claims").
+        totals["retested"] += sum(1 for row in pre if row.get("retest"))
         meta = r["meta"]
         runtime = meta.get("runtime_s")
         link = Path(os.path.relpath(EXPERIMENTS / slug / "experiment.md", from_dir)).as_posix()
@@ -83,6 +86,9 @@ def scoreboard_table(res: dict[str, dict], from_dir: Path = ROOT) -> str:
         )
     lines.append(f"| **Total ({len(res)} entries)** | | **{totals['claims']}** | **{totals['pass']}** | "
                  f"**{totals['partial']}** | **{totals['fail']}** | **{totals['post_hoc']}** | | |")
+    lines.append("")
+    lines.append(f"{totals['retested']} of the {totals['claims']} counted rows are claims that a counted confirmatory row re-tests, so "
+                 f"the counts cover {totals['claims'] - totals['retested']} distinct claims (a claim and its re-test both count).")
     return "\n".join(lines)
 
 

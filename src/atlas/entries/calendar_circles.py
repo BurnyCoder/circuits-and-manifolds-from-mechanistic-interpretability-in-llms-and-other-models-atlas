@@ -6,13 +6,16 @@ Recomputes Engels, Michaud, Liao, Gurnee, Tegmark, "Not All Language Model Featu
   day/month identity remains), projected on their top principal components, arrange the 7 days / 12 months in their
   cyclic order (paper Fig. 1: GPT-2 small layer 7; Mistral 7B in Fig. 15, App. F.2). We test cyclic order with a
   permutation null (exact p = 2n/n! for a perfect order; audit 2026-11-29) and compare against sets of random words.
+  The cyclic-order score is 1.0 for any monotone angular order, open arcs included, so the second audit (2026-11-29)
+  adds a circularity row: the wrap gap (last class back to the first) vs ordered, non-cyclic word sets.
 - SAE view (GPT-2 small, layer 7, SAELens ``gpt2-small-res-jb`` — the Bloom 2024 SAEs the paper uses): reconstructing
   day-token activations from the SAE latents that fire most on days gives the circle; we also show which days each
   latent responds to (in practice most top latents are specific to one day/month or active on all of them; few span
   neighbouring days — audit 2026-11-29), the "capture vs. dilution" question of Bhalla et al. 2026.
 - Causal test (Qwen3-1.7B, day arithmetic it solves, "If today is Monday, then two days later it is"): patching
-  the 2-D circle component at the day token to another day's position shifts the model's answer by the same amount
-  (paper §5 uses circular probes on Mistral/Llama); control: the same patch in a random 2-D subspace.
+  the 2-D circle component at the day token to another day's position is tested for shifting the model's answer by the
+  same amount (it does so in a minority of prompts; paper §5 uses circular probes on Mistral/Llama); control: the same
+  patch in a random 2-D subspace, plus the share of answers moved to some other day (disruption baseline).
 """
 
 from __future__ import annotations

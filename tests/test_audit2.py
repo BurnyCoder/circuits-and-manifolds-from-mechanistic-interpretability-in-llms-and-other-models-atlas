@@ -60,3 +60,31 @@ def test_block_sparse_ties_do_not_count_as_wins():
     assert not beats(1.0, 0.999998)
     assert beats(1.0, 1.0 - 2 * TIE)
     assert not beats(0.5, 0.6)
+
+
+def test_circular_corr_rotation_reflection_and_independence():
+    """Jammalamadaka's coefficient: +1 for a rotated copy, −1 for a reflected copy, ≈ 0 for independent angles. (The
+    colour entry's instability comes from near-uniform angles, where the mean direction is ill-defined; this test pins
+    the regular cases the verdicts rely on.)"""
+    from atlas.common.geometry import circular_corr
+
+    rng = np.random.default_rng(0)
+    a = rng.vonmises(0.0, 2.0, 2000)  # concentrated, so the mean direction is well defined
+    assert circular_corr(a, a + 1.3) > 0.999
+    assert circular_corr(a, -a) < -0.999
+    assert abs(circular_corr(a, rng.vonmises(0.5, 2.0, 2000))) < 0.1
+
+
+def test_helix_fit_recovers_a_planted_helix_and_rejects_a_shuffled_one():
+    """number_helix.fit_r2 on activations generated from the paper's helix basis: held-out R² ≈ 1; with the numbers
+    shuffled the held-out R² collapses. The T = 2 sine column is identically 0 on integers (8 effective dimensions)."""
+    from atlas.entries.number_helix import basis, fit_r2
+
+    rng = np.random.default_rng(0)
+    a = np.arange(100)
+    B = basis(a)
+    assert np.allclose(B[:, 2], 0, atol=1e-9)  # sin(2πa/2) = sin(πa) = 0 for integer a
+    Z = B @ rng.normal(size=(B.shape[1], 64)) + 0.01 * rng.normal(size=(100, 64))
+    tr, te = np.arange(100) % 5 != 0, np.arange(100) % 5 == 0
+    assert fit_r2(Z, B, tr, te)[1] > 0.99
+    assert fit_r2(Z, basis(rng.permutation(a)), tr, te)[1] < 0.5
