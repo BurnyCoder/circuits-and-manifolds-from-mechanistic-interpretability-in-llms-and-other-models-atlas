@@ -149,7 +149,7 @@ NOTES: dict[str, dict[str, str]] = {
     "emotions": {
         "Confirmatory: emotion vectors track danger": "the pre-stated null shuffles dose order, so its difference p tests 'no dose "
         "trend' rather than equal slopes; two valid tests of equal slopes (condition swap, paired sign-flip over templates; row "
-        "text) disagree near 0.05, so whether Tylenol beats sugar depends on the test",
+        "text) disagree at the 0.05 level (one below, one far above), so whether Tylenol beats sugar depends on the test",
     },
     "neuron-basis": {
         "Gate-open quadrants": "the pre-stated top-1% set (about 880,000 cells per sequence) is far larger than Goodfire's top-100 "

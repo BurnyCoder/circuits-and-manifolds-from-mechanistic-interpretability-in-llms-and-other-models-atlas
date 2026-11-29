@@ -5,7 +5,7 @@
   "ours": "held-out R\u00b2 0.975 (MSE 3.99e-03) after 30000 steps vs 0.932 at initialization",
   "criterion": "R\u00b2 \u2265 0.9 and \u2265 0.3 above the random-init control",
   "verdict": "fail",
-  "note": "criterion near ceiling: the current token alone determines most of the belief, so the untrained network already decodes it well; the fail shows the test was insensitive, not that beliefs are absent"
+  "note": "criterion unattainable: with the untrained control at R\u00b2 0.932, a pass needed R\u00b2 \u2265 1.23 and a partial \u2265 1.13, above the maximum of 1 (second audit). The current token alone determines most of the belief, so the untrained network already decodes it well; the fail shows the test was insensitive, not that beliefs are absent"
  },
  {
   "claim": "The model approaches the optimal predictor",

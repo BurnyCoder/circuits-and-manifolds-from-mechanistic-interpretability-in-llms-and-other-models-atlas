@@ -36,7 +36,7 @@ tuning curves much finer than the ±45° off-orientation range the article discu
 <!-- table:replication -->
 | Claim | Published | Ours | Criterion | Verdict |
 |---|---|---|---|---|
-| Curve neurons are tuned to one orientation | each curve detector responds to curves in a narrow orientation band (radial tuning curves) | median orientation selectivity 0.95 vs 0.10 for 20 random mixed3b neurons (difference 95% CI [0.75, 0.90]); 0.11 over the 18 responsive controls | curve median ≥ control median + 0.2 | ✅ pass |
+| Curve neurons are tuned to one orientation | each curve detector responds to curves in a narrow orientation band (radial tuning curves) | median orientation selectivity 0.95 vs 0.10 for 20 random mixed3b neurons (difference 95% CI [0.75, 0.90]); 0.11 over the 18 responsive controls; controls scored with the better of the 360° and 180° (axial) harmonics, reported: 0.15 | curve median ≥ control median + 0.2 | ✅ pass |
 | Curve neurons prefer curves to straight lines | near-zero activations are mostly straight lines; synthetic curves reach up to 24σ | 10/10 neurons respond > 1.5× more to their best curve than to any straight line | ≥ 8 of 10 | ✅ pass |
 | Together they tile all orientations | the family covers the full circle (joint tuning curves) | largest gap between preferred orientations 65° | ≤ 90° | ✅ pass |
 <!-- /table:replication -->
@@ -66,6 +66,7 @@ and circuit (weights from mixed3a) analyses are not recomputed here.
 |---|---|
 | `sel_curve_median` | 0.947427 |
 | `sel_control_median` | 0.097087 |
+| `sel_control_best_harmonic_median` | 0.148231 |
 | `max_orient_gap` | 65.0 |
 | `n_curve_gt_line` | 10 |
 | `n_controls` | 20 |

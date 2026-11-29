@@ -19,7 +19,7 @@ Do solid colours occupy a 3-D, HSL-like subspace of the FLUX.1 VAE latent (Pach 
 |---|---|---|---|---|
 | Solid colors occupy a 3-D subspace of the FLUX VAE latent | first three PCs explain essentially 100% of variance (Pach et al. 2026, §3.2) | top-3 PCs explain 96.14% over 400 colors (random-noise images: 60.1%) | ≥ 95% | ✅ pass |
 | The subspace is HSL-like: lightness axis, hue angle, saturation radius | PC1 = lightness; PC2–PC3 angle = hue; radius = saturation (bicone, Fig. 2) | corr(PC1, lightness) 0.98; circular corr(angle, hue) 0.99; corr(radius, chroma) 0.93 | all three ≥ 0.8 | ✅ pass · confirmatory re-test: ✅ pass |
-| Confirmatory control: the HSL bicone is learned (random-init VAE) | the bicone reflects the trained VAE's colour representation | min(r_light, r_hue, r_sat): trained 0.93 vs random-init VAE 0.08 (0.51 / 0.75 / 0.08); PCA of the RGB values themselves 0.40 (reported) | trained ≥ random-init + 0.2 (pre-stated 2026-11-28) | ✅ pass |
+| Confirmatory control: the HSL bicone is learned (random-init VAE) | the bicone reflects the trained VAE's colour representation | min(r_light, r_hue, r_sat): trained 0.93 vs random-init VAE 0.08 (0.51 / 0.75 / 0.08); PCA of the RGB values themselves 0.40 (reported; over 8 colour samples 0.40–0.99, because the hue coefficient is unstable when hue is near-uniform; with the rotation-invariant hue measure the RGB hue agreement is 1.00) | trained ≥ random-init + 0.2 (pre-stated 2026-11-28) | ✅ pass |
 | Audit: the hue angle matches hue under a rotation-invariant measure | PC2–PC3 angle = hue (bicone, Fig. 2) | max over reflection of \|mean exp(i(angle − hue))\|: trained 0.99, random-init VAE 0.49, PCA of the RGB values themselves 1.00 (hue is by construction the angle around RGB's grey axis) | trained ≥ 0.8 and ≥ random-init + 0.2 (pre-stated 2026-11-29, audit re-analysis) | ✅ pass (post-hoc: audit re-analysis (2026-11-29): paper-faithful variant written after the original results were seen) |
 <!-- /table:replication -->
 
@@ -72,6 +72,8 @@ angle breaks down at 400 colours and the VAE does more than copy RGB; both state
 | `rand_r_hue` | 0.750573 |
 | `rand_r_sat` | 0.084694 |
 | `rgb_min_r` | 0.402643 |
+| `rgb_min_r_8samples_lo` | 0.402643 |
+| `rgb_min_r_8samples_hi` | 0.992599 |
 | `rgb_r_light` | 0.990867 |
 | `rgb_r_hue` | 0.402643 |
 | `rgb_r_sat` | 0.995809 |

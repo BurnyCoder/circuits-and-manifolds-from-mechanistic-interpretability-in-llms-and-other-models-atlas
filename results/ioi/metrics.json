@@ -1,13 +1,13 @@
 {
  "meta": {
   "slug": "ioi",
-  "generated": "2026-11-29 02:42 UTC",
-  "git_commit": "b222c3103d6f6cd93e23cf6f7edfe039465fcc45",
+  "generated": "2026-11-29 17:26 UTC",
+  "git_commit": "5bb74482665c61ef32a89b781279f665f67ec089",
   "src_dirty_at_start": false,
   "models": [
    "gpt2"
   ],
-  "runtime_s": 115.52069,
+  "runtime_s": 133.531965,
   "quick": false
  },
  "summary": {
@@ -15,6 +15,8 @@
   "ld_clean": 3.537183,
   "ld_clean_lo": 3.373421,
   "ld_clean_hi": 3.701031,
+  "ld_template_min": 3.136812,
+  "ld_template_max": 4.143615,
   "ld_abc": 0.01084,
   "io_win": 0.99375,
   "faithful_ld": 3.289322,
@@ -25,6 +27,10 @@
   "faithful_pos_frac": 0.946202,
   "faithful_pos_frac_lo": 0.906528,
   "faithful_pos_frac_hi": 0.984628,
+  "faithful_frac_lo_by_template": 0.884826,
+  "faithful_frac_hi_by_template": 0.979451,
+  "faithful_pos_frac_lo_by_template": 0.894212,
+  "faithful_pos_frac_hi_by_template": 1.004641,
   "all_classes_ablated_ld": -1.270267,
   "rand_ablated_ld_median": 2.475566,
   "nm_attn_io": 0.598112,

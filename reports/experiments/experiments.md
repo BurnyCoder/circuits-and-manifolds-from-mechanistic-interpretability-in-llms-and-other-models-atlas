@@ -19,35 +19,37 @@ from `results/<slug>/replication.json`. Do not edit it by hand.
 ## Scoreboard
 
 <!-- table:scoreboard -->
-| Entry | Models | Pre-stated claims | ✅ pass | 🟡 partial | ❌ fail | Post-hoc rows (not counted) | Runtime (s) | Generated (UTC) |
+| Entry | Models | Pre-stated verdict rows | ✅ pass | 🟡 partial | ❌ fail | Post-hoc rows (not counted) | Runtime (s) | Generated (UTC) |
 |---|---|---|---|---|---|---|---|---|
-| [actadd](actadd/experiment.md) | gpt2-xl | 2 | 1 | 0 | 1 | 0 | 455 | 2026-11-29 03:20 UTC |
-| [attribution-graphs](attribution-graphs/experiment.md) | gemma-2-2b (Neuronpedia public graphs) | 2 | 1 | 0 | 1 | 2 | 78 | 2026-11-29 02:56 UTC |
+| [actadd](actadd/experiment.md) | gpt2-xl | 2 | 1 | 0 | 1 | 0 | 512 | 2026-11-29 18:11 UTC |
+| [attribution-graphs](attribution-graphs/experiment.md) | gemma-2-2b (Neuronpedia public graphs) | 2 | 1 | 0 | 1 | 2 | 73 | 2026-11-29 18:45 UTC |
 | [belief-fractal](belief-fractal/experiment.md) | 4-layer transformer (trained here) | 2 | 1 | 0 | 1 | 0 | 1463 | 2026-11-27 22:17 UTC |
-| [block-sparse-featurizers](block-sparse-featurizers/experiment.md) | BSF / TopK SAE (trained here), InceptionV1 | 4 | 3 | 0 | 1 | 2 | 167 | 2026-11-29 02:47 UTC |
+| [block-sparse-featurizers](block-sparse-featurizers/experiment.md) | BSF / TopK SAE (trained here), InceptionV1 | 4 | 3 | 0 | 1 | 2 | 176 | 2026-11-29 17:57 UTC |
 | [calculator-probes](calculator-probes/experiment.md) | EleutherAI/pythia-410m, EleutherAI/pythia-1.4b, EleutherAI/pythia-2.8b | 2 | 0 | 1 | 1 | 1 | 867 | 2026-11-28 06:30 UTC |
-| [calendar-circles](calendar-circles/experiment.md) | gpt2, Qwen/Qwen3-1.7B | 2 | 2 | 0 | 0 | 1 | 492 | 2026-11-29 03:48 UTC |
-| [colour-bicone](colour-bicone/experiment.md) | diffusers/FLUX.1-vae (VAE) | 3 | 3 | 0 | 0 | 1 | 17 | 2026-11-29 02:44 UTC |
-| [copy-suppression](copy-suppression/experiment.md) | gpt2 | 4 | 3 | 1 | 0 | 1 | 50 | 2026-11-29 02:40 UTC |
-| [curve-detectors](curve-detectors/experiment.md) | InceptionV1 (Lucid weights via Lucent) | 3 | 3 | 0 | 0 | 0 | 205 | 2026-11-28 05:46 UTC |
-| [emotions](emotions/experiment.md) | Qwen/Qwen3-1.7B | 5 | 2 | 1 | 2 | 0 | 539 | 2026-11-28 06:45 UTC |
-| [greater-than](greater-than/experiment.md) | gpt2 | 3 | 3 | 0 | 0 | 1 | 52 | 2026-11-29 02:43 UTC |
+| [calendar-circles](calendar-circles/experiment.md) | gpt2, Qwen/Qwen3-1.7B | 2 | 2 | 0 | 0 | 2 | 577 | 2026-11-29 19:15 UTC |
+| [colour-bicone](colour-bicone/experiment.md) | diffusers/FLUX.1-vae (VAE) | 3 | 3 | 0 | 0 | 1 | 16 | 2026-11-29 17:54 UTC |
+| [copy-suppression](copy-suppression/experiment.md) | gpt2 | 4 | 3 | 1 | 0 | 1 | 6 | 2026-11-29 17:27 UTC |
+| [curve-detectors](curve-detectors/experiment.md) | InceptionV1 (Lucid weights via Lucent) | 3 | 3 | 0 | 0 | 0 | 263 | 2026-11-29 17:34 UTC |
+| [emotions](emotions/experiment.md) | Qwen/Qwen3-1.7B | 5 | 2 | 1 | 2 | 0 | 2711 | 2026-11-29 18:57 UTC |
+| [greater-than](greater-than/experiment.md) | gpt2 | 3 | 3 | 0 | 0 | 1 | 56 | 2026-11-29 17:27 UTC |
 | [grokking](grokking/experiment.md) | 1L transformer (trained here) | 5 | 5 | 0 | 0 | 0 | 1585 | 2026-11-27 18:23 UTC |
 | [grokking-runs](grokking-runs/experiment.md) | BurnyCoder/grokking-modular-addition-runs | 0 | 0 | 0 | 0 | 5 | 26 | 2026-11-29 02:57 UTC |
-| [induction-heads](induction-heads/experiment.md) | attn-only-2l, gpt2, EleutherAI/pythia-160m | 4 | 4 | 0 | 0 | 0 | 341 | 2026-11-28 05:42 UTC |
-| [ioi](ioi/experiment.md) | gpt2 | 6 | 6 | 0 | 0 | 0 | 116 | 2026-11-29 02:42 UTC |
-| [jlens](jlens/experiment.md) | Qwen/Qwen3-1.7B, neuronpedia/jacobian-lens | 2 | 0 | 2 | 0 | 3 | 115 | 2026-11-29 02:55 UTC |
+| [induction-heads](induction-heads/experiment.md) | attn-only-2l, gpt2, EleutherAI/pythia-160m | 4 | 4 | 0 | 0 | 0 | 381 | 2026-11-29 17:24 UTC |
+| [ioi](ioi/experiment.md) | gpt2 | 6 | 6 | 0 | 0 | 0 | 134 | 2026-11-29 17:26 UTC |
+| [jlens](jlens/experiment.md) | Qwen/Qwen3-1.7B, neuronpedia/jacobian-lens | 2 | 0 | 2 | 0 | 3 | 289 | 2026-11-29 19:02 UTC |
 | [linebreak-manifold](linebreak-manifold/experiment.md) | Qwen/Qwen3-1.7B, gpt2 | 6 | 2 | 2 | 2 | 0 | 607 | 2026-11-28 07:42 UTC |
 | [manifold-steering](manifold-steering/experiment.md) | Qwen/Qwen3-1.7B | 1 | 0 | 1 | 0 | 3 | 1126 | 2026-11-29 03:39 UTC |
-| [neuron-basis](neuron-basis/experiment.md) | Qwen/Qwen3-1.7B | 3 | 1 | 1 | 1 | 1 | 225 | 2026-11-29 02:50 UTC |
-| [number-helix](number-helix/experiment.md) | EleutherAI/pythia-160m, EleutherAI/pythia-410m, EleutherAI/pythia-1b, EleutherAI/pythia-1.4b, EleutherAI/pythia-2.8b | 4 | 1 | 2 | 1 | 1 | 561 | 2026-11-29 03:57 UTC |
-| [othello-gpt](othello-gpt/experiment.md) | othello-gpt | 3 | 3 | 0 | 0 | 0 | 113 | 2026-11-28 05:50 UTC |
+| [neuron-basis](neuron-basis/experiment.md) | Qwen/Qwen3-1.7B | 3 | 1 | 1 | 1 | 1 | 255 | 2026-11-29 18:03 UTC |
+| [number-helix](number-helix/experiment.md) | EleutherAI/pythia-160m, EleutherAI/pythia-410m, EleutherAI/pythia-1b, EleutherAI/pythia-1.4b, EleutherAI/pythia-2.8b | 4 | 1 | 2 | 1 | 1 | 621 | 2026-11-29 17:54 UTC |
+| [othello-gpt](othello-gpt/experiment.md) | othello-gpt | 3 | 3 | 0 | 0 | 0 | 137 | 2026-11-29 17:30 UTC |
 | [refusal-direction](refusal-direction/experiment.md) | Qwen/Qwen2.5-1.5B-Instruct | 3 | 3 | 0 | 0 | 2 | 164 | 2026-11-29 02:53 UTC |
-| [sae-features](sae-features/experiment.md) | gpt2, gpt2-small-res-jb SAE | 0 | 0 | 0 | 0 | 2 | 161 | 2026-11-28 06:48 UTC |
+| [sae-features](sae-features/experiment.md) | gpt2, gpt2-small-res-jb SAE | 0 | 0 | 0 | 0 | 2 | 201 | 2026-11-29 19:05 UTC |
 | [sae-manifolds](sae-manifolds/experiment.md) | TopK SAEs on synthetic manifolds (trained here) | 2 | 1 | 0 | 1 | 2 | 1434 | 2026-11-28 07:32 UTC |
 | [stories-in-space](stories-in-space/experiment.md) | Qwen/Qwen2.5-1.5B-Instruct, SimpleStories | 3 | 1 | 1 | 1 | 1 | 767 | 2026-11-28 07:55 UTC |
 | [world-model](world-model/experiment.md) | mountain-car world model (trained here) | 2 | 1 | 0 | 1 | 1 | 1113 | 2026-11-28 06:15 UTC |
-| **Total (26 entries)** | | **76** | **50** | **12** | **14** | **30** | | |
+| **Total (26 entries)** | | **76** | **50** | **12** | **14** | **31** | | |
+
+9 of the 76 counted rows are claims that a counted confirmatory row re-tests, and 2 more have a counted confirmatory control of a related claim, so the counts cover 67 distinct claims (65 if those controls are read as re-tests).
 <!-- /table:scoreboard -->
 
 ## Networks used

@@ -2,7 +2,7 @@
  {
   "claim": "GPT-2 small prefers the indirect object over the subject",
   "published": "mean logit diff 3.56; IO > S in 99.3% of prompts",
-  "ours": "3.54 [3.37, 3.70] on 320 prompts; IO > S in 99.4%",
+  "ours": "3.54 [3.37, 3.70] on 320 prompts; IO > S in 99.4% (CI over prompts, conditional on the 8 templates; template means 3.14\u20134.14)",
   "criterion": "mean logit diff > 2 and IO > S in > 90% of prompts",
   "verdict": "pass"
  },
@@ -23,22 +23,22 @@
  {
   "claim": "The 26-head circuit is faithful",
   "published": "circuit keeps 87% of the logit difference (\u00a74)",
-  "ours": "circuit-only logit diff 3.29 [3.12, 3.46] = 93% [89, 97] of full model (paired bootstrap 95% CI of the ratio)",
+  "ours": "circuit-only logit diff 3.29 [3.12, 3.46] = 93% [89, 97] of full model (paired bootstrap 95% CI of the ratio over prompts; resampling the 8 templates instead: [88, 98])",
   "criterion": "between 60% and 120% of the full model",
   "verdict": "pass",
   "retest": "pass"
  },
  {
   "claim": "Knocking out the circuit breaks the task; random heads don't",
-  "published": "circuit knockouts collapse performance; random heads matter little (\u00a74)",
-  "ours": "all 7 classes ablated \u2192 -1.27; 26 random heads \u2192 median 2.48",
+  "published": "knocking out circuit classes collapses performance (\u00a74.1, Fig. 6); random whole-model heads: our control, not in the paper",
+  "ours": "all 7 classes ablated \u2192 -1.27; 26 random heads \u2192 median 2.48 (drawn from all 144 heads, so each set contains about 4.7 circuit heads on average: a conservative control)",
   "criterion": "circuit knockout drops logit diff by > 70%, random median drops it by < 40%",
   "verdict": "pass"
  },
  {
   "claim": "Confirmatory: the circuit is faithful with (head, position) nodes",
-  "published": "circuit keeps 87% of the logit difference (\u00a74), nodes = heads at their class positions (\u00a72.1)",
-  "ours": "circuit heads kept only at S1+1 / S2 / END by class, everything else mean-ablated: logit diff 3.35 [3.17, 3.53] = 95% [91, 98] of full model (paired bootstrap 95% CI of the ratio; all-position circuit: 93%)",
+  "published": "circuit keeps 87% of the logit difference (\u00a74); nodes are (head, position) pairs (\u00a72.1), at each class's position (\u00a73, Fig. 2)",
+  "ours": "circuit heads kept only at S1+1 / S2 / END by class, everything else mean-ablated: logit diff 3.35 [3.17, 3.53] = 95% [91, 98] of full model (paired bootstrap 95% CI of the ratio over prompts; resampling the 8 templates instead: [89, 100]; all-position circuit: 93%)",
   "criterion": "between 60% and 120% of the full model; partial 40\u201360% (pre-stated 2026-11-28)",
   "verdict": "pass"
  }

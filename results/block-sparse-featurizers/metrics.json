@@ -1,14 +1,14 @@
 {
  "meta": {
   "slug": "block-sparse-featurizers",
-  "generated": "2026-11-29 02:47 UTC",
-  "git_commit": "b222c3103d6f6cd93e23cf6f7edfe039465fcc45",
+  "generated": "2026-11-29 17:57 UTC",
+  "git_commit": "5bb74482665c61ef32a89b781279f665f67ec089",
   "src_dirty_at_start": false,
   "models": [
    "BSF / TopK SAE (trained here)",
    "InceptionV1"
   ],
-  "runtime_s": 166.828037,
+  "runtime_s": 175.950483,
   "quick": false
  },
  "summary": {

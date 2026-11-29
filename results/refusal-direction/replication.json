@@ -11,7 +11,7 @@
   "claim": "Adding the direction makes the model refuse harmless requests",
   "published": "activation addition induces refusal on harmless instructions (\u00a73)",
   "ours": "refusal on 64 harmless prompts: 6% [2, 15] \u2192 98% [92, 100] (random direction: 6% [2, 15]; Wilson 95% CIs)",
-  "criterion": "addition raises refusal by \u2265 50 points while the random direction raises it by < 15",
+  "criterion": "addition raises refusal by \u2265 50 points while the random direction changes it by < 15",
   "verdict": "pass"
  },
  {

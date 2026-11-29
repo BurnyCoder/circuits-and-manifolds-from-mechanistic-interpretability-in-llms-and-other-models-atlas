@@ -17,9 +17,10 @@ GPT-2 small layer 7 residual activations at day/month tokens, with the template 
 <!-- table:replication -->
 | Claim | Published | Ours | Criterion | Verdict |
 |---|---|---|---|---|
-| Days and months are arranged in cyclic order (GPT-2 small, layer 7) | circles for days, months, years in GPT-2 L7 (Fig. 1) | days order 1.00 (p = 0.0028); months 1.00 (p = 5e-08); random-word control significant in 2% of 40 sets (93-word pool); class-mean variance in 2 PCs: days 0.68, months 0.42 vs random-set 95th pct 0.47 (7 words), 0.33 (12 words) | both p < 0.05 and control false-positive rate ≤ 10% | ✅ pass |
+| Days and months are arranged in cyclic order (GPT-2 small, layer 7) | circles for days, months, years in GPT-2 L7 (Fig. 1) | days order 1.00 (p = 0.0028); months 1.00 (p = 5e-08); random-word control significant in 2.5% of 40 sets (93-word pool); class-mean variance in 2 PCs: days 0.68, months 0.42 vs random-set 95th pct 0.47 (7 words), 0.33 (12 words) | both p < 0.05 and control false-positive rate ≤ 10% | ✅ pass · ⚠ the cyclic-order score is 1.0 for any monotone angular order, open arcs included (PCA of an ordered, non-cyclic code gives such an arc), so this pass shows ordered angles, not a closed circle; see the circularity audit row |
 | SAE latents reconstruct the circle | SAE-cluster reconstruction shows the circle (Fig. 1) | reconstruction from the top 24 day latents: cyclic order 1.00; months 1.00 | cyclic order ≥ 0.7 for both | ✅ pass |
-| The circle is causally used for day arithmetic (Qwen3-1.7B) | circular-probe patching shifts the answer in Mistral 7B / Llama 3 8B (§5) | accuracy 68% on 63 prompts; best layer 5: patch success 30% [19, 45] vs 0% [0, 8] for a norm-matched random 2-D plane (n = 43; Wilson 95% CIs) | some layer reaches ≥ 50% success with its random-plane control ≤ 20% | 🟡 partial (post-hoc: day-arithmetic templates changed after the smoke test showed this test failing) |
+| The circle is causally used for day arithmetic (Qwen3-1.7B) | circular-probe patching shifts the answer in Mistral 7B / Llama 3 8B (§5) | accuracy 68% on 63 prompts; best layer 5: patch success 30% [19, 45] vs 0% [0, 8] for a norm-matched random 2-D plane (n = 43; Wilson 95% CIs); success at all 7 layers tried: L2 19%, L5 30%, L8 12%, L11 23%, L14 12%, L17 19%, L20 9%; at layer 5 the patch moved 16% of answers to a day that is neither the clean answer nor the target (a pure scramble would hit the target 1/6 of the time) | some layer reaches ≥ 50% success with its random-plane control ≤ 20% (every layer checked) | 🟡 partial (post-hoc: day-arithmetic templates changed after the smoke test showed this test failing) |
+| Audit: the day and month codes close into a circle, unlike ordered non-cyclic word sets | circles for days and months in GPT-2 L7 (Fig. 1) | wrap gap ÷ median other gap (1 = evenly closed circle): days 1.50, months 2.14; ordered non-cyclic sets, same pipeline: number words (7): order 1.00, wrap ratio 2.98; number words (12): order 0.75, wrap ratio n/a (not monotone); ordinals (7): order 1.00, wrap ratio 3.00; letters (7): order 0.29, wrap ratio n/a (not monotone); letters (12): order 0.17, wrap ratio n/a (not monotone); digits (7): order 1.00, wrap ratio 2.98; digits (12): order 0.75, wrap ratio n/a (not monotone). Order-free largest-gap ratio (reported): days 1.50, months 2.14 (equal to the wrap ratios: the largest gap is the wrap gap) | days and months each have a smaller wrap ratio than every size-matched ordered non-cyclic set whose angles are also in monotone order (a size with no such set counts as not shown); partial if one of the two; n/a if neither size has such a set (pre-stated 2026-11-29, audit re-analysis) | 🟡 partial (post-hoc: audit re-analysis (2026-11-29): paper-faithful variant written after the original results were seen) |
 <!-- /table:replication -->
 
 ## Interpretation
@@ -38,7 +39,10 @@ last class back to the first ÷ the median of the other consecutive gaps (≈ 1 
 `g2_days_wrap_ratio` and months `g2_months_wrap_ratio`. Ordered 7-word sets through the same pipeline (number words,
 ordinals, digits) also reach cyclic order 1.00 but have wrap ratios near 3, so they are open arcs. The days close into
 a circle; the ordered sets do not. No 12-word ordered set came out in monotone order (letters are not ordered at all in
-this layer), so months are not shown by this test, and the row is partial. Row 1's pass means "ordered angles"; the
+this layer), so months are not shown by this test, and the row is partial. An independent code review noted that days
+have no natural first item, so an arc could open between any two of them; the order-free largest-gap ratio
+(`g2_days_max_gap_ratio`, `g2_months_max_gap_ratio`) equals the wrap ratio for both, because the largest gap is the
+wrap gap. Row 1's pass means "ordered angles"; the
 circle claim rests on the audit row (days) and on the paper.
 
 The causal test is partial and post-hoc (its day-arithmetic templates changed after the smoke test). Moving the
@@ -85,4 +89,9 @@ chosen on the outcome. Details: [methods review](../../reviews/methods-review.md
 | `q_causal_best_layer` | 5 |
 | `q_causal_best_rand` | 0.0 |
 | `q_causal_n` | 43 |
+| `q_causal_best_other_day` | 0.162791 |
+| `g2_days_wrap_ratio` | 1.500052 |
+| `g2_months_wrap_ratio` | 2.143553 |
+| `g2_days_max_gap_ratio` | 1.500053 |
+| `g2_months_max_gap_ratio` | 2.143553 |
 <!-- /table:summary -->

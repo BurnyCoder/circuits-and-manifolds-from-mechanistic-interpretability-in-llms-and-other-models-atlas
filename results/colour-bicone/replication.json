@@ -17,7 +17,7 @@
  {
   "claim": "Confirmatory control: the HSL bicone is learned (random-init VAE)",
   "published": "the bicone reflects the trained VAE's colour representation",
-  "ours": "min(r_light, r_hue, r_sat): trained 0.93 vs random-init VAE 0.08 (0.51 / 0.75 / 0.08); PCA of the RGB values themselves 0.40 (reported)",
+  "ours": "min(r_light, r_hue, r_sat): trained 0.93 vs random-init VAE 0.08 (0.51 / 0.75 / 0.08); PCA of the RGB values themselves 0.40 (reported; over 8 colour samples 0.40\u20130.99, because the hue coefficient is unstable when hue is near-uniform; with the rotation-invariant hue measure the RGB hue agreement is 1.00)",
   "criterion": "trained \u2265 random-init + 0.2 (pre-stated 2026-11-28)",
   "verdict": "pass"
  },

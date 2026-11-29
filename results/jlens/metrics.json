@@ -1,14 +1,14 @@
 {
  "meta": {
   "slug": "jlens",
-  "generated": "2026-11-29 02:55 UTC",
-  "git_commit": "b222c3103d6f6cd93e23cf6f7edfe039465fcc45",
+  "generated": "2026-11-29 19:02 UTC",
+  "git_commit": "5bb74482665c61ef32a89b781279f665f67ec089",
   "src_dirty_at_start": false,
   "models": [
    "Qwen/Qwen3-1.7B",
    "neuronpedia/jacobian-lens"
   ],
-  "runtime_s": 115.407009,
+  "runtime_s": 289.472979,
   "quick": false
  },
  "summary": {

@@ -92,7 +92,9 @@ modular day/month arithmetic.
   {{g2_days_wrap_ratio}} for days and {{g2_months_wrap_ratio}} for months (1 = evenly closed). Ordered 7-word sets
   (number words, ordinals, digits) also score a perfect 1.0 but have wrap ratios near 3, i.e. open arcs. So the day
   code closes into a circle where ordered sets do not. No 12-word ordered set came out in monotone order, so months
-  cannot be judged this way (a post-hoc audit row, second audit; the verdict table lists every set).
+  cannot be judged this way (a post-hoc audit row, second audit; the verdict table lists every set). An order-free
+  version, the largest gap ÷ the median of the others, gives the same values, because for both days and months the
+  largest gap is the wrap gap.
 - Reconstructing day activations from the {{g2_sae_days_n}} SAE latents that fire most on days gives cyclic order
   {{g2_sae_days_score}} (months {{g2_sae_months_score}}). Individually, most of these latents fire on a single day or
   month, or on all of them; few span neighbouring days (see the heatmap), so the circle comes from the geometry of the

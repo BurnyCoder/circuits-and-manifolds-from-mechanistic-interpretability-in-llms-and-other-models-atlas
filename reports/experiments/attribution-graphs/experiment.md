@@ -35,9 +35,9 @@ two-hop factual recall through an intermediate concept, and language-independent
 | Claim | Published | Ours | Criterion | Verdict |
 |---|---|---|---|---|
 | Two-hop factual recall goes through an intermediate concept | Dallas → Texas → Austin path plus a direct shortcut (Claude 3.5 Haiku) | positive embedding → intermediate → answer path in 3/3 public Gemma-2-2B graphs (Dallas, Oakland, Shanghai) | path present in all checked graphs | ✅ pass (post-hoc: criteria written after three runs had moved this result from 0/3 to 3/3) · confirmatory re-test: ❌ fail |
-| Multilingual circuits share language-independent features in the middle | 20 of 27 features shared across English/French/Chinese; language-specific features early and late (Claude) | feature overlap (Jaccard of the 3 graphs): early 0.06, middle 0.17, late 0.07 | middle-layer overlap higher than both early and late | ✅ pass (post-hoc: criteria written after the runs had been seen) · confirmatory re-test: ✅ pass |
-| Confirmatory: the two-hop path runs through the right intermediate | Dallas → Texas → Austin (Claude 3.5 Haiku); the path should not appear for a wrong intermediate | path specific to the intermediate (label-permutation p < 0.05) in 0/3 graphs (p: Dallas 0.122, Oakland 0.554, Shanghai 0.598); paths through wrong intermediates found in 0/9 checks | specific in all 3 graphs and wrong-intermediate paths in ≤ 1 of 9 (pre-stated 2026-11-28) | ❌ fail · ⚠ the test could not discriminate: with 8 labelled groups the Dallas graph's permutation p cannot fall below about 1/8 (Texas carries its strongest path), the bottleneck path score ties across groups in the other graphs, and none of the wrong-intermediate labels occurs in any graph |
-| Confirmatory: middle-layer overlap is specific to the multilingual graphs | language-independent features concentrate in the middle layers (Claude) | middle-band Jaccard: multilingual 0.17 vs unrelated-graph control 0.03 (multilingual early 0.06, late 0.07) | middle > early and late, and ≥ control middle + 0.05; partial if one holds (pre-stated 2026-11-28) | ✅ pass |
+| Multilingual circuits share language-independent features in the middle | 20 of 27 features active on all three prompts, 10 of 27 in all three pruned graphs; language-specific features early and late (Claude) | overlap of the features present in the 3 pruned graphs (Jaccard): early 0.06, middle 0.17, late 0.07; the 22 shared middle features sit on the adjective in all three languages (4), on the final position, where the answer is predicted (9), on the first token (5) or on mixed positions (4) (reported) | middle-layer overlap higher than both early and late | ✅ pass (post-hoc: criteria written after the runs had been seen) · confirmatory re-test: ✅ pass |
+| Confirmatory: the two-hop path runs through the right intermediate | Dallas → Texas → Austin (Claude 3.5 Haiku); the path should not appear for a wrong intermediate | path specific to the intermediate (label-permutation p < 0.05) in 0/3 graphs (p: Dallas 0.122, Oakland 0.561, Shanghai 0.621); paths through wrong intermediates found in 0/9 checks | specific in all 3 graphs and wrong-intermediate paths in ≤ 1 of 9; partial if specific in 1–2 graphs (pre-stated 2026-11-28) | ❌ fail · ⚠ the test could not discriminate: with 8 labelled groups the Dallas graph's permutation p cannot fall below about 1/8 (Texas carries its strongest path), the bottleneck path score ties across groups in the other graphs, and none of the wrong-intermediate labels occurs in any graph |
+| Confirmatory: middle-layer overlap is specific to the multilingual graphs | language-independent features concentrate in the middle layers (Claude) | middle-band Jaccard: multilingual 0.17 vs unrelated-graph control 0.03 (multilingual early 0.06, late 0.07) | middle > early and late, and ≥ control middle + 0.05; partial if one holds (pre-stated 2026-11-28) | ✅ pass · ⚠ the control graphs differ in template and task as well as language (and the Dallas graph is pruned at a different threshold), so the test cannot fully separate language-independent concepts from a shared template; the row-2 text shows where the shared features act (second audit) |
 <!-- /table:replication -->
 
 ## Interpretation
@@ -65,14 +65,21 @@ are structural checks on graphs built by others, not interventions. Details: [me
   graph per condition this is an existence check, not a population estimate. The control has confounds: the control
   graphs (Dallas, addition, Michael Jordan) differ in task and template as well as language, the Dallas graph is pruned
   at node_threshold 0.6 vs 0.7 for the others, and the middle band spans 10 layers vs 8 for the early and late bands.
-  The shared features are also not clearly language-agnostic concepts: of the `n_shared_middle` middle-band features
-  shared by the three antonym graphs, only `n_shared_middle_on_adjective` sit on the adjective (small / petit / 小) in
-  all three; the rest sit on template tokens (quote marks, the first word). This weakens the reading as the
-  language-agnostic middle that Lindsey et al. describe.
+  Where the shared features act (second audit, reported): of the `n_shared_middle` middle-band features shared by the
+  three antonym graphs, `n_shared_middle_on_adjective` sit on the adjective (small / petit / 小) in all three,
+  `n_shared_middle_final` on the final position, where the answer is predicted (where Lindsey et al.'s
+  language-independent features act), `n_shared_middle_first` on the first token and `n_shared_middle_other` on mixed
+  positions. A few may therefore reflect the shared template (first token), while most sit at the concept word or the
+  answer position. (An earlier version of this report called all non-adjective positions "template tokens", which was
+  wrong for the final position.)
 
 ## Limitations
 
 - No interventions (feature inhibition/injection) performed here.
+- Until the second audit the label-permutation p-values were not exactly reproducible: nodes were grouped in Python set
+  order, which depends on the per-process hash seed, so group order and the permutations changed between runs (Oakland
+  0.574 → 0.554 → 0.588 at `cd88a13`, `3614d7d` and the first rerun of the second audit; all far above 0.05). Groups are
+  now built in sorted order (an independent code review found the cause).
 - Only 4 of the 9 graphs have human supernodes (Dallas; the antonym graphs have 5–7 each). For the two-hop test,
   Dallas uses the human supernode label "Texas"; Oakland and Shanghai (like the rabbit-habit, addition and Michael
   Jordan graphs) are cut to their top-30 features and use Neuronpedia's auto-interp labels (fixed outside this
@@ -85,6 +92,11 @@ are structural checks on graphs built by others, not interventions. Details: [me
 | Key | Value |
 |---|---|
 | `n_graphs` | 9 |
+| `n_shared_middle` | 22 |
+| `n_shared_middle_on_adjective` | 4 |
+| `n_shared_middle_final` | 9 |
+| `n_shared_middle_first` | 5 |
+| `n_shared_middle_other` | 4 |
 | `two_hop_found` | 3 |
 | `two_hop_total` | 3 |
 | `overlap_early` | 0.057634 |
@@ -94,7 +106,7 @@ are structural checks on graphs built by others, not interventions. Details: [me
 | `two_hop_specific` | 0 |
 | `wrong_paths_found` | 0 |
 | `wrong_paths_total` | 9 |
-| `label_null_p` | Dallas 0.122, Oakland 0.554, Shanghai 0.598 |
+| `label_null_p` | Dallas 0.122, Oakland 0.561, Shanghai 0.621 |
 | `overlap_ctrl_early` | 0.022031 |
 | `overlap_ctrl_middle` | 0.026738 |
 | `overlap_ctrl_late` | 0.003003 |

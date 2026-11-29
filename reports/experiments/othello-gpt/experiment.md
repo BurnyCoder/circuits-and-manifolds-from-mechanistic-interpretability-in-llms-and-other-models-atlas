@@ -37,8 +37,8 @@ for the intervention; the unedited model's error against the edited board.
 | Claim | Published | Ours | Criterion | Verdict |
 |---|---|---|---|---|
 | Othello-GPT predicts legal moves | illegal top-1 rate 0.01% (Li et al.) | 0.07% illegal top-1 moves on 500 held-out synthetic games | < 1% | ✅ pass |
-| The board is linearly decodable relative to the current player | linear mine/theirs probes ≥ 99% from layer 4 (99.0%), peak 99.6%; black/white ≈ 75% (Nanda et al. Table 1) | mine/theirs 98.9% [98.8, 99.0] (best layer 6; occupied squares only 97.9% [97.7, 98.2]; 95% CIs over test games); black/white 75.6%; random-init model 72.2%; shuffled labels 53.9% | mine/theirs > 95% and ≥ 10 points above black/white, random-init and shuffled-label controls | ✅ pass |
-| Editing the linear board representation changes predicted legal moves | flip error 0.10 (linear addition at every layer) vs 2.72 (no intervention) (Nanda et al. Table 2) | layer 5: error 0.57 vs 1.26 without intervention and 1.26 for a random direction (n = 150) | intervention error < 50% of the no-intervention error and below the random-direction error | ✅ pass |
+| The board is linearly decodable relative to the current player | linear mine/theirs probes ≥ 99% from layer 4 (99.0%), peak 99.6%; black/white ≈ 75% (Nanda et al. Table 1) | mine/theirs 98.9% [98.8, 99.0] (best: output of block 5; labels relative to the player who just moved; occupied squares only 97.9% [97.7, 98.2]; 95% CIs over test games); black/white 75.6%; random-init model 72.2%; shuffled labels 53.9% | mine/theirs > 95% and ≥ 10 points above black/white, random-init and shuffled-label controls | ✅ pass |
+| Editing the linear board representation changes predicted legal moves | flip error 0.10 (linear probe addition at every layer) vs 2.72 (no intervention) (Nanda et al. Table 2; Li et al. §4.2: 0.12 vs 2.68) | output of block 5 (best of blocks 3–5 by test-set probe accuracy), one position: error (false positives + false negatives, as in the papers) 1.13 vs 2.52 without intervention and 2.52 for a random direction of the same size (n = 150) | intervention error < 50% of the no-intervention error and below the random-direction error | ✅ pass · ⚠ the random-direction control is nearly uninformative: a random direction with the same displacement leaves the mean error unchanged, so only the '< 50% of no intervention' half tests the claim |
 <!-- /table:replication -->
 
 ## Interpretation
@@ -75,13 +75,13 @@ probabilistic baseline (62%); the pass holds either way.
 | `best_layer` | 6 |
 | `acc_rel_best` | 0.988803 |
 | `acc_abs_best` | 0.756173 |
-| `acc_rand_best` | 0.721549 |
+| `acc_rand_best` | 0.721671 |
 | `acc_shuf_best` | 0.539285 |
 | `occ_acc_best` | 0.979427 |
 | `int_layer` | 5 |
-| `err_int` | 0.566667 |
-| `err_null` | 1.26 |
-| `err_rand` | 1.26 |
+| `err_int` | 1.133333 |
+| `err_null` | 2.52 |
+| `err_rand` | 2.52 |
 | `n_int` | 150 |
 | `n_games_train` | 3000 |
 | `n_games_test` | 500 |

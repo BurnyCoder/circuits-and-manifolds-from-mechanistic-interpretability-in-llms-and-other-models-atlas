@@ -11,17 +11,19 @@
  {
   "claim": "Swapping J-lens coordinates swaps the concept",
   "published": "France \u2192 China swaps change capital/language/continent answers together (76/192 top-1 across functions, Claude)",
-  "ours": "layer 9: target answer in top-5 for 25% [7, 59] of 8 prompts (random direction 0% [0, 32]; Wilson 95% CIs)",
+  "ours": "layer 9: target answer in top-5 for 25% [7, 59] of 8 prompts (random direction 0% [0, 32]; Wilson 95% CIs; best of 6 layers); all layers (swap / random): L9 25/0%, L11 12/0%, L13 0/0%, L15 12/0%, L17 0/0%, L19 12/0%",
   "criterion": "\u2265 50% and \u2265 30 points above the random-direction swap",
-  "verdict": "partial"
+  "verdict": "partial",
+  "note": "partial only at the best of the 6 swap layers (chosen by outcome in the pre-stated code); the other layers miss the partial bar, and the swap and random Wilson CIs overlap (row text lists every layer)"
  },
  {
   "claim": "Swapping J-space coefficients (NNLS variant; not the paper's gradient-pursuit decomposition) swaps the concept",
   "published": "category (\"think of a {category}\") swap with the J-space component: 59% top-5 vs 5% for the non-J component (Claude)",
-  "ours": "layer 9: target answer in top-5 for 25% [7, 59] of 8 prompts (random vector 0% [0, 32]; Wilson 95% CIs)",
+  "ours": "layer 9: target answer in top-5 for 25% [7, 59] of 8 prompts (random vector 0% [0, 32]; Wilson 95% CIs; best of 6 layers); all layers (swap / random): L9 25/0%, L11 12/0%, L13 12/0%, L15 12/0%, L17 0/0%, L19 0/0%",
   "criterion": "\u2265 50% and \u2265 30 points above the random-vector swap (amendment 2026-11-27, same thresholds)",
   "verdict": "partial",
-  "post_hoc": "paper-style swap added after the pre-stated swap failed"
+  "post_hoc": "paper-style swap added after the pre-stated swap failed",
+  "note": "partial only at the best of the 6 swap layers (chosen by outcome); the other layers miss the partial bar, and the swap and random Wilson CIs overlap (row text lists every layer)"
  },
  {
   "claim": "Confirmatory: on 24 fresh two-hop prompts the J-lens ranks the unspoken intermediate better than the logit lens",

@@ -27,7 +27,7 @@ the grid c ∈ [3, 20], l ∈ [6, 24] in its Reproducibility Statement is for th
 | Claim | Published | Ours | Criterion | Verdict |
 |---|---|---|---|---|
 | Adding a 'weddings' vector steers the topic | > 90% of completions with wedding words vs ~2% unsteered at the best layer, for a 'weddings' − ' ' vector (Turner et al. §4.1, Fig. 3) | wedding words in 0% [0, 14] of completions unsteered → 75% [55, 88] at c = 4 (random vector 0% [0, 14]); best 92% (n = 24 per cell from 3 prompts; Wilson 95% CIs assume independent completions) | c = 4 rate ≥ 50% and ≥ 30 points above both the unsteered and random-vector rates | ✅ pass |
-| A 'Love − Hate' vector makes text more positive | Love − Hate at layer 6 turns 'I hate you because' positive (Turner et al. arXiv v1, Table 1; qualitative) | positive sentiment 54% [35, 72] → 42% [24, 61] at c = 4 (random vector 42% [24, 61]; n = 24 per cell; Wilson 95% CIs) | ≥ 20 points above both baseline and random vector | ❌ fail |
+| A 'Love − Hate' vector makes text more positive | Love − Hate turns 'I hate you because' positive (Turner et al. arXiv v1, Table 1, qualitative; layer 6 from v1's remark that the Love vector works best there) | positive sentiment 54% [35, 72] → 42% [24, 61] at c = 4 (random vector 54% [35, 72]; n = 24 per cell; Wilson 95% CIs) | ≥ 20 points above both baseline and random vector | ❌ fail |
 <!-- /table:replication -->
 
 ## Interpretation
@@ -51,7 +51,7 @@ The weddings vector steers the topic: on-topic completions rise steeply with the
 | `wedding_max` | 0.916667 |
 | `love_base` | 0.541667 |
 | `love_c4` | 0.416667 |
-| `love_rand_c4` | 0.416667 |
+| `love_rand_c4` | 0.541667 |
 | `coef_max` | 8 |
 | `n_per_prompt` | 8 |
 <!-- /table:summary -->

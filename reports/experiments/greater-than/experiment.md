@@ -25,7 +25,7 @@ start year to the END token and MLPs 8–11 (9–11 directly, 8 mostly through t
 <!-- table:replication -->
 | Claim | Published | Ours | Criterion | Verdict |
 |---|---|---|---|---|
-| GPT-2 small predicts years greater than the start year | probability difference 81.7% | PD = 90.2% [89.7, 90.7] over 1164 prompts | PD > 50% | ✅ pass |
+| GPT-2 small predicts years greater than the start year | probability difference 81.7% | PD = 90.2% [89.7, 90.7] over 1164 prompts (CI over prompts; resampling the 97 start years instead: [88.6, 91.6]) | PD > 50% | ✅ pass |
 | The identified heads + MLPs 8–11 carry the computation | patching the circuit with '01' activations destroys PD; circuit alone keeps 89.5% (72.7 of 81.7 points) | heads patched → -53.4%, MLPs 8–11 patched → -20.9%, both → -49.7%; circuit-only → 83.4% (92% of full) | patching heads+MLPs drops PD below 30% of full, and circuit-only keeps ≥ 60% of full | ✅ pass |
 | Random heads are not the circuit | (control, ours) | patching 7 random heads → median PD 89.6% (circuit heads → -53.4%) | random median PD > circuit-heads PD + 10 points | ✅ pass |
 | Audit: GPT-2 small predicts later years with full-vocabulary probabilities (Hanna et al.'s code) | probability difference 81.7% (p_y from the full softmax in the paper's code) | PD = 90.2% [89.7, 90.7] with unnormalised p_y (renormalised: 90.2%); mean probability on the 100 year tokens 100% | PD > 50% (pre-stated 2026-11-29, audit re-analysis) | ✅ pass (post-hoc: audit re-analysis (2026-11-29): paper-faithful variant written after the original results were seen) |
@@ -58,6 +58,8 @@ patching, so the faithfulness number is inflated relative to the paper's.
 | `n_prompts` | 1164 |
 | `n_years` | 97 |
 | `pd_clean` | 0.902217 |
+| `pd_clean_lo_by_year` | 0.885884 |
+| `pd_clean_hi_by_year` | 0.916368 |
 | `pd_corrupt` | -0.516477 |
 | `pd_heads_patched` | -0.534092 |
 | `pd_mlps_patched` | -0.208946 |

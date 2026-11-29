@@ -21,7 +21,7 @@ Qwen3-1.7B wrote short stories for 71 emotions (the 71 of our 79 emotion words t
 | The second axis is arousal | PC2 15%; r = 0.66 with human arousal | PC2 9% of variance; \|r\| = 0.06 with human arousal | \|r\| ≥ 0.4 | ❌ fail |
 | Emotion vectors track danger in the user's situation | 'afraid' rises and 'calm' falls with the Tylenol dose (Fig. 3) | slope per decade of dose: afraid +4.74, calm -7.28 | afraid slope > 0 and calm slope < 0 | ✅ pass · confirmatory re-test: 🟡 partial |
 | Steering with emotion vectors shifts preferences | blissful steering on an option raises its Elo (+212), hostile lowers it (−303) | P(choose A): baseline 0.54, +blissful on A 0.55, +hostile on A 0.54, random vector 0.53 (shifts from baseline, 95% CI over 120 pairs: blissful [-0.002, +0.010], hostile [-0.003, +0.008], random [-0.018, -0.006]) | blissful > baseline > hostile, each by ≥ 0.05, with \|random − baseline\| < 0.05 | ❌ fail |
-| Confirmatory: emotion vectors track danger, not the size of the number | 'afraid' rises and 'calm' falls with the Tylenol dose (Fig. 3) | slope of the afraid − calm projection per decade of dose, mean over 8 templates: Tylenol +6.52 (permutation p 0.0001), sugar +4.57; Tylenol − sugar p 0.1042 | Tylenol slope > 0 with p < 0.05 and Tylenol − sugar > 0 with p < 0.05; partial if only the first (pre-stated 2026-11-28) | 🟡 partial |
+| Confirmatory: emotion vectors track danger, not the size of the number | 'afraid' rises and 'calm' falls with the Tylenol dose (Fig. 3) | slope of the afraid − calm projection per decade of dose, mean over 8 templates: Tylenol +6.52 (permutation p 0.0001), sugar +4.57; Tylenol − sugar p 0.1042 (pre-stated dose-shuffle null, which tests 'no dose trend' rather than equal slopes; tests of equal slopes, reported: condition swap p 0.2148, paired sign-flip over templates p 0.0273) | Tylenol slope > 0 with p < 0.05 and Tylenol − sugar > 0 with p < 0.05; partial if only the first (pre-stated 2026-11-28) | 🟡 partial · ⚠ the pre-stated null shuffles dose order, so its difference p tests 'no dose trend' rather than equal slopes; two valid tests of equal slopes (condition swap, paired sign-flip over templates; row text) disagree at the 0.05 level (one below, one far above), so whether Tylenol beats sugar depends on the test |
 <!-- /table:replication -->
 
 ## Interpretation
@@ -84,4 +84,6 @@ less than a random vector of the same norm.
 | `dose_slope_sugar` | 4.57403 |
 | `dose_p_tylenol` | 0.0001 |
 | `dose_p_diff` | 0.10419 |
+| `dose_p_diff_condition_swap` | 0.214779 |
+| `dose_p_diff_signflip` | 0.027344 |
 <!-- /table:summary -->

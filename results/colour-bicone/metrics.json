@@ -1,13 +1,13 @@
 {
  "meta": {
   "slug": "colour-bicone",
-  "generated": "2026-11-29 02:44 UTC",
-  "git_commit": "b222c3103d6f6cd93e23cf6f7edfe039465fcc45",
+  "generated": "2026-11-29 17:54 UTC",
+  "git_commit": "5bb74482665c61ef32a89b781279f665f67ec089",
   "src_dirty_at_start": false,
   "models": [
    "diffusers/FLUX.1-vae (VAE)"
   ],
-  "runtime_s": 16.983855,
+  "runtime_s": 15.948863,
   "quick": false
  },
  "summary": {
@@ -25,6 +25,8 @@
   "rand_r_hue": 0.750573,
   "rand_r_sat": 0.084694,
   "rgb_min_r": 0.402643,
+  "rgb_min_r_8samples_lo": 0.402643,
+  "rgb_min_r_8samples_hi": 0.992599,
   "rgb_r_light": 0.990867,
   "rgb_r_hue": 0.402643,
   "rgb_r_sat": 0.995809,
