@@ -155,7 +155,7 @@ number-helix again at `7ef99d8`, after the p-value and R² display fixes (A6, A9
 Rows that existed before the audit, compared with the commit before it (`cd88a13`). Bold marks a verdict change.
 
 <!-- table:audit-changes -->
-| Entry | Row | Before the audit (`cd88a13`) | After the audit | Verdict |
+| Entry | Row | Before the audit (`cd88a13`) | After the audit (`3614d7d`) | Verdict |
 |---|---|---|---|---|
 | actadd | Adding a 'weddings' vector steers the topic | wedding words in 0% [0, 14] of completions unsteered → 75% [55, 88] at c = 4 (random vector 0% [0, 14]); best 92% (n = 24 per cell; Wilson 95% CIs) | wedding words in 0% [0, 14] of completions unsteered → 75% [55, 88] at c = 4 (random vector 0% [0, 14]); best 92% (n = 24 per cell from 3 prompts; Wilson 95% CIs assume independent completions) | pass (unchanged) |
 | attribution-graphs | Confirmatory: the two-hop path runs through the right intermediate | path specific to the intermediate (label-permutation p < 0.05) in 0/3 graphs (p: Dallas 0.122, Oakland 0.574, Shanghai 0.610); paths through wrong intermediates found in 0/9 checks | path specific to the intermediate (label-permutation p < 0.05) in 0/3 graphs (p: Dallas 0.122, Oakland 0.554, Shanghai 0.598); paths through wrong intermediates found in 0/9 checks | fail (unchanged) |

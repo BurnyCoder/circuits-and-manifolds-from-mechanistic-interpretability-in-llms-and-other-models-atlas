@@ -9,4 +9,5 @@
 - **Choice of ablation.** Zero-ablation is a reasonable choice in an attention-only model, and the random-head control
   uses the same ablation, so the comparison stays fair even if zero is off-distribution.
 - **Literature.** TransformerLens's `attn-only-2l` is the model from Neel Nanda's induction-head demos, and ARENA's
-  chapter 1.2 defines the same prefix-matching score, so our numbers are directly comparable to those tutorials.
+  chapter 1.2 defines the same prefix-matching score. ARENA uses a different 2-layer attention-only model, though
+  (`attn_only_2L_half`: 12 heads, d_model 768), so its numbers are not directly comparable to ours (second audit).

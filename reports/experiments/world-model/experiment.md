@@ -18,7 +18,7 @@ MountainCar-v0, 100 rollouts with mixed policies; conv encoder → 64-D LayerNor
 | Claim | Published | Ours | Criterion | Verdict |
 |---|---|---|---|---|
 | The world model's latents encode the car's state | linear probes on the single-frame encoder latent: position R² ≈ 0.95, velocity ≈ 0.90 (Wurgaft et al. App. B.1) | position R² 1.00, velocity 0.06 (untrained encoder: position 0.97) | position R² ≥ 0.8 and ≥ 0.2 above the untrained encoder | ❌ fail · ⚠ the fail comes from the pre-stated control: an untrained encoder already decodes position (the car is a visible blob). Velocity, not part of the criterion, is near zero on our single-frame latent, while the paper reports R² ≈ 0.90 from its single-frame latent (Wurgaft et al. App. B.1): unexplained |
-| Distances along the manifold match distances in the world; straight lines don't | arc-length r = 0.996 (manifold) vs 0.06 (chord) | r = 0.994 [0.992, 0.995] along the spline vs 0.472 for straight chords (50 anchors, 1,225 pairs; 95% CI over rollouts) | manifold r ≥ 0.9 and > chord r | ✅ pass · ⚠ undermined by control: the untrained encoder's latents give an equally isometric position curve (control row) |
+| Distances along the manifold match distances in the world; straight lines don't | arc-length r = 0.996 (manifold) vs 0.06 (chord), correlated with behaviour-manifold (Hellinger) arc length (Wurgaft et al. App. C.3) | r = 0.994 [0.992, 0.995] along the spline vs 0.472 for straight chords (50 anchors, 1,225 pairs; 95% CI over rollouts) | manifold r ≥ 0.9 and > chord r | ✅ pass · ⚠ undermined by control: the untrained encoder's latents give an equally isometric position curve (control row) |
 | Control: the isometry is specific to the trained model | the manifold reflects learned world structure | untrained encoder: arc r = 0.998, chord r = 0.419 (trained: 0.994 / 0.472); contrast -0.058 [-0.075, -0.014] (95% CI over rollouts) | trained arc-minus-chord gap ≥ 0.2 larger than the untrained encoder's | ❌ fail (post-hoc: control added after the methods review) |
 <!-- /table:replication -->
 
@@ -28,12 +28,15 @@ Neither claim shows learned structure. The isometry row passes its pre-stated cr
 the methods review fails: the untrained encoder's latents give the same arc-length correlation and a similar chord
 correlation (`r_arc_untrained`, `r_chord_untrained` vs `r_arc`, `r_chord` in the summary table). The spline is fit
 through means binned by the true position, so arc length is close to monotone in position whatever the encoder has
-learned; the pass has no discriminating power. Our metric also differs from the paper's, which compares arc lengths on
-the activation manifold with arc lengths on the behaviour manifold. The probe claim fails against its pre-stated control
+learned; the pass has no discriminating power. Our metric also differs from the paper's: the published r = 0.996
+(manifold) vs 0.06 (chord) over 1,225 anchor pairs (Wurgaft et al. App. C.3) correlates arc lengths on the activation
+manifold with arc lengths on the behaviour manifold (Hellinger distance), whereas we correlate with distance in car
+position. The probe claim fails against its pre-stated control
 because even an untrained encoder decodes position well: the car is a visible blob. Velocity is near zero on our
 single-frame latent, whereas the paper reports R² ≈ 0.90 from its single-frame latent (App. B.1); a frame does not show
-velocity directly, but under the paper's policies velocity may be predictable from position, and why ours differs is not
-known. Post hoc, the GRU memory encodes velocity far better after training (`r2_velocity_gru` vs
+velocity directly, and why ours differs is unexplained. Velocity being predictable from position does not explain it:
+our latent decodes position with R² ≈ 1.00 (`r2_position`) yet velocity with only 0.06 (`r2_velocity`), and the car
+passes each position in both directions. Post hoc, the GRU memory encodes velocity far better after training (`r2_velocity_gru` vs
 `r2_velocity_gru_untrained`); that is the only training effect seen here. Details: [methods review](../../reviews/methods-review.md), M5.
 
 ## Limitations

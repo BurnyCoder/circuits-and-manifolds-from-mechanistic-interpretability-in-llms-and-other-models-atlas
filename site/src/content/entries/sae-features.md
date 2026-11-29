@@ -80,8 +80,8 @@ features, and showed clamping changes behaviour.
 - {{n_lift}} of {{n_concepts}} concept features gain ≥ 30 points of on-topic completions at α = {{alpha}} (median lift
   {{median_lift|pct}}).
 - Both rows are post-hoc: the feature-selection rule was changed twice after smoke tests that had logged steering
-  rates. Since the review each cell has {{n_per_cell}} completions (was 12), with Wilson 95% CIs in the verdict table;
-  the outcome is unchanged: the feature steers toward bridges in general, never toward the Golden Gate in particular.
+  rates. Since the review each cell has {{n_per_cell}} completions (was 12), with Wilson 95% CIs in the verdict table
+  (they treat the completions from only 3 prompts as independent, so they are too narrow); the outcome is unchanged: the feature steers toward bridges in general, never toward the Golden Gate in particular.
 
 ## Limitations
 
@@ -90,3 +90,7 @@ features, and showed clamping changes behaviour.
   generic bridge feature; Bay Area / San Francisco features (e.g. #9752, #23937) were not steered.
 - We add α·(decoder direction) at every position (additive steering, α = 40 ≈ 0.7× the feature's maximum activation),
   while Templeton et al. clamp a feature to 10× its maximum, a different intervention.
+- Until the second independent audit (2026-11-29), the "top-activating WikiText contexts" in the visualization came from
+  only the first 1,024 tokens of one article (TransformerLens's `to_tokens` truncates to the context length by default),
+  so they were mostly contexts where the feature does not fire. The code now passes `truncate=False`, and the contexts
+  shown come from the full WikiText background of the audit's rerun.

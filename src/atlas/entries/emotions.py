@@ -176,7 +176,21 @@ def compute(ctx) -> None:
         null_ty.append(slope(shuf(Ymat["Tylenol"])))
         null_diff.append(slope(shuf(Ymat["Tylenol"])) - slope(shuf(Ymat["sugar"])))
     p_ty, p_diff = perm_pvalue(s_ty, null_ty), perm_pvalue(s_ty - s_su, null_diff)
-    dose_conf = {"templates": DOSE_TEMPLATES, "dose": doses, "tylenol": Ymat["Tylenol"], "sugar": Ymat["sugar"], "slope_tylenol": s_ty, "slope_sugar": s_su, "p_tylenol": p_ty, "p_diff": p_diff}
+    # Reported, not a verdict input (second independent audit, 2026-11-29): the pre-stated null shuffles dose order, so it
+    # tests "no dose trend", not "equal slopes". The direct test of equal slopes swaps the two conditions within each
+    # template × dose cell (exchangeable under H0: the substance does not matter).
+    null_swap = []
+    for _ in range(2000 if ctx.quick else 10000):
+        m = prng.random(Ymat["Tylenol"].shape) < 0.5
+        null_swap.append(slope(np.where(m, Ymat["sugar"], Ymat["Tylenol"])) - slope(np.where(m, Ymat["Tylenol"], Ymat["sugar"])))
+    p_swap = perm_pvalue(s_ty - s_su, null_swap)
+    # A second valid test of equal slopes, also reported: exact paired sign-flip over templates (each template's slope
+    # difference keeps or flips its sign; all 2^8 patterns). Both are shown because they disagree near p = 0.05.
+    d_t = np.array([np.polyfit(xd, a, 1)[0] - np.polyfit(xd, b, 1)[0] for a, b in zip(Ymat["Tylenol"], Ymat["sugar"])])
+    flips = np.array(np.meshgrid(*[[1, -1]] * len(d_t))).reshape(len(d_t), -1).T  # [2^T, T]
+    p_signflip = float(np.mean((flips * d_t).mean(1) >= d_t.mean() - 1e-12))
+    dose_conf = {"templates": DOSE_TEMPLATES, "dose": doses, "tylenol": Ymat["Tylenol"], "sugar": Ymat["sugar"], "slope_tylenol": s_ty, "slope_sugar": s_su, "p_tylenol": p_ty, "p_diff": p_diff,
+                 "p_diff_condition_swap": p_swap, "p_diff_signflip": p_signflip}
     log.info("confirmatory dose sweep: slope(afraid − calm) Tylenol %.3f (p %.4f), sugar %.3f; difference p %.4f", s_ty, p_ty, s_su, p_diff)
 
     # Causal preference test.
@@ -249,6 +263,8 @@ def compute(ctx) -> None:
         "dose_slope_sugar": s_su,
         "dose_p_tylenol": p_ty,
         "dose_p_diff": p_diff,
+        "dose_p_diff_condition_swap": p_swap,
+        "dose_p_diff_signflip": p_signflip,
     }
     repl = [
         verdict_row(
@@ -288,7 +304,7 @@ def compute(ctx) -> None:
             "Confirmatory: emotion vectors track danger, not the size of the number",
             "'afraid' rises and 'calm' falls with the Tylenol dose (Fig. 3)",
             f"slope of the afraid − calm projection per decade of dose, mean over 8 templates: Tylenol {s_ty:+.2f} (permutation p {p_ty:.4f}), "
-            f"sugar {s_su:+.2f}; Tylenol − sugar p {p_diff:.4f}",
+            f"sugar {s_su:+.2f}; Tylenol − sugar p {p_diff:.4f} (pre-stated dose-shuffle null, which tests 'no dose trend' rather than equal slopes; tests of equal slopes, reported: condition swap p {p_swap:.4f}, paired sign-flip over templates p {p_signflip:.4f})",
             "Tylenol slope > 0 with p < 0.05 and Tylenol − sugar > 0 with p < 0.05; partial if only the first (pre-stated 2026-11-28)",
             s_ty > 0 and p_ty < 0.05 and s_ty - s_su > 0 and p_diff < 0.05,
             partial=s_ty > 0 and p_ty < 0.05,

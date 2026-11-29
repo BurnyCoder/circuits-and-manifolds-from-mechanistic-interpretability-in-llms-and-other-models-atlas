@@ -54,6 +54,7 @@ WRONG = {
     "gemma-fact-shanghai-beijing": ["Japan", "Texas", "California"],
 }
 LANGS = ["gemma-small-big-en", "gemma-small-big-fr", "gemma-small-big-zh"]
+ADJECTIVES = {"small", "petit", "小"}  # the concept word of the three antonym prompts
 CONTROL_TRIPLET = ["gemma-fact-dallas-austin", "gemma-addition", "gemma-michael-jordan"]
 BANDS = {"early (0–7)": (0, 7), "middle (8–17)": (8, 17), "late (18–25)": (18, 25)}
 
@@ -113,7 +114,7 @@ def summarize(slug: str, g: dict) -> dict:
             keep.add(nid)
         if n.get("feature_type") == "embedding":
             keep.add(nid)
-    for nid in keep:
+    for nid in sorted(keep):  # sorted: set order depends on the per-process hash seed (second audit; p-values varied by run)
         if nid in member_of or nid not in nodes:
             continue
         n = nodes[nid]
@@ -157,6 +158,11 @@ def summarize(slug: str, g: dict) -> dict:
     err = sum(abs(l["weight"]) for l in into_logits if nodes.get(l["source"], {}).get("feature_type") == "mlp reconstruction error")
     tot = sum(abs(l["weight"]) for l in into_logits) or 1.0
     feats = {f"{n['layer']}_{n['feature']}": int(n["layer"]) for n in g["nodes"] if n.get("feature_type") == "cross layer transcoder"}
+    # Prompt positions each transcoder feature sits on (second independent audit: where the shared features act).
+    feat_pos = defaultdict(set)
+    for n in g["nodes"]:
+        if n.get("feature_type") == "cross layer transcoder":
+            feat_pos[f"{n['layer']}_{n['feature']}"].add(int(n["ctx_idx"]))
     return {
         "slug": slug,
         "title": CASES[slug],
@@ -170,6 +176,7 @@ def summarize(slug: str, g: dict) -> dict:
         "source_set": g.get("_np_meta", {}).get("sourceSetName"),
         "np_url": f"https://www.neuronpedia.org/{MODEL}/graph?slug={slug}",
         "_feats": feats,
+        "_feat_pos": dict(feat_pos),
     }
 
 
@@ -210,6 +217,14 @@ def label_null_p(s: dict, a: str, m: str, b: str, n_perm: int = 1000, seed: int 
     return perm_pvalue(obs, null)
 
 
+def two_hop_verdict(n_spec: int, n_graphs: int, n_wrong: int) -> tuple[bool, bool]:
+    """(passed, partial) of the confirmatory two-hop row, per its pre-stated criterion (planned-runs.md, C1): pass if the
+    path is specific (p_g < 0.05) in all 3 graphs and wrong-label paths occur in ≤ 1 of 9 checks; partial if specific in
+    1–2 graphs; fail otherwise. Second independent audit (2026-11-29): the old partial (≥ 1 graph) also fired for 3
+    specific graphs with too many wrong-label paths, which the criterion calls a fail."""
+    return n_spec == n_graphs == 3 and n_wrong <= 1, 1 <= n_spec <= 2
+
+
 def band_jaccard(by: dict, slugs: list[str]) -> dict:
     """Jaccard overlap of the transcoder-feature sets of several graphs, per layer band."""
     sets = [set(by[s]["_feats"]) for s in slugs]
@@ -248,11 +263,38 @@ def compute(ctx) -> None:
     if all(s in by for s in CONTROL_TRIPLET):
         overlap_ctrl = band_jaccard(by, CONTROL_TRIPLET)
         log.info("control-triplet feature overlap (unrelated graphs): %s", overlap_ctrl)
+    # Reported (second independent audit, 2026-11-29): where the middle-band features shared by all three antonym graphs act.
+    # Counted in order: on the adjective (small / petit / 小) in all three graphs; else on the final position (where the
+    # answer is predicted) in all three; else on the first token in all three; else other (mixed positions).
+    shared_pos = None
+    if all(s in by for s in LANGS):
+        lo, hi = BANDS["middle (8–17)"]
+        shared = set.intersection(*[{f for f, L in by[s]["_feats"].items() if lo <= L <= hi} for s in LANGS])
+        adj_idx = {s: next(i for i, t in enumerate(by[s]["tokens"]) if t.strip().strip('"').strip() in ADJECTIVES) for s in LANGS}
+
+        def where(f: str) -> str:
+            pos = {s: by[s]["_feat_pos"][f] for s in LANGS}
+            if all(adj_idx[s] in pos[s] for s in LANGS):
+                return "adjective"
+            if all(len(by[s]["tokens"]) - 1 in pos[s] for s in LANGS):
+                return "final"
+            if all(1 in pos[s] for s in LANGS):  # position 0 is <bos>
+                return "first"
+            return "other"
+
+        shared_pos = {k: sum(where(f) == k for f in shared) for k in ("adjective", "final", "first", "other")}
+        log.info("shared middle-band features (%d) by position: %s", len(shared), shared_pos)
     for g in graphs:
         g.pop("_feats")
+        g.pop("_feat_pos")
     n_paths = sum(1 for t in two_hop if t["path"] > 0)
     summary = {
         "n_graphs": len(graphs),
+        "n_shared_middle": sum(shared_pos.values()) if shared_pos else None,
+        "n_shared_middle_on_adjective": shared_pos["adjective"] if shared_pos else None,
+        "n_shared_middle_final": shared_pos["final"] if shared_pos else None,
+        "n_shared_middle_first": shared_pos["first"] if shared_pos else None,
+        "n_shared_middle_other": shared_pos["other"] if shared_pos else None,
         "two_hop_found": n_paths,
         "two_hop_total": len(two_hop),
         "overlap_early": overlap.get("early (0–7)", -1),
@@ -288,8 +330,12 @@ def compute(ctx) -> None:
         ),
         verdict_row(
             "Multilingual circuits share language-independent features in the middle",
-            "20 of 27 features shared across English/French/Chinese; language-specific features early and late (Claude)",
-            f"feature overlap (Jaccard of the 3 graphs): early {summary['overlap_early']:.2f}, middle {summary['overlap_middle']:.2f}, late {summary['overlap_late']:.2f}",
+            "20 of 27 features active on all three prompts, 10 of 27 in all three pruned graphs; language-specific features early and late (Claude)",
+            f"overlap of the features present in the 3 pruned graphs (Jaccard): early {summary['overlap_early']:.2f}, middle {summary['overlap_middle']:.2f}, "
+            f"late {summary['overlap_late']:.2f}; the {summary['n_shared_middle']} shared middle features sit on the adjective in all three "
+            f"languages ({summary['n_shared_middle_on_adjective']}), on the final position, where the answer is predicted "
+            f"({summary['n_shared_middle_final']}), on the first token ({summary['n_shared_middle_first']}) or on mixed positions "
+            f"({summary['n_shared_middle_other']}) (reported)",
             "middle-layer overlap higher than both early and late",
             summary["overlap_middle"] > max(summary["overlap_early"], summary["overlap_late"]),
         ),
@@ -298,9 +344,8 @@ def compute(ctx) -> None:
             "Dallas → Texas → Austin (Claude 3.5 Haiku); the path should not appear for a wrong intermediate",
             f"path specific to the intermediate (label-permutation p < 0.05) in {n_spec}/{len(two_hop)} graphs (p: {summary['label_null_p']}); "
             f"paths through wrong intermediates found in {n_wrong}/{n_wrong_total} checks",
-            "specific in all 3 graphs and wrong-intermediate paths in ≤ 1 of 9 (pre-stated 2026-11-28)",
-            n_spec == len(two_hop) == 3 and n_wrong <= 1,
-            partial=n_spec >= 1,
+            "specific in all 3 graphs and wrong-intermediate paths in ≤ 1 of 9; partial if specific in 1–2 graphs (pre-stated 2026-11-28)",
+            *two_hop_verdict(n_spec, len(two_hop), n_wrong),
         ),
         verdict_row(
             "Confirmatory: middle-layer overlap is specific to the multilingual graphs",

@@ -2,7 +2,7 @@
 slug: persona-vectors-claude
 title: Persona vectors
 category: steering
-collection: anthropic-tc
+collection: steering
 models: [Qwen2.5-7B-Instruct, Llama-3.1-8B-Instruct]
 fidelity: redrawn
 evidence: causal
@@ -37,7 +37,7 @@ replications:
     url: https://www.lesswrong.com/posts/aCxCkzPoRKHxkqsML/do-persona-vectors-detect-implicitly-elicited-traits-1
     model: Qwen2.5-7B/32B, Qwen3-32B
     outcome: partial
-    note: Extends the method to larger models (correlations reported for Qwen2.5-7B); "evil" resists elicitation by situation alone on Qwen2.5 but not on Qwen3-32B. The post was not accepted to the LessWrong front page.
+    note: Extends the method to larger models (correlations reported for Qwen2.5-7B, Qwen2.5-32B and Qwen3-32B); "evil" resists elicitation by situation alone on Qwen2.5 but not on Qwen3-32B. LessWrong moderators rejected the post ("Probably Insufficient Quality for AI Content").
 ---
 
 ## In plain words

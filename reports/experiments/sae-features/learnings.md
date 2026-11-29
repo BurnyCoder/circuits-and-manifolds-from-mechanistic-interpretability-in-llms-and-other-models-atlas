@@ -1,3 +1,4 @@
 # Learnings: SAE features and Golden Gate steering (GPT-2)
 
-- Feature selection by hand-written probes went wrong in two different ways (word sense; broad features). Auto-interp label search, independent of the steering test, found the intended features.
+- Feature selection by hand-written probes went wrong in two different ways (word sense; broad features). Auto-interp label search, independent of the steering test, found features whose labels match the intended concepts (a label match is not proof: the Python feature #4418 is 0.0 on every token of our Python probe).
+- Library defaults can silently shrink data. TransformerLens's `to_tokens` truncates to the 1,024-token context by default, so the WikiText "top contexts" came from the first 1,024 tokens of one article and were zero-activation contexts. The activation-based fallback's specificity term (each feature's background maximum on WikiText) also saw only those 1,024 tokens, which may have contributed to the selection failures that motivated the 2026-11-27 amendment. Fixed with `truncate=False` (second independent audit, 2026-11-29).

@@ -22,7 +22,7 @@ Toy: concept manifolds (spheres in their own 3-D subspaces of d = 128), L0 = 4 p
 | Control: random mixed3b channels are less harmonic than the curve neurons | the orientation ring is specific to the curve family | orientation harmonics 1–3 explain 71% of the 10 curve neurons' responses vs 65% for 10 random non-curve channels | curve neurons ≥ random channels + 10 points | ❌ fail (post-hoc: control added after the methods review) |
 | Confirmatory: blocks beat a TopK SAE on superposed (in-distribution) inputs | per-block R²: BSF 0.93–0.97 vs TopK SAE ≈ 0.53 (toy, Fel et al. 2026) | median per-concept R² on superposed inputs (L0 = 4), mean over 3 seeds: BSF 1.00 vs TopK SAE 0.45; BSF ahead in 3/3 seeds | BSF ≥ 0.8 and ≥ TopK + 0.2 with BSF ahead in all seeds; partial if BSF > TopK on average (pre-stated 2026-11-28) | ✅ pass · ⚠ undermined by the audit row: with the paper's absolute-TopK baseline the SAE nearly matches the BSF on superposed inputs too, so the pass depended on our ReLU-TopK baseline |
 | Confirmatory control: the orientation ring is learned (random-init InceptionV1) | the curve block reflects learned curve detectors | harmonics 1–3 of the top-16 PCs: trained 63% vs random-init network 73% (per-channel circular-shift null 63%, reported) | trained ≥ random-init + 10 points (pre-stated 2026-11-28) | ❌ fail |
-| Audit: blocks beat the paper's absolute-TopK SAE baseline | per-block R²: BSF 0.93–0.97 vs TopK SAE ≈ 0.53; baseline = absolute-TopK (b = 1 vanilla BSF, Fel et al. App. H) | median per-concept R², isolated / superposed (mean over 3 seeds): BSF 1.00 / 1.00 vs absolute-TopK SAE 1.00 / 0.97 (ReLU-TopK, pre-stated rows: 0.64 / 0.45) | BSF ≥ 0.8 and ≥ abs-TopK + 0.2 on both evaluations (pre-stated 2026-11-29, audit re-analysis) | 🟡 partial (post-hoc: audit re-analysis (2026-11-29): paper-faithful variant written after the original results were seen) |
+| Audit: blocks beat the paper's absolute-TopK SAE baseline | per-block R²: BSF 0.93–0.97 vs TopK SAE ≈ 0.53; baseline = absolute-TopK (b = 1 vanilla BSF, Fel et al. App. H) | median per-concept R², isolated / superposed (mean over 3 seeds): BSF 1.00 / 1.00 vs absolute-TopK SAE 1.00 / 0.97 (ReLU-TopK, pre-stated rows: 0.64 / 0.45) | BSF ≥ 0.8 and ≥ abs-TopK + 0.2 on both evaluations (pre-stated 2026-11-29, audit re-analysis) | ❌ fail (post-hoc: audit re-analysis (2026-11-29): paper-faithful variant written after the original results were seen) |
 <!-- /table:replication -->
 
 ## Interpretation
@@ -33,7 +33,11 @@ amendment rejected, and its 3-D spheres match the block size. **Audit re-analysi
 SAE applies a ReLU before top-k, while the paper's baseline is a signed absolute-TopK; with that baseline the SAE matches
 the BSF (`abs_topk_r2_median`, `abs_topk_sup` vs `bsf_r2_median`, `sup_bsf`), because four signed atoms span a sphere's
 3-D subspace. The toy passes (rows 1 and 4) therefore depended on the weaker baseline, and this toy cannot test the
-paper's claim. The InceptionV1 claim passes its pre-stated criterion,
+paper's claim. The audit row's "partial" in the table above rested on median R² 1.00 vs 0.999998 (`bsf_r2_median` vs
+`abs_topk_r2_median`), a float-precision difference. Since the second independent audit (2026-11-29), R² differences
+below 0.001 count as ties (`TIE` in the code), so with the rerun this post-hoc row reads fail: against the
+absolute-TopK baseline the BSF ties on isolated concepts and is ahead by only 0.03 R² on superposed inputs (1.00 vs
+0.97), far short of the 0.2 margin. The InceptionV1 claim passes its pre-stated criterion,
 but that criterion cannot fail: the stimuli vary only in orientation and radius, so any smooth network's responses are
 periodic in orientation, and the shuffled-orientation null destroys that smoothness. The control added after the
 methods review confirms this: orientation harmonics explain almost as much of 10 random non-curve channels' responses
@@ -55,7 +59,12 @@ the 10-point margin, so the control row fails. Details: [methods review](../../r
 ## Limitations
 
 - The curve 'block' is a PCA stand-in, not a trained BSF on InceptionV1.
-- The toy concepts are exactly 3-D spheres matched to block size 4, which favours the BSF.
+- The toy concepts are exactly 3-D spheres matched to block size 4, which favours the BSF. The paper's toy mixes 128
+  factors, half of them 1-D, with manifold types circle, flat disk, sphere, torus, Möbius strip, Swiss roll and helix
+  (Fel et al. App. H).
+- Method deviations: our TopK reconstruction uses the 4 atoms with the largest mean |code| (the BSF the block with the
+  largest mean norm), while App. H matches the SAE by its best-fitting atoms and blocks by mask prediction. The paper's
+  InceptionV1 curve result uses a Grassmannian BSF block; our toy trains only the vanilla BSF.
 - The InceptionV1 stimuli vary only orientation and radius; with such stimuli a harmonic-share measure cannot separate
   learned from random features (see the confirmatory control).
 

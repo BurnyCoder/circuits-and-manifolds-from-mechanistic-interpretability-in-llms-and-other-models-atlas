@@ -2,7 +2,7 @@
  {
   "claim": "GPT-2 small predicts years greater than the start year",
   "published": "probability difference 81.7%",
-  "ours": "PD = 90.2% [89.7, 90.7] over 1164 prompts",
+  "ours": "PD = 90.2% [89.7, 90.7] over 1164 prompts (CI over prompts; resampling the 97 start years instead: [88.6, 91.6])",
   "criterion": "PD > 50%",
   "verdict": "pass"
  },

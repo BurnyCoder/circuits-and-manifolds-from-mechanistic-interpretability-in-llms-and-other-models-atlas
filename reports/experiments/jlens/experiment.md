@@ -18,8 +18,8 @@ Qwen3-1.7B with Neuronpedia's pre-fitted J-lens. Slice grids for J-lens vs logit
 | Claim | Published | Ours | Criterion | Verdict |
 |---|---|---|---|---|
 | The J-lens surfaces unspoken intermediate steps better than the logit lens | J-lens beats logit / tuned lens; intermediates (21, 42) become readable in middle layers (Claude) | best rank of the intermediate token at the last position: median 7 (J-lens) vs 9 (logit lens); top-10 for 3/3 vs 2/3 | J-lens median rank lower than the logit lens's and ≥ half of intermediates reach the top 10 | ✅ pass (post-hoc: arithmetic case removed from the metric after its ranks had been seen) · confirmatory re-test: 🟡 partial |
-| Swapping J-lens coordinates swaps the concept | France → China swaps change capital/language/continent answers together (76/192 top-1 across functions, Claude) | layer 9: target answer in top-5 for 25% [7, 59] of 8 prompts (random direction 0% [0, 32]; Wilson 95% CIs) | ≥ 50% and ≥ 30 points above the random-direction swap | 🟡 partial |
-| Swapping J-space coefficients (NNLS variant; not the paper's gradient-pursuit decomposition) swaps the concept | category ("think of a {category}") swap with the J-space component: 59% top-5 vs 5% for the non-J component (Claude) | layer 9: target answer in top-5 for 25% [7, 59] of 8 prompts (random vector 0% [0, 32]; Wilson 95% CIs) | ≥ 50% and ≥ 30 points above the random-vector swap (amendment 2026-11-27, same thresholds) | 🟡 partial (post-hoc: paper-style swap added after the pre-stated swap failed) |
+| Swapping J-lens coordinates swaps the concept | France → China swaps change capital/language/continent answers together (76/192 top-1 across functions, Claude) | layer 9: target answer in top-5 for 25% [7, 59] of 8 prompts (random direction 0% [0, 32]; Wilson 95% CIs; best of 6 layers); all layers (swap / random): L9 25/0%, L11 12/0%, L13 0/0%, L15 12/0%, L17 0/0%, L19 12/0% | ≥ 50% and ≥ 30 points above the random-direction swap | 🟡 partial · ⚠ partial only at the best of the 6 swap layers (chosen by outcome in the pre-stated code); the other layers miss the partial bar, and the swap and random Wilson CIs overlap (row text lists every layer) |
+| Swapping J-space coefficients (NNLS variant; not the paper's gradient-pursuit decomposition) swaps the concept | category ("think of a {category}") swap with the J-space component: 59% top-5 vs 5% for the non-J component (Claude) | layer 9: target answer in top-5 for 25% [7, 59] of 8 prompts (random vector 0% [0, 32]; Wilson 95% CIs; best of 6 layers); all layers (swap / random): L9 25/0%, L11 12/0%, L13 12/0%, L15 12/0%, L17 0/0%, L19 0/0% | ≥ 50% and ≥ 30 points above the random-vector swap (amendment 2026-11-27, same thresholds) | 🟡 partial (post-hoc: paper-style swap added after the pre-stated swap failed) · ⚠ partial only at the best of the 6 swap layers (chosen by outcome); the other layers miss the partial bar, and the swap and random Wilson CIs overlap (row text lists every layer) |
 | Confirmatory: on 24 fresh two-hop prompts the J-lens ranks the unspoken intermediate better than the logit lens | J-lens beats the logit lens at surfacing unspoken intermediates (Claude) | J-lens better on 13, logit lens better on 8, tied on 3 of 24 prompts (sign test p = 0.383); median best rank 7 vs 8; top-10 for 14 vs 15 | J-lens better on more prompts than the reverse and two-sided sign test p < 0.05 (pre-stated 2026-11-28 before running) | 🟡 partial |
 | Audit: the paper's pseudoinverse coordinate swap swaps the concept | coordinate swap c = V⁺h, h' = h + α V(swap(c) − c): 76/192 top-1 at α = 1, 101/192 at α = 2 across 16 functions (Claude) | layer 9: target answer top-1 for 62% [31, 86] at α = 1 (random vector 0% [0, 32]), 75% [41, 93] at α = 2 (random 0% [0, 32]); 8 prompts, Wilson 95% CIs | top-1 ≥ 40% at α = 1 at the best swap layer and above the random control (pre-stated 2026-11-29, audit re-analysis) | ✅ pass (post-hoc: audit re-analysis (2026-11-29): paper-faithful variant written after the original results were seen) |
 <!-- /table:replication -->
@@ -30,18 +30,25 @@ Suggestive, not established. The original lens row is post-hoc: the arithmetic p
 after its ranks had been seen, and those ranks went against the J-lens (first-digit tokens of "21" and "42" at ranks
 1360 and 1088 under the J-lens vs 16 and 42 under the logit lens; the review recomputed the row with them included and
 it would still pass). To get past n = 3, a confirmatory test on 24 fresh two-hop prompts was pre-stated (commit
-`8d1376e`) and run unchanged: the J-lens gives the intermediate a better best rank on most prompts, but the sign test
-lands just above the pre-stated p < 0.05 (`confirm_sign_p` in the summary table), so the verdict is partial. The
+`8d1376e`) and run unchanged: the J-lens gives the intermediate a better best rank on more prompts than the logit lens,
+but the sign test is far from the pre-stated p < 0.05 (`confirm_sign_p` ≈ 0.38 in the summary table), so the verdict
+is partial. The
 top-10 counts are nearly equal, so the advantage is in moving intermediates a few ranks up rather than surfacing ones
 the logit lens misses.
 
 **After the layer-indexing fix (independent audit, 2026-11-29).** The earlier results applied each lens matrix one block
 too early. Rerun with the correct alignment:
-- the confirmatory rank test is still partial and its advantage is smaller (`confirm_wins_j` vs `confirm_wins_logit`,
-  `confirm_sign_p`; before the fix 16 vs 6, p = 0.0525);
-- the projection swap moves from fail to partial (`swap_top5` vs `swap_random`), as does the NNLS variant (post-hoc);
+- the J-lens's rank advantage shrinks: row 1 medians go from 4 vs 9 to 7 vs 9, and the confirmatory rank test is still
+  partial with a smaller advantage (`confirm_wins_j` vs `confirm_wins_logit`, `confirm_sign_p`; before the fix 16 vs 6,
+  p = 0.0525, per `git show f9ff0ec:results/jlens/replication.json`);
+- the projection swap moves from fail to partial (`swap_top5` vs `swap_random`), as does the NNLS variant (post-hoc).
+  Rows 2–3 report the best of 6 swap layers (a rule in the code since its first commit). Only layer 9 reaches the
+  partial bar (2/8 vs 0/8, overlapping Wilson CIs); the other layers fall short (per-layer values:
+  `site/public/data/jlens.json`, field `swap`);
 - the paper's own pseudoinverse coordinate swap (audit row, post-hoc) makes the swapped country's answer the top
-  prediction in most of the 8 prompts (`pinv_top1`, `pinv2_top1`; random 0), at or above the paper's 40% top-1.
+  prediction in most of the 8 prompts at the best swap layer (`pinv_top1`, `pinv2_top1`; random 0). This is not
+  comparable with the paper's 76/192 (40%) top-1, which is generalisation across functions (16 function templates ×
+  12 swap pairs) in Claude; ours is 8 single-template country prompts at the best of 6 layers.
 
 So concept swaps do work in Qwen3-1.7B when done the paper's way. This agrees with the open replication avalur/JLens,
 which reproduced the France → China broadcast; what avalur could not reproduce (up to and including 9B) is ablation

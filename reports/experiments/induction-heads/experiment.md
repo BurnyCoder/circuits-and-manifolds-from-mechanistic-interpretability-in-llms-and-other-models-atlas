@@ -31,9 +31,9 @@ place the phase change at 2.5–5B tokens; Pythia logs 2,097,152 tokens per step
 <!-- table:replication -->
 | Claim | Published | Ours | Criterion | Verdict |
 |---|---|---|---|---|
-| A 2-layer attention-only model forms induction heads in layer 1 | Induction heads need ≥2 layers (Elhage et al. 2021); score defined by Olsson et al. 2022 | max layer-1 induction score 0.65 vs 0.030 at random init | trained max score > 0.3 and > 10× the random-init score | ✅ pass |
+| A 2-layer attention-only model forms induction heads in layer 1 | Induction heads need ≥2 layers (Elhage et al. 2021); score defined by Olsson et al. 2022 | max layer-1 induction score 0.65 vs 0.031 at random init | trained max score > 0.3 and > 10× the random-init score | ✅ pass |
 | Induction heads causally implement in-context copying | Ablating induction heads removes in-context learning in small attn-only models (Olsson et al., Argument 3) | repeat loss 2.68 [2.55, 2.83] → 12.45 [12.33, 12.56] nats when ablated (non-induction L1 head sets, mean over 7 sets: 2.77 [2.63, 2.92]; worst set 3.37) | ablation raises repeat loss by > 1 nat and > 3× the random-head control's increase | ✅ pass |
-| Induction requires a previous-token head (K-composition) | Induction head keys read a previous-token head's output (Elhage et al. 2021) | ablating prev-token head 0.3 raises repeat loss to 11.22 nats | ablation raises repeat loss by > 1 nat | ✅ pass |
+| Induction requires a previous-token head (composition type not isolated) | Induction head keys read a previous-token head's output (K-composition; Elhage et al. 2021) | zero-ablating prev-token head 0.3 (its output removed from every layer-1 query, key and value) raises repeat loss to 11.22 nats; this shows the dependence, not that it runs through the keys | ablation raises repeat loss by > 1 nat | ✅ pass |
 | Induction heads form abruptly early in training (phase change) | ICL score jumps in a narrow window at ~2.5–5B tokens in Anthropic's models (Olsson et al., Argument 1) | Pythia-160M: largest jump in max induction score between 1.07B and 2.10B tokens (0.03 at init → 0.96 final) | largest single-interval jump occurs before 20B tokens and accounts for > 50% of the total rise | ✅ pass |
 <!-- /table:replication -->
 
@@ -43,9 +43,16 @@ All four claims replicate. The causal test is the strongest evidence: zero-ablat
 loss on the repeated half back to roughly the loss on random tokens, while removing other layer-1 heads changes
 almost nothing. Since the methods review (m4) the control averages over every same-size set of non-induction layer-1
 heads (7 single heads here, because only one head passes the 0.3 induction-score bar); even the most harmful of them
-raises the loss by well under a nat (worst set in the replication row). Ablating the previous-token head also breaks induction, the K-composition dependence described by Elhage et al.
-In Pythia-160M the induction score jumps in a single early checkpoint interval, consistent with Olsson et al.'s
-phase-change argument, though our checkpoint grid can only bound when the jump happens.
+raises the loss by 0.69 nats (worst set 3.37 vs clean 2.68 in the replication row). Ablating the previous-token head
+also breaks induction. Zero-ablation removes that head's output from layer-1 queries, keys and values alike, so this shows
+the dependence, not that it runs through the keys (the K-composition that Elhage et al. establish from the weights; the
+row's claim was renamed by the second audit).
+In Pythia-160M the induction score jumps in a single early checkpoint interval (steps 512 → 1,000, 1.07–2.10B tokens:
+Pythia has no checkpoint in between), consistent with Olsson et al.'s phase-change argument (about 1–3B tokens in their
+small models, 2.5–5B in larger ones); our checkpoint grid can only bound when the jump happens.
+The final checkpoints' high loss on random repeated tokens comes from a growing logit scale on random-token input late
+in training (`rep_logit_std` per checkpoint in the site data), not from a loading problem: the step-143,000 `.bin`
+weights and the safetensors conversion give identical numbers (second audit).
 
 ## Deviations from the paper
 
@@ -75,7 +82,7 @@ phase-change argument, though our checkpoint grid can only bound when the jump h
 | `a2_prev_score` | 0.519901 |
 | `a2_ind_heads` | 1.6 |
 | `a2_ind_max` | 0.649771 |
-| `a2_rand_ind_max` | 0.029772 |
+| `a2_rand_ind_max` | 0.030975 |
 | `a2_loss_first` | 14.503569 |
 | `a2_loss_second` | 2.67987 |
 | `a2_loss_abl_ind` | 12.449474 |
@@ -88,4 +95,8 @@ phase-change argument, though our checkpoint grid can only bound when the jump h
 | `pythia_jump_hi_B` | 2.097152 |
 | `pythia_final_ind` | 0.959 |
 | `pythia_init_ind` | 0.030225 |
+| `pythia_logit_std_prev` | 2.481228 |
+| `pythia_logit_std_prev_step` | 80000 |
+| `pythia_logit_std_final` | 128.776535 |
+| `pythia_rep_loss_first_final` | 24.65414 |
 <!-- /table:summary -->

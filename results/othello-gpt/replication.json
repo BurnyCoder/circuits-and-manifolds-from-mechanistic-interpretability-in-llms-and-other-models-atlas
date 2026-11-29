@@ -9,15 +9,16 @@
  {
   "claim": "The board is linearly decodable relative to the current player",
   "published": "linear mine/theirs probes \u2265 99% from layer 4 (99.0%), peak 99.6%; black/white \u2248 75% (Nanda et al. Table 1)",
-  "ours": "mine/theirs 98.9% [98.8, 99.0] (best layer 6; occupied squares only 97.9% [97.7, 98.2]; 95% CIs over test games); black/white 75.6%; random-init model 72.2%; shuffled labels 53.9%",
+  "ours": "mine/theirs 98.9% [98.8, 99.0] (best: output of block 5; labels relative to the player who just moved; occupied squares only 97.9% [97.7, 98.2]; 95% CIs over test games); black/white 75.6%; random-init model 72.2%; shuffled labels 53.9%",
   "criterion": "mine/theirs > 95% and \u2265 10 points above black/white, random-init and shuffled-label controls",
   "verdict": "pass"
  },
  {
   "claim": "Editing the linear board representation changes predicted legal moves",
-  "published": "flip error 0.10 (linear addition at every layer) vs 2.72 (no intervention) (Nanda et al. Table 2)",
-  "ours": "layer 5: error 0.57 vs 1.26 without intervention and 1.26 for a random direction (n = 150)",
+  "published": "flip error 0.10 (linear probe addition at every layer) vs 2.72 (no intervention) (Nanda et al. Table 2; Li et al. \u00a74.2: 0.12 vs 2.68)",
+  "ours": "output of block 5 (best of blocks 3\u20135 by test-set probe accuracy), one position: error (false positives + false negatives, as in the papers) 1.13 vs 2.52 without intervention and 2.52 for a random direction of the same size (n = 150)",
   "criterion": "intervention error < 50% of the no-intervention error and below the random-direction error",
-  "verdict": "pass"
+  "verdict": "pass",
+  "note": "the random-direction control is nearly uninformative: a random direction with the same displacement leaves the mean error unchanged, so only the '< 50% of no intervention' half tests the claim"
  }
 ]

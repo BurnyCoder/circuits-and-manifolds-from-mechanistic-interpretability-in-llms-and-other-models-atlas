@@ -1,8 +1,8 @@
 {
  "meta": {
   "slug": "number-helix",
-  "generated": "2026-11-29 03:57 UTC",
-  "git_commit": "7ef99d8c9a28bf664fbfbf7276b389d96704ae6e",
+  "generated": "2026-11-29 17:54 UTC",
+  "git_commit": "5bb74482665c61ef32a89b781279f665f67ec089",
   "src_dirty_at_start": false,
   "models": [
    "EleutherAI/pythia-160m",
@@ -11,7 +11,7 @@
    "EleutherAI/pythia-1.4b",
    "EleutherAI/pythia-2.8b"
   ],
-  "runtime_s": 560.539788,
+  "runtime_s": 620.596444,
   "quick": false
  },
  "summary": {

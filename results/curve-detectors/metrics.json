@@ -1,18 +1,19 @@
 {
  "meta": {
   "slug": "curve-detectors",
-  "generated": "2026-11-28 05:46 UTC",
-  "git_commit": "c2cf7ef690dafa2037c97ad90d848be55cb4112b",
+  "generated": "2026-11-29 17:34 UTC",
+  "git_commit": "5bb74482665c61ef32a89b781279f665f67ec089",
   "src_dirty_at_start": false,
   "models": [
    "InceptionV1 (Lucid weights via Lucent)"
   ],
-  "runtime_s": 204.942641,
+  "runtime_s": 262.865263,
   "quick": false
  },
  "summary": {
   "sel_curve_median": 0.947427,
   "sel_control_median": 0.097087,
+  "sel_control_best_harmonic_median": 0.148231,
   "max_orient_gap": 65.0,
   "n_curve_gt_line": 10,
   "n_controls": 20,

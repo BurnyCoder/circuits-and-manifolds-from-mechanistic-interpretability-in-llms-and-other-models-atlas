@@ -25,7 +25,7 @@ export const FIDELITY: Record<Fidelity, { label: string; icon: string; help: str
   redrawn: {
     label: 'Redrawn from paper',
     icon: '▲',
-    help: 'Closed model: an interactive redraw or simulation built from the published numbers.',
+    help: 'Not recomputable here (closed model, or an open model too large for our 8 GB GPU): an interactive redraw or simulation built from the published numbers.',
   },
 }
 

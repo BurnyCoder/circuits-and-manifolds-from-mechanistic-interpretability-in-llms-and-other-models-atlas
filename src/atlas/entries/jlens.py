@@ -267,6 +267,10 @@ def compute(ctx) -> None:
         "confirm_top10_logit": int(sum(c["rank_logit"] <= 10 for c in confirm)),
     }
     wr = lambda rate, n: rate_str(round(rate * n), n)  # noqa: E731  rate with its Wilson 95% CI
+    # Every layer's swap and random-control rates (second independent audit, 2026-11-29): the verdict rows use the best of
+    # the swap layers, chosen by the outcome, so the other layers are shown next to it.
+    per_layer = lambda key, rkey: "; all layers (swap / random): " + ", ".join(
+        f"L{s['layer']} {s[key] * 100:.0f}/{s[rkey] * 100:.0f}%" for s in swap)
     repl = [
         verdict_row(
             "The J-lens surfaces unspoken intermediate steps better than the logit lens",
@@ -281,7 +285,7 @@ def compute(ctx) -> None:
             "Swapping J-lens coordinates swaps the concept",
             "France → China swaps change capital/language/continent answers together (76/192 top-1 across functions, Claude)",
             f"layer {best_swap['layer']}: target answer in top-5 for {wr(best_swap['top5_success'], best_swap['n'])} of {best_swap['n']} prompts "
-            f"(random direction {wr(best_swap['random_top5'], best_swap['n'])}; Wilson 95% CIs)",
+            f"(random direction {wr(best_swap['random_top5'], best_swap['n'])}; Wilson 95% CIs; best of {len(swap)} layers)" + per_layer("top5_success", "random_top5"),
             "≥ 50% and ≥ 30 points above the random-direction swap",
             best_swap["top5_success"] >= 0.5 and best_swap["top5_success"] - best_swap["random_top5"] >= 0.3,
             partial=best_swap["top5_success"] - best_swap["random_top5"] >= 0.2,
@@ -290,7 +294,7 @@ def compute(ctx) -> None:
             "Swapping J-space coefficients (NNLS variant; not the paper's gradient-pursuit decomposition) swaps the concept",
             "category (\"think of a {category}\") swap with the J-space component: 59% top-5 vs 5% for the non-J component (Claude)",
             f"layer {best_nnls['layer']}: target answer in top-5 for {wr(best_nnls['nnls_top5'], best_nnls['n'])} of {best_nnls['n']} prompts "
-            f"(random vector {wr(best_nnls['nnls_random_top5'], best_nnls['n'])}; Wilson 95% CIs)",
+            f"(random vector {wr(best_nnls['nnls_random_top5'], best_nnls['n'])}; Wilson 95% CIs; best of {len(swap)} layers)" + per_layer("nnls_top5", "nnls_random_top5"),
             "≥ 50% and ≥ 30 points above the random-vector swap (amendment 2026-11-27, same thresholds)",
             best_nnls["nnls_top5"] >= 0.5 and best_nnls["nnls_top5"] - best_nnls["nnls_random_top5"] >= 0.3,
             partial=best_nnls["nnls_top5"] - best_nnls["nnls_random_top5"] >= 0.2,

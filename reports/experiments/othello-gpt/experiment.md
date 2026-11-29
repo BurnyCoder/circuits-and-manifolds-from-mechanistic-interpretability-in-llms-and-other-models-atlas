@@ -21,7 +21,9 @@ moves (Li et al. 2023, [arXiv 2210.13382](https://arxiv.org/abs/2210.13382))?
 - **Intervention:** at the best middle block (chosen among 3–5 by probe accuracy), set the residual's component along
   one occupied square's mine/theirs probe direction to the opposite class's value, keeping only flips that change the
   legal-move set; error = Li et al.'s count (take the model's top-k squares, k = number of legal moves of the edited
-  board, and count mismatches); 150 interventions.
+  board, and count false positives + false negatives against that set; Li et al. §4.2, Nanda et al. Table 2); 150
+  interventions. Until the second audit the code halved this count (false positives only), so our errors were on half
+  the papers' scale; the verdict, a ratio to our own controls, was unaffected.
 
 **Controls.** Probes on a randomly initialised model; probes with shuffled labels; a random direction of the same norm
 for the intervention; the unedited model's error against the edited board.
@@ -35,22 +37,24 @@ for the intervention; the unedited model's error against the edited board.
 | Claim | Published | Ours | Criterion | Verdict |
 |---|---|---|---|---|
 | Othello-GPT predicts legal moves | illegal top-1 rate 0.01% (Li et al.) | 0.07% illegal top-1 moves on 500 held-out synthetic games | < 1% | ✅ pass |
-| The board is linearly decodable relative to the current player | linear mine/theirs probes ≥ 99% from layer 4 (99.0%), peak 99.6%; black/white ≈ 75% (Nanda et al. Table 1) | mine/theirs 98.9% [98.8, 99.0] (best layer 6; occupied squares only 97.9% [97.7, 98.2]; 95% CIs over test games); black/white 75.6%; random-init model 72.2%; shuffled labels 53.9% | mine/theirs > 95% and ≥ 10 points above black/white, random-init and shuffled-label controls | ✅ pass |
-| Editing the linear board representation changes predicted legal moves | flip error 0.10 (linear addition at every layer) vs 2.72 (no intervention) (Nanda et al. Table 2) | layer 5: error 0.57 vs 1.26 without intervention and 1.26 for a random direction (n = 150) | intervention error < 50% of the no-intervention error and below the random-direction error | ✅ pass |
+| The board is linearly decodable relative to the current player | linear mine/theirs probes ≥ 99% from layer 4 (99.0%), peak 99.6%; black/white ≈ 75% (Nanda et al. Table 1) | mine/theirs 98.9% [98.8, 99.0] (best: output of block 5; labels relative to the player who just moved; occupied squares only 97.9% [97.7, 98.2]; 95% CIs over test games); black/white 75.6%; random-init model 72.2%; shuffled labels 53.9% | mine/theirs > 95% and ≥ 10 points above black/white, random-init and shuffled-label controls | ✅ pass |
+| Editing the linear board representation changes predicted legal moves | flip error 0.10 (linear probe addition at every layer) vs 2.72 (no intervention) (Nanda et al. Table 2; Li et al. §4.2: 0.12 vs 2.68) | output of block 5 (best of blocks 3–5 by test-set probe accuracy), one position: error (false positives + false negatives, as in the papers) 1.13 vs 2.52 without intervention and 2.52 for a random direction of the same size (n = 150) | intervention error < 50% of the no-intervention error and below the random-direction error | ✅ pass · ⚠ the random-direction control is nearly uninformative: a random direction with the same displacement leaves the mean error unchanged, so only the '< 50% of no intervention' half tests the claim |
 <!-- /table:replication -->
 
 ## Interpretation
 
 The model almost never predicts illegal moves. The relative (mine/theirs) board is linearly decodable at ~99% while the
 absolute black/white board is much lower, reproducing Nanda et al.'s key observation. Shuffled labels stay at the
-majority-class level. The random-init control was an all-zero network until the methods review (TransformerLens
-pretrained configs set `init_weights=False`); properly initialised, it reaches about 72%, because occupancy is partly
+majority-class level. The random-init control was an uninitialised network that behaved as all-zero until the methods review
+(TransformerLens pretrained configs set `init_weights=False`); properly initialised, it reaches about 72%, because occupancy is partly
 decodable from token and position embeddings alone. The trained model still beats it by more than 25 points, so the
-verdict is unchanged. Editing the board representation halves the disagreement
-with the edited board's legal moves while a random direction changes nothing; the effect is clearly causal but weaker
-than Nanda et al.'s linear addition at every layer (error 0.10 vs 2.72, their Table 2) and Li et al.'s gradient edit
-(0.12 vs 2.68, Fig. 3), most likely because we edit a single layer. Nanda et al. show linear vector addition at every
-layer works as well as gradient editing, so the gap is the number of layers, not linear vs gradient. Our random-init
+verdict is unchanged. Editing the board representation roughly halves the error against the edited board's legal
+moves (`err_int` vs `err_null`), while a random direction of the same size leaves the mean error unchanged (it moves a
+few cases up and as many down), so that control is nearly uninformative. The effect is causal but much weaker than the
+papers': on the same error scale, Nanda et al.'s linear probe addition at every layer reaches 0.10 vs 2.72 (Table 2) and
+Li et al.'s gradient edit, applied from layer 4 to the last layer at the last position, 0.12 vs 2.68 (§4.2). Our edit
+differs in kind: a mirror along one probe direction, at one layer and one position. Which difference causes the gap is
+untested; the number of edited layers is the most plausible candidate. Our random-init
 control (about 72% probe accuracy) is well above Nanda et al.'s randomized-model probe (34–37%) and their
 probabilistic baseline (62%); the pass holds either way.
 
@@ -71,13 +75,13 @@ probabilistic baseline (62%); the pass holds either way.
 | `best_layer` | 6 |
 | `acc_rel_best` | 0.988803 |
 | `acc_abs_best` | 0.756173 |
-| `acc_rand_best` | 0.721549 |
+| `acc_rand_best` | 0.721671 |
 | `acc_shuf_best` | 0.539285 |
 | `occ_acc_best` | 0.979427 |
 | `int_layer` | 5 |
-| `err_int` | 0.566667 |
-| `err_null` | 1.26 |
-| `err_rand` | 1.26 |
+| `err_int` | 1.133333 |
+| `err_null` | 2.52 |
+| `err_rand` | 2.52 |
 | `n_int` | 150 |
 | `n_games_train` | 3000 |
 | `n_games_test` | 500 |

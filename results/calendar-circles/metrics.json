@@ -1,14 +1,14 @@
 {
  "meta": {
   "slug": "calendar-circles",
-  "generated": "2026-11-29 03:48 UTC",
-  "git_commit": "7ef99d8c9a28bf664fbfbf7276b389d96704ae6e",
+  "generated": "2026-11-29 19:15 UTC",
+  "git_commit": "c89f0e50210be02b9eb0342e2f2c2124b982c5d4",
   "src_dirty_at_start": false,
   "models": [
    "gpt2",
    "Qwen/Qwen3-1.7B"
   ],
-  "runtime_s": 491.961444,
+  "runtime_s": 577.098182,
   "quick": false
  },
  "summary": {
@@ -33,6 +33,11 @@
   "q_causal_best": 0.302326,
   "q_causal_best_layer": 5,
   "q_causal_best_rand": 0.0,
-  "q_causal_n": 43
+  "q_causal_n": 43,
+  "q_causal_best_other_day": 0.162791,
+  "g2_days_wrap_ratio": 1.500052,
+  "g2_months_wrap_ratio": 2.143553,
+  "g2_days_max_gap_ratio": 1.500053,
+  "g2_months_max_gap_ratio": 2.143553
  }
 }

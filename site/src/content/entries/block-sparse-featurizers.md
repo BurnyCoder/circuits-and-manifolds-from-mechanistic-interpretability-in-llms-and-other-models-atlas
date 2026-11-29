@@ -62,7 +62,16 @@ applies a ReLU before top-k, which handicaps it on sphere-shaped concepts, so th
 paper's baseline (absolute-TopK median R² {{abs_topk_r2_median}} isolated, {{abs_topk_sup}} superposed): it matches the
 BSF, because four signed atoms can span a sphere's 3-D subspace. The BSF advantage in our pre-stated rows therefore
 came from the weaker baseline, and our 32-sphere toy is too easy to test the paper's claim; the paper's toy has 128
-mixed factors (half 1-D, the rest circles, tori, Möbius strips, Swiss rolls, helices) and averages over them.
+mixed factors (half of them 1-D; the manifold types are circles, flat disks, spheres, tori, Möbius strips, Swiss rolls
+and helices, Fel et al. App. H) and averages over them. The audit row's earlier "partial" rested on median R² 1.0 vs
+0.999998, a float-precision difference; R² differences below 0.001 now count as ties, so with the rerun this post-hoc
+row reads fail: against the absolute-TopK baseline the BSF ties on isolated concepts and is ahead by only 0.03 R² on
+superposed inputs, far short of the 0.2 margin.
+
+Two further method deviations: our TopK SAE reconstructs a concept from the 4 atoms with the largest mean |code| (and
+the BSF from the block with the largest mean norm), while App. H matches the SAE to a concept by its best-fitting atoms
+and matches blocks by mask prediction; and the paper's InceptionV1 curve result uses a Grassmannian BSF block, whereas
+our toy trains only the vanilla BSF (and our InceptionV1 "block" is a PCA stand-in).
 
 **What we measured:**
 

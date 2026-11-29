@@ -2,9 +2,9 @@
 
 **An interactive, cited field guide to the mechanisms found inside neural networks.** It covers attention-head
 circuits, curved representation manifolds, interpretable neurons, sparse-autoencoder (SAE) features, steering vectors,
-attribution graphs and lenses. Wherever an open model exists, the data is **recomputed on open models with our own
-code**, and each recomputation is scored against criteria meant to be written down before it ran (an audit found
-exceptions; those rows are flagged post-hoc and not counted).
+attribution graphs and lenses. Wherever we can run the model (open, and small enough for an 8 GB GPU), the data is
+**recomputed with our own code**, and each recomputation is scored against criteria meant to be written down before it
+ran (audits found exceptions; those rows are flagged post-hoc and not counted).
 
 🌐 **Website:** https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/ · **Author:** Libor "Burny" Burian ·
 **Code:** MIT
@@ -17,20 +17,25 @@ exceptions; those rows are flagged post-hoc and not counted).
   and say honestly when a finding did not hold up.
 - **For experts.** Each 🟢 entry re-tests a paper's central claims on open models (GPT-2, Pythia, Qwen3/Qwen2.5,
   TransformerLens toy models, Othello-GPT, InceptionV1, FLUX VAE, models trained here). The tests use matched controls
-  (random heads/directions, shuffled labels, random-init models). Rows about rates and per-example means report Wilson
-  or bootstrap 95% CIs (about a third of all rows; single-number geometry rows mostly have none).
+  (random heads/directions, shuffled labels, random-init models). About a third of all rows report a 95% CI (Wilson for
+  rates, bootstrap for means and R²); many other rate, mean and R² rows still report point values only.
   Each claim gets a pass / partial / fail verdict against a criterion in
   [`reports/planned-runs.md`](reports/planned-runs.md). An adversarial methods review
   ([`reports/reviews/methods-review.md`](reports/reviews/methods-review.md)) found that some analyses were changed
   after results had been seen; those rows are marked **post-hoc**, shown with the reason, and excluded from the tally.
-  Confirmatory tests, written down and pushed before they ran, re-test the weakest rows with stronger controls,
+  Confirmatory tests, written down before they ran (and pushed before, except the J-lens one, pushed after its run),
+  re-test the weakest rows with stronger controls,
   fresh data or more seeds. An independent audit
   ([`reports/reviews/independent-audit-2026-11-28.md`](reports/reviews/independent-audit-2026-11-28.md)) re-checked
   every entry against its source paper. It fixed two code bugs (manifold-steering distance, J-lens layer indexing),
   re-ran the affected entries, and added post-hoc **audit rows** that redo a test the paper's way. Verdict cells show
-  the confirmatory re-test of the same claim and ⚠ notes where a verdict does not mean what it seems to.
-  Closed-model findings (Claude, Evo 2) are 🟠 interactive redraws/simulations built from the published numbers,
-  shown next to open-model replications by others. Everything is cited and deep-linked. Each entry has at most one
+  the confirmatory re-test of the same claim and ⚠ notes where a verdict does not mean what it seems to. A second
+  independent audit
+  ([`reports/reviews/independent-audit-2-2026-11-29.md`](reports/reviews/independent-audit-2-2026-11-29.md)) redid
+  every check without using the earlier reviews as evidence (see "Second independent audit" below).
+  Findings we could not recompute are 🟠 interactive redraws/simulations built from the published numbers, shown next to
+  open-model replications by others. These are closed Claude models, plus open models too large for an 8 GB GPU (Evo 2,
+  whose 7B version matches the analysed layer count; the 7–8B persona-vector models). Everything is cited and deep-linked. Each entry has at most one
   verbatim quote of 15 words or fewer, and everything else is paraphrased.
 
 **Motivation.** Interpretability results are scattered across blog posts, Distill articles, Transformer Circuits
@@ -51,8 +56,9 @@ single-lab. The atlas puts circuits *and* geometry in one place. It labels fidel
    counted, and with confirmatory re-tests (stronger controls, fresh data, more seeds) pre-registered after an
    adversarial review. Several of those re-tests turned earlier passes into negative or inconclusive results.
 3. Small-model tests that the literature lacks. Examples: Fourier/helix probes for addition across Pythia sizes,
-   counting manifolds in Qwen3-1.7B, emotion-vector geometry and steering in a 1.7B model, and Goodfire-style neuron
-   sparsification on Qwen3.
+   counting manifolds in Qwen3-1.7B, and emotion-vector geometry and steering in a 1.7B model. We also ran a
+   pre-registered re-test of Goodfire-style neuron sparsification on Qwen3-1.7B, where a community replication
+   (ericzhou12, KL ≈ 0.80) already exists.
 
 | Model Explorer: every finding on one general neural network | IOI: toggle head classes, real recomputed logit differences |
 |---|---|
@@ -70,74 +76,90 @@ per-entry reports for every claim):
 |---|---|---|---|---|
 | actadd | Adding a 'weddings' vector steers the topic | > 90% of completions with wedding words vs ~2% unsteered at the best layer, for a 'weddings' − ' ' vector (Turner et al. §4.1, Fig. 3) | wedding words in 0% [0, 14] of completions unsteered → 75% [55, 88] at c = 4 (random vector 0% [0, 14]); best 92% (n = 24 per cell from 3 prompts; Wilson 95% CIs assume independent completions) | ✅ pass |
 | attribution-graphs | Two-hop factual recall goes through an intermediate concept | Dallas → Texas → Austin path plus a direct shortcut (Claude 3.5 Haiku) | positive embedding → intermediate → answer path in 3/3 public Gemma-2-2B graphs (Dallas, Oakland, Shanghai) | ✅ pass (post-hoc: criteria written after three runs had moved this result from 0/3 to 3/3) · confirmatory re-test: ❌ fail |
-| belief-fractal | Belief states are linearly decodable from the final residual stream | Mess3: linear regression recovers the belief fractal (Fig. 5C; MSE ≈ 4e-4 before the final LayerNorm, Fig. S1) | held-out R² 0.975 (MSE 3.99e-03) after 30000 steps vs 0.932 at initialization | ❌ fail · ⚠ criterion near ceiling: the current token alone determines most of the belief, so the untrained network already decodes it well; the fail shows the test was insensitive, not that beliefs are absent |
+| belief-fractal | Belief states are linearly decodable from the final residual stream | Mess3: linear regression recovers the belief fractal (Fig. 5C; MSE ≈ 4e-4 before the final LayerNorm, Fig. S1) | held-out R² 0.975 (MSE 3.99e-03) after 30000 steps vs 0.932 at initialization | ❌ fail · ⚠ criterion unattainable: with the untrained control at R² 0.932, a pass needed R² ≥ 1.23 and a partial ≥ 1.13, above the maximum of 1 (second audit). The current token alone determines most of the belief, so the untrained network already decodes it well; the fail shows the test was insensitive, not that beliefs are absent |
 | block-sparse-featurizers | Blocks capture multi-dimensional concepts that single-direction SAEs fragment | per-block R²: BSF 0.93–0.97 vs TopK SAE ≈ 0.53 (toy, Fel et al. 2026) | median per-concept R²: BSF 1.00 vs TopK SAE 0.64 (32 sphere concepts in 3-D subspaces of d = 128) | ✅ pass · confirmatory re-test: ✅ pass · ⚠ undermined by the audit row: with the paper's absolute-TopK baseline (signed codes) the SAE matches the BSF on this toy, so the pass depended on our weaker ReLU-TopK baseline |
-| calculator-probes | Addition results are encoded on base-10 circles (T = 2, 5, 10, …) | Fourier probes peak at T ∈ {2, 5, 10, 20, 50, 100} in Llama-3.1-8B (Feucht et al.) | pythia-2.8b layer 21: top-8 periods 150, 149, 148, 147, 146, 145, 144, 143 (0 of the base-10 set); R²(T=10) 0.20 vs neighbours -0.01 | ❌ fail · confirmatory re-test: 🟡 partial · ⚠ periods longer than the range of a+b act as a monotone magnitude code and win a global ranking (amendment 2026-11-27), so this fail says little about base-10 peaks; see the confirmatory row |
-| calendar-circles | Days and months are arranged in cyclic order (GPT-2 small, layer 7) | circles for days, months, years in GPT-2 L7 (Fig. 1) | days order 1.00 (p = 0.0028); months 1.00 (p = 5e-08); random-word control significant in 2% of 40 sets (93-word pool); class-mean variance in 2 PCs: days 0.68, months 0.42 vs random-set 95th pct 0.47 (7 words), 0.33 (12 words) | ✅ pass |
+| calculator-probes | Addition results are encoded on base-10 circles (T = 2, 5, 10, …) | Fourier probes reliably recover T ∈ {2, 5, 10, 20, 50, 100} in Llama-3.1-8B (Feucht et al.; App. G.1: significant R² for T ≤ 20, a strong but more diffuse signal at 50 and 100) | pythia-2.8b layer 21: top-8 periods 150, 149, 148, 147, 146, 145, 144, 143 (0 of the base-10 set); R²(T=10) 0.20 vs neighbours -0.01 | ❌ fail · confirmatory re-test: 🟡 partial · ⚠ long periods vary smoothly over the range of a+b (2–198), so a monotone magnitude code fits them and they win a global ranking (amendment 2026-11-27); this fail says little about base-10 peaks; see the confirmatory row |
+| calendar-circles | Days and months are arranged in cyclic order (GPT-2 small, layer 7) | circles for days, months, years in GPT-2 L7 (Fig. 1) | days order 1.00 (p = 0.0028); months 1.00 (p = 5e-08); random-word control significant in 2.5% of 40 sets (93-word pool); class-mean variance in 2 PCs: days 0.68, months 0.42 vs random-set 95th pct 0.47 (7 words), 0.33 (12 words) | ✅ pass · ⚠ the cyclic-order score is 1.0 for any monotone angular order, open arcs included (PCA of an ordered, non-cyclic code gives such an arc), so this pass shows ordered angles, not a closed circle; see the circularity audit row |
 | colour-bicone | Solid colors occupy a 3-D subspace of the FLUX VAE latent | first three PCs explain essentially 100% of variance (Pach et al. 2026, §3.2) | top-3 PCs explain 96.14% over 400 colors (random-noise images: 60.1%) | ✅ pass |
-| copy-suppression | L10H7's OV circuit suppresses the token it attends to | 84.70% of tokens: diagonal among 10 most negative; 98.86% in bottom 5% (§3.1, all tokens) | 66.6% in top-10 most negative; 94.0% in bottom 5% (same ranking as the paper, 5000 token ids 300–5,299, effective embedding + mean position); other L10–11 heads: median 0.0% | ✅ pass |
-| curve-detectors | Curve neurons are tuned to one orientation | each curve detector responds to curves in a narrow orientation band (radial tuning curves) | median orientation selectivity 0.95 vs 0.10 for 20 random mixed3b neurons (difference 95% CI [0.75, 0.90]); 0.11 over the 18 responsive controls | ✅ pass |
+| copy-suppression | L10H7's OV circuit suppresses the token it attends to | 84.70% of tokens: diagonal among 10 most negative; 98.86% in bottom 5% (§3.1, all tokens) | 66.6% in top-10 most negative; 94.0% in bottom 5% (same ranking as the paper, 5000 token ids 300–5,299, effective embedding + mean position); other L10–11 heads: median 0.0% | ✅ pass · ⚠ the '> 5× the median other head' half is vacuous: the other heads' median is 0%, so it only requires > 0.5% |
+| curve-detectors | Curve neurons are tuned to one orientation | each curve detector responds to curves in a narrow orientation band (radial tuning curves) | median orientation selectivity 0.95 vs 0.10 for 20 random mixed3b neurons (difference 95% CI [0.75, 0.90]); 0.11 over the 18 responsive controls; controls scored with the better of the 360° and 180° (axial) harmonics, reported: 0.15 | ✅ pass |
 | emotions | The main axis of emotion space is valence | PC1 26% of variance; r = 0.81 with human valence (Claude Sonnet 4.5) | PC1 48% of variance; \|r\| = 0.94 [0.92, 0.96] with human valence (shuffled-label 95th pct 0.12); 71 emotions, 1651 stories | ✅ pass |
-| greater-than | GPT-2 small predicts years greater than the start year | probability difference 81.7% | PD = 90.2% [89.7, 90.7] over 1164 prompts | ✅ pass |
-| grokking | Generalization comes long after memorization (grokking) | train acc ~100% by ~1.4k epochs; test generalizes at ~10k (Fig. 2, wd=1, 30% split) | seed 0: train≥99% @ 200, test≥95% @ 7200; seed 1: train≥99% @ 200, test≥95% @ 6100; seed 2: train≥99% @ 200, test≥95% @ 13500 | ✅ pass |
+| greater-than | GPT-2 small predicts years greater than the start year | probability difference 81.7% | PD = 90.2% [89.7, 90.7] over 1164 prompts (CI over prompts; resampling the 97 start years instead: [88.6, 91.6]) | ✅ pass |
+| grokking | Generalization comes long after memorization (grokking) | train acc reaches ~100% early (Fig. 2); memorization phase ends ~1.4k epochs (§5.2); test generalizes after ~10k (§3); wd = 1, 30% split | seed 0: train≥99% @ 200, test≥95% @ 7200; seed 1: train≥99% @ 200, test≥95% @ 6100; seed 2: train≥99% @ 200, test≥95% @ 13500 | ✅ pass |
 | grokking-runs | Grokking replicates across seeds (companion project's 11 runs) | grokking with wd = 1 on a 30% split (Nanda et al. 2023: one mainline run analysed; grokking shown for 5 seeds, Fig. 2) | 11/11 seeds reach > 99% test accuracy; test-95% step ÷ train-99% step: median 57.2× (min 32.2×) | ✅ pass (post-hoc: descriptive row: no pre-stated criterion; companion results known in advance) |
-| induction-heads | A 2-layer attention-only model forms induction heads in layer 1 | Induction heads need ≥2 layers (Elhage et al. 2021); score defined by Olsson et al. 2022 | max layer-1 induction score 0.65 vs 0.030 at random init | ✅ pass |
-| ioi | GPT-2 small prefers the indirect object over the subject | mean logit diff 3.56; IO > S in 99.3% of prompts | 3.54 [3.37, 3.70] on 320 prompts; IO > S in 99.4% | ✅ pass |
+| induction-heads | A 2-layer attention-only model forms induction heads in layer 1 | Induction heads need ≥2 layers (Elhage et al. 2021); score defined by Olsson et al. 2022 | max layer-1 induction score 0.65 vs 0.031 at random init | ✅ pass |
+| ioi | GPT-2 small prefers the indirect object over the subject | mean logit diff 3.56; IO > S in 99.3% of prompts | 3.54 [3.37, 3.70] on 320 prompts; IO > S in 99.4% (CI over prompts, conditional on the 8 templates; template means 3.14–4.14) | ✅ pass |
 | jlens | The J-lens surfaces unspoken intermediate steps better than the logit lens | J-lens beats logit / tuned lens; intermediates (21, 42) become readable in middle layers (Claude) | best rank of the intermediate token at the last position: median 7 (J-lens) vs 9 (logit lens); top-10 for 3/3 vs 2/3 | ✅ pass (post-hoc: arithmetic case removed from the metric after its ranks had been seen) · confirmatory re-test: 🟡 partial |
 | linebreak-manifold | Character count since the last newline is linearly decodable | Haiku: probe R² 0.985 after layer 1; open models (T-Tech): Qwen3-8B 0.852 at L5, Gemma-2-9B 0.868 | Qwen3-1.7B: best held-out R² 0.747 at layer 6 (shuffled labels -0.005); GPT-2 small 0.759 | ✅ pass · confirmatory re-test: 🟡 partial · ⚠ layer chosen as the best on the test documents (optimistic); see the confirmatory row |
 | manifold-steering | Steering along the manifold stays on the behaviour manifold | weekdays, Llama-3.1-8B: E_BC 0.34 (manifold) vs 0.93 (linear) | Qwen3-1.7B layer 24: E_BC 0.029 [0.025, 0.034] (manifold) vs 0.049 [0.044, 0.056] (linear) over 112 paths from 28 source prompts (95% CIs over source prompts) | ✅ pass (post-hoc: layers 22–26 chosen after failing full-mode runs at layers 12–20) · confirmatory re-test: 🟡 partial |
 | neuron-basis | Most neuron activations can be zeroed per token with little damage | keep 320/4,096 (92.2% ablated): loss 1.886 → 1.940 (+2.9%), KL 0.140 (Qwen3.6-35B-A3B MoE); open Qwen3-1.7B replication: KL ≈ 0.80 | keep 480/6,144 (92.2% ablated): loss 3.030 → 4.112 (+35.7% [+34.1, +37.2], 95% CI over 48 sequences), KL 1.609; random-480 → 14.532 | 🟡 partial |
-| number-helix | Number embeddings are periodic with periods 2, 5, 10 | Fourier peaks at T = 2, 5, 10 in GPT-J (Kantamneni & Tegmark Fig. 2); 2, 2.5, 5, 10 (Zhou et al. 2024) | pythia-2.8b: strongest embedding periods 100, 50, 33.3, 2 | ❌ fail · ⚠ the pre-stated top-4 counts low-frequency periods (100, 50, 33) that the paper sets aside, and uses raw embeddings over 0-99 instead of the layer-0 output; see the audit re-analysis row |
+| number-helix | Number embeddings are periodic with periods 2, 5, 10 | Fourier peaks at T = 2, 5, 10 in GPT-J (Kantamneni & Tegmark Fig. 2); 2, 2.5, 5, 10 (Zhou et al. 2024) | pythia-2.8b: strongest embedding periods 100, 50, 33.3, 2 | ❌ fail · ⚠ the pre-stated top-4 counts low-frequency periods (100, 50, 33), which the paper treats with caution (§4.2), and uses raw embeddings over 0-99 instead of the layer-0 output; see the audit re-analysis row |
 | othello-gpt | Othello-GPT predicts legal moves | illegal top-1 rate 0.01% (Li et al.) | 0.07% illegal top-1 moves on 500 held-out synthetic games | ✅ pass |
 | refusal-direction | Ablating one direction removes refusal | directional ablation sharply lowers refusal on harmful prompts in 13 chat models (Arditi et al. Fig. 1) | refusal on 64 harmful test prompts: 86% [75, 92] → 0% [0, 6] (random direction: 84% [74, 91]; Wilson 95% CIs) | ✅ pass · ⚠ the selected direction would fail the paper's selection filter: ablating it shifts the harmless prompts' next-token distribution by KL ≈ 1.4–1.5 nats (the paper keeps only directions with KL ≤ 0.1; audit row), so refusal is removed with much larger side effects than in the paper |
-| sae-features | Adding an SAE feature's direction steers generation toward its concept (a bridge feature; Golden Gate analogue) | clamping the Golden Gate Bridge feature makes Claude 3 Sonnet obsessed with the bridge (Templeton et al. 2024) | GPT-2 small layer 8, feature #17608: completions mentioning the bridge 0% [0, 7] → 77% [63, 87] at α = 40 (random direction 0% [0, 7]); 'Golden Gate' or 'San Francisco' named in 0% [0, 7] (n = 48 per cell; Wilson 95% CIs) | ✅ pass (post-hoc: feature-selection rule changed twice after smoke tests that showed steering outcomes) · ⚠ the on-topic count includes generic 'bridge' mentions; no completion names the Golden Gate or San Francisco |
+| sae-features | Adding an SAE feature's direction steers generation toward its concept (a bridge feature; Golden Gate analogue) | clamping the Golden Gate Bridge feature makes Claude 3 Sonnet obsessed with the bridge (Templeton et al. 2024) | GPT-2 small layer 8, feature #17608: completions mentioning the bridge 0% [0, 7] → 77% [63, 87] at α = 40 (random direction 0% [0, 7]); 'Golden Gate' or 'San Francisco' named in 0% [0, 7] (n = 48 per cell from 3 prompts; Wilson 95% CIs assume independent completions, so they are too narrow) | ✅ pass (post-hoc: feature-selection rule changed twice after smoke tests that showed steering outcomes) · ⚠ the on-topic count includes generic 'bridge' mentions; no completion names the Golden Gate or San Francisco |
 | sae-manifolds | Subspace capture has a sparsity sweet spot | restricted R² (k_i atoms reconstruct each manifold from superposed codes) peaks near k = 4 (Bhalla et al. 2026, Fig. 4A) | mean restricted R² peaks at k = 6 (0.53; 0.42 at k = 3, 0.48 at k = 25); regime label 'capture' for up to 100% of 48 manifolds | ✅ pass (post-hoc: metric switched to restricted R² after a full run whose log showed its peak) · confirmatory re-test: ✅ pass |
 | stories-in-space | The model's running emotional reading is linearly decodable | ridge probes predict per-sentence emotion ratings (RMSE 0.09) from layer-9 activations (Llama-3.1-8B-Instruct) | held-out-story R² 0.54 at layer 23 (1681 prefixes from 160 stories) | ✅ pass · confirmatory re-test: 🟡 partial · ⚠ layer chosen as the best on the test stories (optimistic); see the confirmatory row |
 | world-model | The world model's latents encode the car's state | linear probes on the single-frame encoder latent: position R² ≈ 0.95, velocity ≈ 0.90 (Wurgaft et al. App. B.1) | position R² 1.00, velocity 0.06 (untrained encoder: position 0.97) | ❌ fail · ⚠ the fail comes from the pre-stated control: an untrained encoder already decodes position (the car is a visible blob). Velocity, not part of the criterion, is near zero on our single-frame latent, while the paper reports R² ≈ 0.90 from its single-frame latent (Wurgaft et al. App. B.1): unexplained |
 <!-- /table:headlines -->
 
-Scoreboard of all pre-stated claims:
+Scoreboard of all pre-stated verdict rows (a claim and its confirmatory re-test are separate rows; the line under the
+table gives the number of distinct claims):
 
 <!-- table:scoreboard -->
-| Entry | Models | Pre-stated claims | ✅ pass | 🟡 partial | ❌ fail | Post-hoc rows (not counted) | Runtime (s) | Generated (UTC) |
+| Entry | Models | Pre-stated verdict rows | ✅ pass | 🟡 partial | ❌ fail | Post-hoc rows (not counted) | Runtime (s) | Generated (UTC) |
 |---|---|---|---|---|---|---|---|---|
-| [actadd](reports/experiments/actadd/experiment.md) | gpt2-xl | 2 | 1 | 0 | 1 | 0 | 455 | 2026-11-29 03:20 UTC |
-| [attribution-graphs](reports/experiments/attribution-graphs/experiment.md) | gemma-2-2b (Neuronpedia public graphs) | 2 | 1 | 0 | 1 | 2 | 78 | 2026-11-29 02:56 UTC |
+| [actadd](reports/experiments/actadd/experiment.md) | gpt2-xl | 2 | 1 | 0 | 1 | 0 | 512 | 2026-11-29 18:11 UTC |
+| [attribution-graphs](reports/experiments/attribution-graphs/experiment.md) | gemma-2-2b (Neuronpedia public graphs) | 2 | 1 | 0 | 1 | 2 | 73 | 2026-11-29 18:45 UTC |
 | [belief-fractal](reports/experiments/belief-fractal/experiment.md) | 4-layer transformer (trained here) | 2 | 1 | 0 | 1 | 0 | 1463 | 2026-11-27 22:17 UTC |
-| [block-sparse-featurizers](reports/experiments/block-sparse-featurizers/experiment.md) | BSF / TopK SAE (trained here), InceptionV1 | 4 | 3 | 0 | 1 | 2 | 167 | 2026-11-29 02:47 UTC |
+| [block-sparse-featurizers](reports/experiments/block-sparse-featurizers/experiment.md) | BSF / TopK SAE (trained here), InceptionV1 | 4 | 3 | 0 | 1 | 2 | 176 | 2026-11-29 17:57 UTC |
 | [calculator-probes](reports/experiments/calculator-probes/experiment.md) | EleutherAI/pythia-410m, EleutherAI/pythia-1.4b, EleutherAI/pythia-2.8b | 2 | 0 | 1 | 1 | 1 | 867 | 2026-11-28 06:30 UTC |
-| [calendar-circles](reports/experiments/calendar-circles/experiment.md) | gpt2, Qwen/Qwen3-1.7B | 2 | 2 | 0 | 0 | 1 | 492 | 2026-11-29 03:48 UTC |
-| [colour-bicone](reports/experiments/colour-bicone/experiment.md) | diffusers/FLUX.1-vae (VAE) | 3 | 3 | 0 | 0 | 1 | 17 | 2026-11-29 02:44 UTC |
-| [copy-suppression](reports/experiments/copy-suppression/experiment.md) | gpt2 | 4 | 3 | 1 | 0 | 1 | 50 | 2026-11-29 02:40 UTC |
-| [curve-detectors](reports/experiments/curve-detectors/experiment.md) | InceptionV1 (Lucid weights via Lucent) | 3 | 3 | 0 | 0 | 0 | 205 | 2026-11-28 05:46 UTC |
-| [emotions](reports/experiments/emotions/experiment.md) | Qwen/Qwen3-1.7B | 5 | 2 | 1 | 2 | 0 | 539 | 2026-11-28 06:45 UTC |
-| [greater-than](reports/experiments/greater-than/experiment.md) | gpt2 | 3 | 3 | 0 | 0 | 1 | 52 | 2026-11-29 02:43 UTC |
+| [calendar-circles](reports/experiments/calendar-circles/experiment.md) | gpt2, Qwen/Qwen3-1.7B | 2 | 2 | 0 | 0 | 2 | 577 | 2026-11-29 19:15 UTC |
+| [colour-bicone](reports/experiments/colour-bicone/experiment.md) | diffusers/FLUX.1-vae (VAE) | 3 | 3 | 0 | 0 | 1 | 16 | 2026-11-29 17:54 UTC |
+| [copy-suppression](reports/experiments/copy-suppression/experiment.md) | gpt2 | 4 | 3 | 1 | 0 | 1 | 6 | 2026-11-29 17:27 UTC |
+| [curve-detectors](reports/experiments/curve-detectors/experiment.md) | InceptionV1 (Lucid weights via Lucent) | 3 | 3 | 0 | 0 | 0 | 263 | 2026-11-29 17:34 UTC |
+| [emotions](reports/experiments/emotions/experiment.md) | Qwen/Qwen3-1.7B | 5 | 2 | 1 | 2 | 0 | 2711 | 2026-11-29 18:57 UTC |
+| [greater-than](reports/experiments/greater-than/experiment.md) | gpt2 | 3 | 3 | 0 | 0 | 1 | 56 | 2026-11-29 17:27 UTC |
 | [grokking](reports/experiments/grokking/experiment.md) | 1L transformer (trained here) | 5 | 5 | 0 | 0 | 0 | 1585 | 2026-11-27 18:23 UTC |
 | [grokking-runs](reports/experiments/grokking-runs/experiment.md) | BurnyCoder/grokking-modular-addition-runs | 0 | 0 | 0 | 0 | 5 | 26 | 2026-11-29 02:57 UTC |
-| [induction-heads](reports/experiments/induction-heads/experiment.md) | attn-only-2l, gpt2, EleutherAI/pythia-160m | 4 | 4 | 0 | 0 | 0 | 341 | 2026-11-28 05:42 UTC |
-| [ioi](reports/experiments/ioi/experiment.md) | gpt2 | 6 | 6 | 0 | 0 | 0 | 116 | 2026-11-29 02:42 UTC |
-| [jlens](reports/experiments/jlens/experiment.md) | Qwen/Qwen3-1.7B, neuronpedia/jacobian-lens | 2 | 0 | 2 | 0 | 3 | 115 | 2026-11-29 02:55 UTC |
+| [induction-heads](reports/experiments/induction-heads/experiment.md) | attn-only-2l, gpt2, EleutherAI/pythia-160m | 4 | 4 | 0 | 0 | 0 | 381 | 2026-11-29 17:24 UTC |
+| [ioi](reports/experiments/ioi/experiment.md) | gpt2 | 6 | 6 | 0 | 0 | 0 | 134 | 2026-11-29 17:26 UTC |
+| [jlens](reports/experiments/jlens/experiment.md) | Qwen/Qwen3-1.7B, neuronpedia/jacobian-lens | 2 | 0 | 2 | 0 | 3 | 289 | 2026-11-29 19:02 UTC |
 | [linebreak-manifold](reports/experiments/linebreak-manifold/experiment.md) | Qwen/Qwen3-1.7B, gpt2 | 6 | 2 | 2 | 2 | 0 | 607 | 2026-11-28 07:42 UTC |
 | [manifold-steering](reports/experiments/manifold-steering/experiment.md) | Qwen/Qwen3-1.7B | 1 | 0 | 1 | 0 | 3 | 1126 | 2026-11-29 03:39 UTC |
-| [neuron-basis](reports/experiments/neuron-basis/experiment.md) | Qwen/Qwen3-1.7B | 3 | 1 | 1 | 1 | 1 | 225 | 2026-11-29 02:50 UTC |
-| [number-helix](reports/experiments/number-helix/experiment.md) | EleutherAI/pythia-160m, EleutherAI/pythia-410m, EleutherAI/pythia-1b, EleutherAI/pythia-1.4b, EleutherAI/pythia-2.8b | 4 | 1 | 2 | 1 | 1 | 561 | 2026-11-29 03:57 UTC |
-| [othello-gpt](reports/experiments/othello-gpt/experiment.md) | othello-gpt | 3 | 3 | 0 | 0 | 0 | 113 | 2026-11-28 05:50 UTC |
+| [neuron-basis](reports/experiments/neuron-basis/experiment.md) | Qwen/Qwen3-1.7B | 3 | 1 | 1 | 1 | 1 | 255 | 2026-11-29 18:03 UTC |
+| [number-helix](reports/experiments/number-helix/experiment.md) | EleutherAI/pythia-160m, EleutherAI/pythia-410m, EleutherAI/pythia-1b, EleutherAI/pythia-1.4b, EleutherAI/pythia-2.8b | 4 | 1 | 2 | 1 | 1 | 621 | 2026-11-29 17:54 UTC |
+| [othello-gpt](reports/experiments/othello-gpt/experiment.md) | othello-gpt | 3 | 3 | 0 | 0 | 0 | 137 | 2026-11-29 17:30 UTC |
 | [refusal-direction](reports/experiments/refusal-direction/experiment.md) | Qwen/Qwen2.5-1.5B-Instruct | 3 | 3 | 0 | 0 | 2 | 164 | 2026-11-29 02:53 UTC |
-| [sae-features](reports/experiments/sae-features/experiment.md) | gpt2, gpt2-small-res-jb SAE | 0 | 0 | 0 | 0 | 2 | 161 | 2026-11-28 06:48 UTC |
+| [sae-features](reports/experiments/sae-features/experiment.md) | gpt2, gpt2-small-res-jb SAE | 0 | 0 | 0 | 0 | 2 | 201 | 2026-11-29 19:05 UTC |
 | [sae-manifolds](reports/experiments/sae-manifolds/experiment.md) | TopK SAEs on synthetic manifolds (trained here) | 2 | 1 | 0 | 1 | 2 | 1434 | 2026-11-28 07:32 UTC |
 | [stories-in-space](reports/experiments/stories-in-space/experiment.md) | Qwen/Qwen2.5-1.5B-Instruct, SimpleStories | 3 | 1 | 1 | 1 | 1 | 767 | 2026-11-28 07:55 UTC |
 | [world-model](reports/experiments/world-model/experiment.md) | mountain-car world model (trained here) | 2 | 1 | 0 | 1 | 1 | 1113 | 2026-11-28 06:15 UTC |
-| **Total (26 entries)** | | **76** | **50** | **12** | **14** | **30** | | |
+| **Total (26 entries)** | | **76** | **50** | **12** | **14** | **31** | | |
+
+9 of the 76 counted rows are claims that a counted confirmatory row re-tests, and 2 more have a counted confirmatory control of a related claim, so the counts cover 67 distinct claims (65 if those controls are read as re-tests).
 <!-- /table:scoreboard -->
 
 **In plainer language: what held up and what did not.** The tables above are generated from `results/`; this summary
-is qualitative and links each point to an entry report. Two reviews shaped it.
+is qualitative and links each point to an entry report. A review and two audits shaped it.
 - An adversarial methods review ([`reports/reviews/methods-review.md`](reports/reviews/methods-review.md)) led to
-  fixes and to **confirmatory tests**, which were written down and pushed before they ran
+  fixes and to **confirmatory tests**, which were written down before they ran (all pushed before, except the J-lens
+  test, committed before but pushed after its run)
   ([`reports/planned-runs.md`](reports/planned-runs.md#review-follow-ups-new-pre-stated-tests-and-control-fixes-added-2026-11-28-043859-utc-in-commit-3090314-before-running)).
 - An independent audit ([`reports/reviews/independent-audit-2026-11-28.md`](reports/reviews/independent-audit-2026-11-28.md))
   found two code bugs, re-ran the affected entries and added **audit rows**. Audit rows are paper-faithful re-analyses:
   pre-stated, but post-hoc and not counted.
+- A second independent audit
+  ([`reports/reviews/independent-audit-2-2026-11-29.md`](reports/reviews/independent-audit-2-2026-11-29.md)) redid every
+  check without using the earlier reviews as evidence. No pre-stated verdict changed. It found:
+  - verdict logic that departed from the pre-stated text (fixed);
+  - an Othello error metric on half the papers' scale;
+  - a truncated SAE-features background;
+  - a calendar test that cannot tell a circle from an ordered arc (new audit row);
+  - non-specific or uninformative controls (copy suppression, Othello);
+  - clustered CIs (IOI, greater-than);
+  - about 70 factual corrections about the sources.
+
+  The affected entries were rerun from a clean, pushed tree.
 
 In the tables, a verdict cell also shows the confirmatory re-test of the same claim and a ⚠ note when a verdict does not
 mean what it seems to (a pass undercut by a control, or a fail from a test that could not detect the effect).
@@ -147,16 +169,20 @@ mean what it seems to (a pass undercut by a control, or a fail from a test that 
     code-level cross-check), Othello-GPT and curve detectors.
   - IOI's baseline logit difference and IO-win rate land within sampling error of the paper's. Its circuit is somewhat
     more faithful than reported (93–95% vs 87%), also with the paper's (head, position) node definition (confirmatory
-    test). Greater-than faithfulness keeps all MLPs clean, so it is an upper bound.
+    test). Greater-than faithfulness keeps all MLPs clean, so it is lenient and likely overestimates faithfulness
+    (patching effects are not monotone, so it is not a guaranteed upper bound).
   - Computed exactly as the paper's code does, over the full vocabulary, copy suppression's OV statistic is 84.0% vs the
     published 84.70% (audit row). Against a strict control token, though, L10H7 singles out the exact copy only in some
     prompts (confirmatory test partial).
-  - The "random-init" controls of induction heads and Othello-GPT were all-zero networks until the review (a
-    TransformerLens default). Properly initialised, the Othello control rises to about 72% probe accuracy, and both
+  - The "random-init" controls of induction heads and Othello-GPT were uninitialised networks that behaved as all-zero
+    until the review (TransformerLens loads pretrained configs with `init_weights=False`). Properly initialised, the Othello control rises to about 72% probe accuracy, and both
     claims still pass.
 - **Geometry: some replicates, several passes turned out to be uninformative.**
   - Replicates:
-    - day/month circles in GPT-2, now against a 93-word random control and with exact p-values;
+    - day/month order in GPT-2, now against a 93-word random control and with exact p-values. The pre-stated score cannot
+      tell a circle from an ordered arc. A post-hoc second-audit row finds the day code consistent with a closed circle
+      (wrap gap 1.5× the median gap, against about 3× for ordered word sets such as number words, ordinals and digits;
+      no null or CI). Months are not decided by that test (partial);
     - an SAE sparsity optimum at k = 6, small but reproducible over held-out seeds
       ([SAE manifolds](reports/experiments/sae-manifolds/experiment.md));
     - the FLUX VAE's colour bicone, which a random-init VAE lacks. But PCA of the raw RGB values already has the same
@@ -173,18 +199,21 @@ mean what it seems to (a pass undercut by a control, or a fail from a test that 
     [stories](reports/experiments/stories-in-space/experiment.md) decodability (above a bag-of-words baseline).
 - **Small models and arithmetic.**
   - Done the way Kantamneni & Tegmark do it (layer-0 output over 0–360, high-frequency band), the number spectrum peaks
-    at periods 5, 10 and 2 in every Pythia model (audit row). Our pre-stated top-4 test had failed only because it
-    counted the low-frequency magnitude trend the paper sets aside.
+    at periods 5, 10 and 2 in every Pythia model (audit row; it uses 361 integers, while the paper's matrix has 360).
+    Our pre-stated top-4 test had failed only because it counted the low-frequency magnitude trend that the paper
+    treats with caution.
   - In Pythia-2.8B, patching the number helix recovers most of a layer's effect on addition at early layers, far more
     than a random 9-D subspace but no more than the top-9 PCA directions
     ([number helix](reports/experiments/number-helix/experiment.md)).
-  - Fourier probes show parity and a weak mod-10 signal, and the leak-free split cuts the mod-10 signal by more than half
+  - Fourier probes show parity and a weak mod-10 signal. On the leak-free split, which also changes the random
+    partition, the mod-10 signal is less than half as strong
     ([geometric calculator](reports/experiments/calculator-probes/experiment.md)).
 - **Steering and directions.**
   - [Refusal](reports/experiments/refusal-direction/experiment.md): the refusal direction switches refusal off and on;
     random and label-shuffled directions leave refusal near baseline; the result holds with the paper's hook placement
-    (audit row). But the selected direction would fail the paper's own selection filter (it shifts harmless outputs by
-    KL ≈ 1.5 nats vs the paper's 0.1), so the side effects are larger than reported.
+    (audit row). But the selected direction would fail the paper's own selection filter: it shifts harmless outputs by
+    KL ≈ 1.4–1.5 nats, far above the paper's KL ≤ 0.1 cut-off, so its side effects are larger than the paper's selected
+    directions allow. Our prompts also carry Qwen's default system prompt, which the paper's template omits.
   - [ActAdd](reports/experiments/actadd/experiment.md): the weddings vector steers GPT-2 XL's topic.
   - [SAE features](reports/experiments/sae-features/experiment.md): SAE feature steering works, but the "Golden Gate"
     feature in GPT-2 is a generic bridge feature, and none of 48 steered completions names the Golden Gate (post-hoc).
@@ -200,15 +229,17 @@ mean what it seems to (a pass undercut by a control, or a fail from a test that 
     the logit lens on 24 fresh prompts is small and not significant (partial).
 - **What did not replicate here (negative results, kept on the site).**
   - [ActAdd](reports/experiments/actadd/experiment.md): the Love − Hate vector does not shift measured sentiment.
-  - [Emotions](reports/experiments/emotions/experiment.md): valence replicates strongly, but there is no arousal axis
+  - [Emotions](reports/experiments/emotions/experiment.md): valence replicates strongly, but PC2 does not track arousal
     and steering (weaker than the paper's) does not move preferences. The "danger" signal in the Tylenol sweep also
-    rises when the substance is sugar (about 70% as much, not significantly different; confirmatory test partial).
+    rises when the substance is sugar (about 70% as much; confirmatory test partial). Whether Tylenol beats sugar
+    depends on the test: the pre-stated null (p ≈ 0.10) tests "no dose trend", and two post-hoc tests of equal slopes
+    disagree.
   - [Stories in space](reports/experiments/stories-in-space/experiment.md): behaviour and activation geometry agree only
     weakly at the prefix level. That test is much stricter than the paper's 15-pair centroid correlation, so it does not
     contradict it.
   - [Linebreak manifold](reports/experiments/linebreak-manifold/experiment.md): our counting curve is far less compact
-    than Claude's. The open T-Tech replication (fixed line width) finds it compact, so this fail may come from our
-    mixed-width data.
+    than Claude's. The open T-Tech replication (fixed line width) finds it compact. But the paper's own data also mixed
+    line widths (15–150 characters) and still found 6 PCs = 95%, so width mixing alone does not explain the gap.
   - [SAE manifolds](reports/experiments/sae-manifolds/experiment.md): dilution at large k reproduces; shattering at small
     k does not appear under our simplified regime label, which does not test the paper's claim.
   - [Belief fractal](reports/experiments/belief-fractal/experiment.md) and
@@ -217,18 +248,25 @@ mean what it seems to (a pass undercut by a control, or a fail from a test that 
     criterion was near its ceiling, not that beliefs are absent.
   - [Neuron basis](reports/experiments/neuron-basis/experiment.md): zeroing 92% of all neurons hurts the dense Qwen3
     much more than Goodfire's MoE. At their matched overall sparsity (they keep a dense shared expert) the cost falls to
-    +7% (audit row). The gate-open share of the top cells matches Goodfire's for comparably large cell sets.
+    +7% (audit row). The pre-stated gate-open test fails, but it used the top 1% of cells (about 880,000 per sequence,
+    ~110× Goodfire's largest set). At Goodfire's set sizes (top 100 / 800 / 8,000 per sequence) the gate-open shares are
+    99% / 97% / 90%, at least as high as the shares Goodfire report for those sizes (reported, second audit). That is
+    consistent with the set size explaining the fail, though the attribution method (gradient × activation vs RelP)
+    and the model (dense vs MoE) also differ.
 - **Method changes and their status.**
   - Fixes of demonstrable bugs (tokenization traps, attention-sink outliers, leakage, memory, and the audit's E_BC and
     J-lens bugs) are dated amendments in [`reports/planned-runs.md`](reports/planned-runs.md).
   - Changes made after results for a claim had been seen are listed in its post-review section and flagged post-hoc
     everywhere.
-  - Confirmatory rows (claim text "Confirmatory: …") were pre-stated and pushed before they ran, and count in the tally.
+  - Confirmatory rows (claim text "Confirmatory: …") were pre-stated before they ran (the J-lens one was pushed only after
+    its run), and count in the tally.
   - Lessons are in [`reports/experiments/learnings.md`](reports/experiments/learnings.md).
 
 ## All entries
 
-Data badges: 🟢 recomputed here · 🔵 open replication (by others, re-rendered) · 🟠 redrawn from a closed-model paper.
+Data badges: 🟢 recomputed here · 🔵 open replication: a closed-model finding re-tested on an open model, by us (linebreak,
+emotions, J-lens) or by others and re-rendered (public Neuronpedia graphs) · 🟠 redrawn from a paper (closed models, or
+open models too large for an 8 GB GPU).
 
 <!-- table:catalogue -->
 | Entry | Category | Models | Data | Evidence |
@@ -417,7 +455,19 @@ results to `results/`, site data to `site/public/data/`.
 - [x] Independent audit of every entry, redraw, review and page against the source papers and `results/`, with two
       bug fixes, nine paper-faithful audit rows and about 80 text and citation corrections
       ([`reports/reviews/independent-audit-2026-11-28.md`](reports/reviews/independent-audit-2026-11-28.md)).
-- [ ] Open from the audit:
+- [x] Second independent audit (2026-11-29): code-vs-criterion check of every verdict row, eight source-level audits,
+      verdict-logic fixes, metric and control fixes, reported additions, a circularity audit row, about 70 text and
+      citation corrections ([`reports/reviews/independent-audit-2-2026-11-29.md`](reports/reviews/independent-audit-2-2026-11-29.md)).
+- [ ] Open from the second audit:
+  - a discriminating copy-suppression control in the pre-stated row (the direct effect is negative on most control
+    tokens);
+  - an Othello control that can move predictions (e.g. a random probe-like direction) and an intervention layer chosen
+    on validation games;
+  - unit tests for the untested hand-written metrics (J-lens readout, OV ranking, hue measure, isometry, selectivity,
+    PD, quadrants);
+  - Qwen's chat template without the default system prompt for the refusal entry;
+  - IOI and greater-than CIs clustered by template / noun in the verdict rows.
+- [ ] Open from the first audit:
   - resolve the Pythia-160M step-143,000 repeated-token loss anomaly;
   - the stories-in-space centroid analysis the paper used, with style-stratified stories;
   - linebreak compactness at a fixed line width (as T-Tech);

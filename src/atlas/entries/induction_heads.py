@@ -205,6 +205,10 @@ def pythia_phase_change(ctx) -> dict:
                 "icl": icl,
                 "rep_loss_first": rep_loss[:, :L].mean().item(),
                 "rep_loss_second": rep_loss[:, L + 1 :].mean().item(),
+                # Std of the logits on the random repeated-token batch. Second independent audit (2026-11-29): it grows
+                # from ~2.5 (step 80k) to ~130 (step 143k), which explains the late checkpoints' large repeated-token
+                # loss while natural-text loss and the induction score stay normal.
+                "rep_logit_std": out.logits.float().std().item(),
             }
         )
         log.info("pythia-160m step %6d: max induction %.3f (L%d H%d), ICL %.3f", step, rows[-1]["max_induction"], *rows[-1]["top_head"], icl)
@@ -244,6 +248,12 @@ def compute(ctx) -> None:
         "pythia_jump_hi_B": jump_hi,
         "pythia_final_ind": rows[-1]["max_induction"],
         "pythia_init_ind": rows[0]["max_induction"],
+        # Late-training logit scale on random tokens (second independent audit): the step before the last in the list
+        # vs the final checkpoint, with the final checkpoint's repeated-token loss on the first half.
+        "pythia_logit_std_prev": rows[-2]["rep_logit_std"],
+        "pythia_logit_std_prev_step": rows[-2]["step"],
+        "pythia_logit_std_final": rows[-1]["rep_logit_std"],
+        "pythia_rep_loss_first_final": rows[-1]["rep_loss_first"],
     }
     repl = [
         verdict_row(
@@ -264,9 +274,10 @@ def compute(ctx) -> None:
             > 3 * max(ab["ablate random L1 heads (control)"][0] - ab["clean"][0], 1e-3),
         ),
         verdict_row(
-            "Induction requires a previous-token head (K-composition)",
-            "Induction head keys read a previous-token head's output (Elhage et al. 2021)",
-            f"ablating prev-token head 0.{a2['prev_head']} raises repeat loss to {ab['ablate prev-token head'][0]:.2f} nats",
+            "Induction requires a previous-token head (composition type not isolated)",
+            "Induction head keys read a previous-token head's output (K-composition; Elhage et al. 2021)",
+            f"zero-ablating prev-token head 0.{a2['prev_head']} (its output removed from every layer-1 query, key and value) raises repeat "
+            f"loss to {ab['ablate prev-token head'][0]:.2f} nats; this shows the dependence, not that it runs through the keys",
             "ablation raises repeat loss by > 1 nat",
             (ab["ablate prev-token head"][0] - ab["clean"][0]) > 1,
         ),

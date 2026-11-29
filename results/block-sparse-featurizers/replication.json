@@ -5,8 +5,8 @@
   "ours": "median per-concept R\u00b2: BSF 1.00 vs TopK SAE 0.64 (32 sphere concepts in 3-D subspaces of d = 128)",
   "criterion": "BSF median \u2265 0.8 and \u2265 0.2 above the SAE",
   "verdict": "pass",
-  "retest": "pass",
-  "note": "undermined by the audit row: with the paper's absolute-TopK baseline (signed codes) the SAE matches the BSF on this toy, so the pass depended on our weaker ReLU-TopK baseline"
+  "note": "undermined by the audit row: with the paper's absolute-TopK baseline (signed codes) the SAE matches the BSF on this toy, so the pass depended on our weaker ReLU-TopK baseline",
+  "retest": "pass"
  },
  {
   "claim": "InceptionV1 curve responses form an orientation ring described by a few harmonics",
@@ -45,7 +45,7 @@
   "published": "per-block R\u00b2: BSF 0.93\u20130.97 vs TopK SAE \u2248 0.53; baseline = absolute-TopK (b = 1 vanilla BSF, Fel et al. App. H)",
   "ours": "median per-concept R\u00b2, isolated / superposed (mean over 3 seeds): BSF 1.00 / 1.00 vs absolute-TopK SAE 1.00 / 0.97 (ReLU-TopK, pre-stated rows: 0.64 / 0.45)",
   "criterion": "BSF \u2265 0.8 and \u2265 abs-TopK + 0.2 on both evaluations (pre-stated 2026-11-29, audit re-analysis)",
-  "verdict": "partial",
+  "verdict": "fail",
   "post_hoc": "audit re-analysis (2026-11-29): paper-faithful variant written after the original results were seen"
  }
 ]

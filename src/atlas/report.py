@@ -16,14 +16,22 @@ import os
 import re
 from pathlib import Path
 
+from . import verdict_diff as vd
 from .common.env import RESULTS, ROOT
-from .verdict_diff import table as verdict_changes  # rows changed since the commit before the audit (needs git)
+from .common.post_hoc import RETESTS
+from .verdict_diff import table as verdict_changes  # rows changed between two revisions (needs git)
 
 EXPERIMENTS = ROOT / "reports" / "experiments"
+REVIEWS = ROOT / "reports" / "reviews"
 # Files whose `scoreboard` table lists every recomputed entry.
 SCOREBOARD_FILES = [ROOT / "README.md", EXPERIMENTS / "experiments.md"]
-# The independent audit's report: its `audit` table lists every "Audit:" re-analysis row (generated, never hand-typed).
-AUDIT_FILE = ROOT / "reports" / "reviews" / "independent-audit-2026-11-28.md"
+# Each independent audit's report and the revisions its generated tables compare (`audit`: the "Audit:" rows it added;
+# `audit-changes`: the rows it changed). `end` is the audit's merge commit, or None while it is open (working tree).
+# A finished audit's tables are read at its end revision, so later reruns never rewrite its record.
+AUDITS = [
+    {"file": REVIEWS / "independent-audit-2026-11-28.md", "base": vd.AUDIT_BASE, "end": vd.AUDIT_END, "renamed": vd.RENAMED},
+    {"file": REVIEWS / "independent-audit-2-2026-11-29.md", "base": vd.AUDIT2_BASE, "end": vd.AUDIT2_END, "renamed": vd.RENAMED_2},
+]
 VERDICT_ICON = {"pass": "✅ pass", "partial": "🟡 partial", "fail": "❌ fail", "n/a": "n/a"}
 
 
@@ -53,9 +61,9 @@ def scoreboard_table(res: dict[str, dict], from_dir: Path = ROOT) -> str:
 
     Links are written relative to ``from_dir`` (the directory of the file the table goes into).
     """
-    lines = ["| Entry | Models | Pre-stated claims | ✅ pass | 🟡 partial | ❌ fail | Post-hoc rows (not counted) | Runtime (s) | Generated (UTC) |",
+    lines = ["| Entry | Models | Pre-stated verdict rows | ✅ pass | 🟡 partial | ❌ fail | Post-hoc rows (not counted) | Runtime (s) | Generated (UTC) |",
              "|---|---|---|---|---|---|---|---|---|"]
-    totals = {"pass": 0, "partial": 0, "fail": 0, "claims": 0, "post_hoc": 0}
+    totals = {"pass": 0, "partial": 0, "fail": 0, "claims": 0, "post_hoc": 0, "retested": 0, "controlled": 0}
     for slug, r in res.items():
         # Post-hoc rows (analysis chosen after seeing results for that claim) are listed but never counted.
         pre = [row for row in r["replication"] if not row.get("post_hoc")]
@@ -66,6 +74,14 @@ def scoreboard_table(res: dict[str, dict], from_dir: Path = ROOT) -> str:
             totals[k] += v
         totals["claims"] += len(verdicts)
         totals["post_hoc"] += n_post
+        # Counted rows linked to a counted confirmatory row (common/post_hoc.py RETESTS; second independent audit): a
+        # "Confirmatory:" row re-tests the same claim, so that claim appears twice in the counts; a "Confirmatory control:"
+        # row is a control of a related claim. The column used to say "claims".
+        for prefix, conf in RETESTS.get(slug, {}).items():
+            src = next((row for row in pre if row.get("claim", "").startswith(prefix)), None)
+            tgt = next((row for row in pre if row.get("claim", "").startswith(conf)), None)
+            if src is not None and tgt is not None:
+                totals["controlled" if conf.startswith("Confirmatory control") else "retested"] += 1
         meta = r["meta"]
         runtime = meta.get("runtime_s")
         link = Path(os.path.relpath(EXPERIMENTS / slug / "experiment.md", from_dir)).as_posix()
@@ -76,6 +92,11 @@ def scoreboard_table(res: dict[str, dict], from_dir: Path = ROOT) -> str:
         )
     lines.append(f"| **Total ({len(res)} entries)** | | **{totals['claims']}** | **{totals['pass']}** | "
                  f"**{totals['partial']}** | **{totals['fail']}** | **{totals['post_hoc']}** | | |")
+    lines.append("")
+    distinct = totals["claims"] - totals["retested"]
+    lines.append(f"{totals['retested']} of the {totals['claims']} counted rows are claims that a counted confirmatory row re-tests, and "
+                 f"{totals['controlled']} more have a counted confirmatory control of a related claim, so the counts cover {distinct} "
+                 f"distinct claims ({distinct - totals['controlled']} if those controls are read as re-tests).")
     return "\n".join(lines)
 
 
@@ -109,15 +130,19 @@ FIDELITY_ICON = {"recomputed": "🟢 recomputed", "replicated": "🔵 open repli
 SITE_URL = "https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/"
 
 
-def audit_table(res: dict[str, dict]) -> str:
-    """Every paper-faithful audit re-analysis row (claim starts with "Audit:"), one per line. Audit rows are post-hoc
-    and never counted."""
+def audit_table(base: str, end: str | None = None) -> str:
+    """The paper-faithful re-analysis rows (claim starts with "Audit:") one audit added: present at ``end`` (working
+    tree when None) and absent at ``base``. Audit rows are post-hoc and never counted."""
     lines = ["| Entry | Audit re-analysis | Published | Ours | Criterion | Verdict |", "|---|---|---|---|---|---|"]
-    for slug, r in res.items():
-        for row in r["replication"]:
-            if row.get("claim", "").startswith("Audit:"):
-                lines.append(f"| {slug} | " + " | ".join(_cell(row.get(k, "")) for k in ("claim", "published", "ours", "criterion"))
-                             + f" | {VERDICT_ICON.get(row.get('verdict', 'n/a'))} |")
+    try:
+        for f in sorted(RESULTS.glob("*/replication.json")):
+            before = {r["claim"] for r in vd._old_rows(f.relative_to(ROOT).as_posix(), base)}
+            for row in vd.rows_at(f, end):
+                if row.get("claim", "").startswith("Audit:") and row["claim"] not in before:
+                    lines.append(f"| {f.parent.name} | " + " | ".join(_cell(row.get(k, "")) for k in ("claim", "published", "ours", "criterion"))
+                                 + f" | {VERDICT_ICON.get(row.get('verdict', 'n/a'))} |")
+    except OSError:  # git missing: say so instead of writing a silently empty table
+        return f"(git is not available, so the audit rows added since `{base}` could not be listed.)"
     return "\n".join(lines)
 
 
@@ -194,8 +219,10 @@ def main() -> None:
         tables = {"scoreboard": scoreboard_table(res, f.parent), "headlines": headline_table(res), "catalogue": catalogue_table()}
         if update_file(f, tables):
             changed.append(f)
-    if update_file(AUDIT_FILE, {"audit": audit_table(res), "audit-changes": verdict_changes()}):
-        changed.append(AUDIT_FILE)
+    for a in AUDITS:
+        tables = {"audit": audit_table(a["base"], a["end"]), "audit-changes": verdict_changes(a["base"], a["end"], a["renamed"])}
+        if update_file(a["file"], tables):
+            changed.append(a["file"])
     for slug, r in res.items():
         f = ensure_experiment_file(slug)
         if update_file(f, {"replication": replication_table(r["replication"]), "summary": summary_table(r["summary"])}):

@@ -32,7 +32,12 @@ via-intermediate "pass" mostly reflects how the paths are built: the spline pass
 centroids, while a chord between two vertices of the centroid simplex never passes a third. With the corrected E_BC
 (see below), the manifold path stays closer to the behaviour manifold than the straight line at every layer
 (`E_manifold` vs `E_linear` at the verdict layer; ratio 0.59–0.61 at layers 22–26, vs ≈ 0.37 for Llama in the paper); the verdict layer is the one with the best E_BC ratio,
-i.e. selected on the outcome, but the ratio is similar at all three layers. Details:
+i.e. selected on the outcome, but the ratio is similar at all three layers. Only the ratio is compared with the paper:
+our E_BC magnitudes (about 0.03–0.05) are about 10–20× smaller than the paper's 0.34 / 0.93 and not comparable. The
+independent audit (2026-11-29) confirmed that our E_BC follows Eq. 3 (nearest manifold point; the mean over path
+points approximates the integral), but the behaviour simplex differs (the pre-stated rows renormalise the 7 day
+probabilities; the paper uses full-softmax day probabilities plus "other", as the audit row does), and so do the model,
+layer and subspace. Details:
 [methods review](../../reviews/methods-review.md), M2.
 
 **E_BC bug and rerun (independent audit, 2026-11-29).** `bc_dist` returned `-np.log(BC).min()`, which Python reads as

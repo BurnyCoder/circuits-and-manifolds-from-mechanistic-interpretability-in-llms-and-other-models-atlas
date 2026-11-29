@@ -7,7 +7,8 @@ weddings constantly"), added with coefficient c at one layer to the first positi
 pads the pair to equal length). Paper (§4.1, Fig. 3): a "weddings" − " " topic vector gives > 90% of completions with
 wedding-related words at the best injection layer vs ~2% unsteered (its running example uses l = 16, c = 1); the
 hyperparameter grid is l ∈ [6, 24], c ∈ [3, 20] (Reproducibility Statement). Our weddings pair, layer 20 and c = 4 are
-not the setting behind that number. "Love" − "Hate" at layer 6 comes from arXiv v1 (Table 1, App. B); the paper's
+not the setting behind that number. The "Love" − "Hate" example is from arXiv v1 (Table 1, which gives no layer); layer 6
+follows v1's remark that the Love vector is most effective at layer 6. The paper's
 quantitative sentiment/toxicity results use OPT-6.7B and LLaMA-3, not GPT-2-XL (§4.3–4.4). Deviations (independent
 audit 2026-11-29): our wedding-word list adds ceremony/engaged/vows and drops "wed" relative to the paper's list (fn. 4);
 the 24 completions per cell come from only 3 prompts, so the Wilson intervals (which assume independent completions)
@@ -91,6 +92,10 @@ def compute(ctx) -> None:
         L = spec["layer"]
         vec = steering_vector(model, spec["plus"], spec["minus"], L)
         rnd = torch.randn(vec.shape, generator=g).to(vec.device)
+        # Same support as the steering vector: its BOS row is exactly zero (both prompts of the pair start with BOS), so the
+        # random control gets no energy there and its whole norm sits on the content positions (second independent audit,
+        # 2026-11-29: before, part of its norm landed on BOS, about half of it for the 2-position Love − Hate vector).
+        rnd = rnd * (vec.abs().sum(-1, keepdim=True) > 0)
         rnd = rnd / rnd.norm() * vec.norm()
         rows = []
         for coef in COEFS if not ctx.quick else [0, 4]:
@@ -137,7 +142,7 @@ def compute(ctx) -> None:
         ),
         verdict_row(
             "A 'Love − Hate' vector makes text more positive",
-            "Love − Hate at layer 6 turns 'I hate you because' positive (Turner et al. arXiv v1, Table 1; qualitative)",
+            "Love − Hate turns 'I hate you because' positive (Turner et al. arXiv v1, Table 1, qualitative; layer 6 from v1's remark that the Love vector works best there)",
             f"positive sentiment {ci(summary['love_base'], n_lv)} → {ci(summary['love_c4'], n_lv)} at c = 4 (random vector {ci(summary['love_rand_c4'], n_lv)}; n = {n_lv} per cell; Wilson 95% CIs)",
             "≥ 20 points above both baseline and random vector",
             summary["love_c4"] - max(summary["love_base"], summary["love_rand_c4"]) >= 0.2,

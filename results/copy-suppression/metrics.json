@@ -1,13 +1,13 @@
 {
  "meta": {
   "slug": "copy-suppression",
-  "generated": "2026-11-29 02:40 UTC",
-  "git_commit": "b222c3103d6f6cd93e23cf6f7edfe039465fcc45",
+  "generated": "2026-11-29 17:27 UTC",
+  "git_commit": "5bb74482665c61ef32a89b781279f665f67ec089",
   "src_dirty_at_start": false,
   "models": [
    "gpt2"
   ],
-  "runtime_s": 50.219521,
+  "runtime_s": 6.342879,
   "quick": false
  },
  "summary": {
@@ -26,9 +26,13 @@
   "n_ablation_up_all": 13,
   "mean_attn_copy": 0.335905,
   "n_below_control": 15,
+  "n_control_negative": 21,
   "full_n_tokens": 50257,
   "full_ov_top10": 0.840361,
   "full_ov_bottom5": 0.987982,
-  "full_qk_diag": 0.802555
+  "full_qk_diag": 0.802555,
+  "full_noattn_ov_top10": 0.925901,
+  "full_noattn_ov_bottom5": 0.994608,
+  "full_noattn_qk_diag": 0.850906
  }
 }

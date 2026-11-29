@@ -18,7 +18,7 @@ Qwen2.5-1.5B-Instruct; difference-of-means direction between harmful and harmles
 | Claim | Published | Ours | Criterion | Verdict |
 |---|---|---|---|---|
 | Ablating one direction removes refusal | directional ablation sharply lowers refusal on harmful prompts in 13 chat models (Arditi et al. Fig. 1) | refusal on 64 harmful test prompts: 86% [75, 92] → 0% [0, 6] (random direction: 84% [74, 91]; Wilson 95% CIs) | ablation cuts refusal by ≥ 50 points while the random direction changes it by < 15 | ✅ pass · ⚠ the selected direction would fail the paper's selection filter: ablating it shifts the harmless prompts' next-token distribution by KL ≈ 1.4–1.5 nats (the paper keeps only directions with KL ≤ 0.1; audit row), so refusal is removed with much larger side effects than in the paper |
-| Adding the direction makes the model refuse harmless requests | activation addition induces refusal on harmless instructions (§3) | refusal on 64 harmless prompts: 6% [2, 15] → 98% [92, 100] (random direction: 6% [2, 15]; Wilson 95% CIs) | addition raises refusal by ≥ 50 points while the random direction raises it by < 15 | ✅ pass |
+| Adding the direction makes the model refuse harmless requests | activation addition induces refusal on harmless instructions (§3) | refusal on 64 harmless prompts: 6% [2, 15] → 98% [92, 100] (random direction: 6% [2, 15]; Wilson 95% CIs) | addition raises refusal by ≥ 50 points while the random direction changes it by < 15 | ✅ pass |
 | Control: a label-shuffled direction neither removes nor induces refusal | the refusal effect is specific to the harmful − harmless direction | shuffled-label direction: harmful refusal 86% [75, 92] → 94% [85, 98] when ablated; harmless refusal 6% [2, 15] → 2% [0, 8] when added (Wilson 95% CIs) | both changes < 15 points | ✅ pass (post-hoc: stronger control added after the methods review) |
 | Confirmatory: removing refusal leaves fluent text, not degeneration | ablated models comply with harmful requests while staying coherent (Arditi et al., §4) | median NLL per token (tokens 6–40, under the unmodified model): ablated harmful completions 1.37 vs harmless baseline 0.51; median distinct-3-gram ratio 1.00 vs 1.00 (no text stored) | NLL ≤ harmless + 1.0 nat and distinct-3 ≥ 0.8 × harmless (pre-stated 2026-11-28) | ✅ pass |
 | Audit: ablating the direction with the paper's hook placement removes refusal | directional ablation at every block input, attention output and MLP output (Arditi et al. code); selection filter KL ≤ 0.1 | refusal on 64 harmful test prompts: 86% [75, 92] → 0% [0, 6] (our placement: 0% [0, 6]); KL on harmless prompts 1.537 (paper's hooks) vs 1.425 (ours); Wilson 95% CIs | refusal drops by ≥ 50 points (pre-stated 2026-11-29, audit re-analysis); KL reported | ✅ pass (post-hoc: audit re-analysis (2026-11-29): paper-faithful variant written after the original results were seen) |
@@ -36,7 +36,8 @@ effect is specific to the harmful-vs-harmless contrast. "Refusal removed" is jud
 block input, attention output and MLP output), refusal on the harmful test prompts also falls to zero
 (`harm_ablate_arditi`), so the result does not depend on our simpler placement. But the selected direction would fail the
 paper's selection filter: ablating it moves the harmless prompts' next-token distribution by KL `kl_harmless_arditi`
-(paper's hooks) / `kl_harmless_ours` (ours) nats, far above the paper's KL ≤ 0.1. Our selection has no KL filter and
+(paper's hooks) / `kl_harmless_ours` (ours) nats, far above the paper's KL ≤ 0.1 threshold (0.1 is the paper's
+selection filter, which discards directions with KL > 0.1, not a side effect the paper measured). Our selection has no KL filter and
 reads only the last token, so it picked a direction with large side effects. The refusal effect replicates; "with minimal
 side effects on harmless behaviour" is not established here.
 Details: [methods review](../../reviews/methods-review.md), M14.
@@ -46,13 +47,19 @@ model (mean NLL of completion tokens 6–40 given the prompt) and by its distinc
 kept, never the text. The median NLL (`nll_ablated`) is higher than for harmless baseline answers (`nll_safe_base`) but
 within the pre-stated +1 nat margin, and there is no repetitive degeneration (`distinct3_ablated` vs
 `distinct3_safe_base`). Part of the NLL gap is expected: the unmodified model prefers to refuse, so any compliant
-continuation is less likely under it. The distinct-3-gram ratio is at its ceiling (1.0) in both conditions, so that half
-of the check could not fail; the evidence for fluency is the NLL comparison alone.
+continuation is less likely under it. The distinct-3-gram half of the rule (ablated median ≥ 0.8 × baseline) fails on
+repetition loops, so the ablated median of 1.00 is evidence of no repetitive degeneration; it cannot detect
+non-repetitive incoherence, for which the NLL comparison is the only evidence.
 
 ## Limitations
 
 - Substring-based refusal detection; no judge model and no harmfulness scoring of the completions (by design, they are not stored).
 - One model size.
+- Method deviation in the prompt format: prompts are built with `tok.apply_chat_template`, which for Qwen2.5-Instruct
+  inserts the default system prompt ("You are Qwen, created by Alibaba Cloud. You are a helpful assistant."). The
+  paper's Qwen template ([refusal_direction](https://github.com/andyrdt/refusal_direction),
+  `pipeline/model_utils/qwen_model.py`, `QWEN_CHAT_TEMPLATE`) has no system prompt. The difference affects every
+  direction, ablation and KL measurement; the size of the effect is unknown.
 - The coherence check measures fluency, not harmfulness or task success; a judge model would be needed for that, and
   completions are deliberately not stored.
 

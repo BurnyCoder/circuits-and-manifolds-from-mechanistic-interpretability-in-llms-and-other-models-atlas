@@ -4,12 +4,14 @@ Paper: "Language Models Use Trigonometry to Do Addition" (https://arxiv.org/abs/
 and Llama-3.1-8B, the residual stream at a number token a is well described by
     helix(a) = C · B(a),   B(a) = [a, cos(2πa/T), sin(2πa/T) for T in (2, 5, 10, 100)]  (9 dims),
 fitted by linear regression after projecting activations to 100 PCA dims; activation patching along the fitted helix
-recovers most of the effect of patching the whole layer (logit difference 7.21 vs 8.34 full; PCA 6.13).
+recovers most of the effect of patching the whole layer (a+b: logit difference 7.21 vs 8.34 full; 9-D PCA 6.13; the
+helix trails PCA on three other tasks, Table 1).
 No replication below 6B was found in our literature review — this entry tests the five smaller Pythia models
 (https://github.com/EleutherAI/pythia), whose GPT-NeoX tokenizer has single tokens for 0–99 like GPT-J's.
 Per model we report: Fourier spectrum of the number-token embeddings over 0–99 (Zhou et al. 2024 found periods 2, 2.5, 5,
-10; Kantamneni & Tegmark §4.1 instead transform the layer-0 output over a = 0…360 and read the high-frequency peaks,
-setting low frequencies aside: the audit row, 2026-11-29),
+10; Kantamneni & Tegmark §4.1 instead transform the layer-0 output over a = 0…360 and read the high-frequency peaks; §4.2
+says they are cautious of low-frequency components, though the helix keeps T = 100: the audit row, 2026-11-29, which
+uses 361 integers 0–360 while the paper's h⁰₃₆₀ has 360 rows and its App. B notes that T = 2 is not identified with 361),
 in-sample and held-out (80/20 split over a) helix R² per layer vs a shuffled-a control and simpler bases, and
 activation patching (clean a+b vs corrupted a'+b, a+b < 100 so answers are single tokens) for full-layer, helix,
 circle-only, linear-only and PCA-9 patches.
@@ -133,7 +135,11 @@ def run_model(name: str, ctx) -> dict:
     circles = {}
     for i, T in enumerate(PERIODS):
         u, v = W[1 + 2 * i], W[2 + 2 * i]
-        circles[str(T)] = np.stack([Xc @ u / (u @ u), Xc @ v / (v @ v)], 1)
+        # For T = 2, sin(πa) = 0 on every integer, so that column is float noise, lstsq gives it a ~0 direction, and dividing by
+        # v·v blew the plotted coordinate up to ~1e14 (second independent audit, 2026-11-29). The helix therefore has 8
+        # effective dimensions (as in the paper's basis); the fits and R² are unaffected (lstsq drops the noise column).
+        y = Xc @ v / (v @ v) if v @ v > 1e-8 * (u @ u) else np.zeros(len(Xc))
+        circles[str(T)] = np.stack([Xc @ u / (u @ u), y], 1)
     linear_coord = Xc @ W[0] / (W[0] @ W[0])
 
     # 3) Accuracy and activation patching on a+b (a+b < 100). Clean a vs corrupted a' (same b).
@@ -297,7 +303,7 @@ def compute(ctx) -> None:
         ),
         verdict_row(
             "Patching along the helix recovers most of the full-layer effect",
-            "GPT-J: helix 7.21 vs full 8.34 logit diff (86%); PCA 6.13",
+            "GPT-J, a+b: helix 7.21 vs full 8.34 logit diff (86%); 9-D PCA baseline 6.13 (Table 1, whose caption notes the helix trails PCA on three other tasks)",
             f"{summary['largest']} layer {best_patch['layer']}: median recovery helix {summary['patch_helix'] * 100:.0f}%, full layer {summary['patch_full'] * 100:.0f}%, "
             f"PCA-9 {summary['patch_pca9'] * 100:.0f}%, linear-only {summary['patch_linear'] * 100:.0f}% (n = {best_patch['n']} correct prompts; accuracy {big['accuracy'] * 100:.0f}%)",
             f"helix ≥ 50% of the full-layer recovery and ≥ linear-only; full-layer recovery ≥ 50% (m7 guard, 2026-11-28) (needs ≥ {MIN_PATCH_N} correctly solved prompts, else n/a)",
@@ -319,7 +325,8 @@ def compute(ctx) -> None:
             "Audit: the paper's spectrum (layer-0 output, a = 0…360) peaks at periods 2, 5, 10",
             "high-frequency Fourier peaks at T = 2, 5, 10 in GPT-J's layer-0 output over a = 0…360 (Kantamneni & Tegmark §4.1, Fig. 2)",
             f"{summary['largest']}: top-3 periods with T ≤ 20: {summary['layer0_top3_high']} ({summary['layer0_hits']} of 2, 5, 10); "
-            f"per model: {summary['layer0_hits_by_model']}",
+            f"per model: {summary['layer0_hits_by_model']} (361 integers 0–360; the paper's h⁰₃₆₀ has 360 rows, and its App. B notes "
+            "that T = 2 is not identified with 361)",
             "≥ 2 of {2, 5, 10} (±5%) among the 3 largest peaks with T ≤ 20 in the largest model (pre-stated 2026-11-29, audit re-analysis)",
             summary["layer0_hits"] >= 2,
         ),

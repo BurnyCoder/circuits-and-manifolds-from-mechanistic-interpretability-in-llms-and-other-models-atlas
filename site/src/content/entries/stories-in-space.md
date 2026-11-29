@@ -59,8 +59,8 @@ layout matches how humans place emotions by pleasantness and intensity.
 For each story prefix the behavioural readout is the expected 0–9 rating (single-digit answers) from the model's digit probabilities, one query
 per emotion. Ridge probes map the prefix's final-token activation to the six ratings; in Llama-3.1-8B-Instruct (layer 9)
 the probes reach RMSE 0.09; the distances between the six emotion-concept centroids of the behaviour and activation
-manifolds (UMAP, built from the 1,000 sentences that most activate each concept) correlate at Pearson r = .92 over 15
-pairs, and the emotions' layout matches human valence–arousal ratings (r = .93). The paper samples 2,500 stories, 500
+manifolds (UMAP and PCA, built from the 1,000 sentences that most activate each concept) correlate at Pearson r = .92
+(6 concepts, hence 15 distances), and the emotions' layout matches human valence–arousal ratings (r = .93). The paper samples 2,500 stories, 500
 per style (adventure, classic, lighthearted, melancholy, tragic).
 
 **What we measured** ({{n_stories}} SimpleStories, {{n_prefixes}} prefixes): held-out-story probe $R^2$ =
@@ -79,7 +79,8 @@ story-shuffle 95th percentile of {{f_rsa_null95}} (above chance, far below the 0
 - Smaller instruct model; trajectories use human norms of the six emotion words to place ratings in 2-D, a simplification
   of the paper's UMAP/PCA spaces; steering experiments are not reproduced.
 - Our geometry test is a prefix-level Spearman RSA over hundreds of prefixes; the paper's r = .92 is a Pearson
-  correlation of 15 centroid distances between UMAP manifolds. Ours is a different and much stronger requirement, so
-  its fail does not contradict the paper's value; the paper's centroid analysis was not run.
-- We draw 160 random test-split stories, of which only about 8% are melancholic or tragic (the paper stratifies 40%
+  correlation of centroid distances (6 concepts, hence 15 distances) between UMAP and PCA manifolds. Ours is a
+  different and much stronger requirement, so its fail does not contradict the paper's value; the paper's centroid
+  analysis was not run.
+- We draw 160 random test-split stories, of which only a minority are melancholic or tragic (the paper stratifies 40%
   of its stories into those styles); prompts differ from the paper's App. B and no isotonic calibration is applied.

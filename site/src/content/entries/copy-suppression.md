@@ -54,8 +54,9 @@ as a "negative name mover"; copy suppression is its general job.
 McDougall et al. describe three steps: (1) earlier layers raise the logit of a token that appears earlier in the
 context; (2) L10H7's QK circuit, whose query reads "what is being predicted", attends to that earlier occurrence; (3)
 its OV circuit writes the *negative* of that token's unembedding direction. They verify this from the weights, using
-the "effective embedding" (the token embedding plus layer-0 self-attention and MLP0, since GPT-2's first MLP acts like
-an extended embedding; App. I and the paper's code):
+the "effective embedding" (the token embedding plus MLP0 with layer-0 attention ablated, since GPT-2's first MLP acts
+like an extended embedding; App. I, and the default of `get_effective_embedding` in the paper's code; some of their
+scripts add a layer-0 self-attention term):
 84.70% of tokens have their own logit among the 10 most negative entries of the OV circuit, and 95.72% of rows of the
 QK circuit peak on the diagonal. A copy-suppression-only ablation (CSPA) keeps 76.9% of the head's effect.
 
@@ -70,20 +71,27 @@ outputs, which is the paper's statistic: its matrix has source tokens as columns
 - Behaviour: on {{n_neg_direct}} of {{n_prompts}} hand-written prompts the head's direct effect on the repeated token's
   logit is negative, and zero-ablating it raises that token's probability on {{n_ablation_up}} of them (on
   {{n_ablation_up_all}} of all {{n_prompts_all}} prompts). Mean attention to the earlier copy is {{mean_attn_copy}}.
-- Audit re-analysis (post-hoc): with the paper's effective embedding (no positional term) over all {{full_n_tokens}}
-  tokens, {{full_ov_top10|pct}} of tokens have their own logit among the 10 most negative ({{full_ov_bottom5|pct}} in the
-  bottom 5%), and the QK diagonal is the maximum for {{full_qk_diag|pct}}.
+- Audit re-analysis (post-hoc): with no positional term and a layer-0 self-attention term (the variant some of the
+  paper's scripts use) over all {{full_n_tokens}} tokens, {{full_ov_top10|pct}} of tokens have their own logit among the
+  10 most negative ({{full_ov_bottom5|pct}} in the bottom 5%), and the QK diagonal is the maximum for
+  {{full_qk_diag|pct}}. With the paper's App. I definition (attention ablated; second audit) the numbers are
+  {{full_noattn_ov_top10|pct}}, {{full_noattn_ov_bottom5|pct}} and {{full_noattn_qk_diag|pct}}.
 - Confirmatory control (pre-stated 2026-11-28, {{n_prompts_all}} prompts): the head's direct effect is negative on the
   copied token in {{n_neg_direct_all}} of {{n_prompts_all}} prompts, but lower than on a control token (the most probable
-  next token that does not occur in the prompt) in only {{n_below_control}} of them, so the row is partial. Many control
-  tokens are variants of words in the prompt (" King" after "king", " doors" after "door", " Alice" after "Alice gave
-  Bob"), which the head also pushes down. The suppression is real but not limited to the exact copied token.
+  next token that does not occur in the prompt) in only {{n_below_control}} of them, so the row is partial. The head's
+  direct effect is negative on the control token too in {{n_control_negative}} of {{n_prompts_all}} prompts, so a
+  negative effect on the copied token alone (row 3) does not single out copy suppression. Among the prompts where the
+  control token is pushed down more than the copy, a few controls are variants of prompt words (" King" after "king",
+  " doors" after "door"); most are related words (" ocean", " Saturday", " Ireland", " Spain", " passwords", " hot",
+  " Alice"). The suppression is real but not limited to the exact copied token.
 
 ## Limitations
 
-- The main rows use 5,000 token ids and add the mean positional embedding to the effective embedding; the audit row
-  follows the paper's code exactly over the full vocabulary. (An earlier version of this page said we rank rows and the
+- The main rows use 5,000 token ids and add the mean positional embedding and a layer-0 self-attention term to the
+  effective embedding; the audit row uses the full vocabulary without the positional term, and reports the paper's
+  App. I definition (attention ablated) next to it. (An earlier version of this page said we rank rows and the
   paper ranks columns; that is the same statistic written for a transposed matrix.)
-- The effective embedding approximates layer-0 attention as attending to the token itself, as the paper's code does.
+- Our main effective embedding approximates layer-0 attention as attending to the token itself (and adds b_V, b_O), as
+  some of the paper's scripts do; the paper's App. I and its code default ablate layer-0 attention instead.
 - We zero-ablate the head; the paper mean-ablates.
 - Our prompt set is small and hand-written; the paper's behavioural statistics use OpenWebText.

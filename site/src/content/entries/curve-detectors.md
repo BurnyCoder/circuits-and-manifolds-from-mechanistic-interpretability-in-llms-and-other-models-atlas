@@ -68,7 +68,9 @@ $S = |\sum_\theta r_\theta e^{i\theta}| / \sum_\theta r_\theta$ on rectified res
 
 - Median selectivity {{sel_curve_median}} for the ten curve neurons versus {{sel_control_median}} for
   {{n_controls}} random other mixed3b neurons ({{sel_control_resp_median}} over the {{n_controls_resp}} controls that
-  respond at all; 95% CI of the difference {{sel_diff_lo}}–{{sel_diff_hi}}).
+  respond at all; 95% CI of the difference {{sel_diff_lo}}–{{sel_diff_hi}}). The index treats orientation as 360°-periodic,
+  which scores line-like (180°-periodic) control neurons near 0; scored with the better of the 360° and 180° harmonics
+  the control median is {{sel_control_best_harmonic_median}}, still far below the curve neurons.
 - {{n_curve_gt_line}} of 10 respond more than 1.5× as strongly to their best curve as to any straight line.
 - Their preferred orientations tile the circle: the largest gap between neighbours is {{max_orient_gap}}°.
 
@@ -78,3 +80,5 @@ $S = |\sum_\theta r_\theta e^{i\theta}| / \sum_\theta r_\theta$ on rectified res
   comparison, and the follow-up "Curve Circuits" explains how the detectors are built from earlier layers.
 - Feature visualizations depend on optimization settings (Lucent defaults, 512 steps).
 - Reading only the central position ignores the (translation-equivariant) responses elsewhere in the map.
+- Lucent 0.1.8's local response normalisation parameters differ from Lucid's original model (Lucent PR #51, unmerged).
+  With the PR's parameters every verdict is unchanged (second audit), but activation magnitudes differ.

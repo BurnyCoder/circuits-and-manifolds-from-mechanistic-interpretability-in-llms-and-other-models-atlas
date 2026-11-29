@@ -120,7 +120,7 @@ export function EmotionsClaude(_: VizProps) {
       )}
       {tab === 'blackmail' && (
         <>
-          <HowTo>Agentic “blackmail” evaluation on an earlier Sonnet 4.5 snapshot (6 prompts × 50 rollouts): steering strength as a fraction of the residual-stream norm (published values).</HowTo>
+          <HowTo>Agentic “blackmail” evaluation (§3.2.3) on an earlier Sonnet 4.5 snapshot: steering strength as a fraction of the residual-stream norm (published values).</HowTo>
           <LineChart
             series={[
               { name: '“desperate” vector', x: [-0.05, 0, 0.05], y: [0, 0.22, 0.72], color: '#dc2626', width: 3 },

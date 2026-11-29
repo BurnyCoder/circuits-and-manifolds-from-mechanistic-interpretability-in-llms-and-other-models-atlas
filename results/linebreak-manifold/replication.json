@@ -26,7 +26,7 @@
  },
  {
   "claim": "The model breaks lines where the text does",
-  "published": "Haiku predicts newlines at the wrap width (newline probability 0.79 in one example prompt, Fig. 33; newline-decision AUC 0.91, \u00a74.1)",
+  "published": "Haiku predicts newlines at the wrap width (newline probability 0.79 in one example prompt, Fig. 33); a hyperplane on the count/line-width geometry separates newline positions with AUC 0.91 (\u00a74.1; a geometric classifier, not the output probability we score)",
   "ours": "AUC of P(newline) for true line breaks: Qwen3-1.7B 0.936, GPT-2 small 0.742",
   "criterion": "Qwen3-1.7B AUC \u2265 0.9",
   "verdict": "pass"

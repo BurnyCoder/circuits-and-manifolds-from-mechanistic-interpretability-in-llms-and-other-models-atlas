@@ -12,7 +12,7 @@ viz: induction
 data: induction-heads.json
 locations:
   - { model: attn-only-2l, part: head, layer: 0, head: 3, label: previous-token head (writes 'the token before me') }
-  - { model: attn-only-2l, part: head, layer: 1, head: 6, label: induction head (K-composes with 0.3) }
+  - { model: attn-only-2l, part: head, layer: 1, head: 6, label: induction head (depends on head 0.3) }
   - { model: pythia-160m, part: head, layer: 4, head: 6, label: strongest induction head after training }
 tags: [in-context learning, copying, phase change, K-composition]
 related: [ioi, copy-suppression, greater-than]
@@ -92,14 +92,22 @@ nats on average over every same-size set (the review asked for all sets instead 
 
 **Phase change.** Across Pythia-160M checkpoints, the strongest induction score rises from {{pythia_init_ind}} at
 initialization to {{pythia_final_ind}}, with the largest single jump between {{pythia_jump_lo_B}}B and
-{{pythia_jump_hi_B}}B training tokens — early in a 300B-token run, matching the abrupt early formation Olsson et al.
-report (their Argument 1).
+{{pythia_jump_hi_B}}B training tokens — early in a 300B-token run. This is consistent with the abrupt early formation
+Olsson et al. report (their Argument 1): about 1–3B tokens in their small models, 2.5–5B in larger ones.
 
 ## Limitations
 
 - Scores are behavioural (attention patterns on synthetic repeated tokens); we do not check the OV copying circuit
   directly here (see the copy-suppression entry for an OV analysis).
-- Pythia checkpoints are sparse after step 1,000 (every 1,000 steps ≈ 2.1B tokens), so the jump is localized only to
-  within one checkpoint interval.
+- Pythia has no checkpoint between steps 512 and 1,000 (checkpoints are log-spaced up to step 512, then every 1,000
+  steps ≈ 2.1B tokens), so the jump is localized only to that interval.
+- Zero-ablating the previous-token head removes its output from every layer-1 query, key and value, so the ablation shows
+  that induction depends on it, not that the dependence runs through the keys (K-composition, which Elhage et al.
+  establish from the weights).
+- The late Pythia checkpoints' loss on random repeated tokens rises (first half {{pythia_rep_loss_first_final}} nats
+  at step 143,000) because the logit scale on random-token input grows late in training: the logit standard deviation is
+  {{pythia_logit_std_prev}} at step {{pythia_logit_std_prev_step|int}} and {{pythia_logit_std_final}} at step 143,000.
+  Natural-text loss (the ICL score) and the induction score stay normal. The step-143,000 `.bin` weights and the
+  safetensors conversion give identical numbers, so this is not a loading problem.
 - In large models induction heads coexist with fuzzier variants (translation, pattern-matching heads); Olsson et al.'s
   evidence that they drive *most* in-context learning is correlational for large models.

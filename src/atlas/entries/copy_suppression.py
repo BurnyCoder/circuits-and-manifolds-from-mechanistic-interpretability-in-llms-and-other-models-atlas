@@ -8,10 +8,11 @@ attends back to that earlier occurrence and writes *negatively* onto the same to
   diagonal among the 10 most negative. The paper's matrix W_U·W_OV·MLP0(W_E) has source tokens as columns, so its
   "column" ranking is the same statistic as our per-source-token ranking (independent audit 2026-11-29; an earlier
   docstring called them different). Real differences of the main row: our effective embedding adds the mean positional
-  embedding, and we use 5,000 token ids (300–5,299) instead of all 50,257. The paper's code
-  (callummcdougall/SERI-MATS-2023-Streamlit-pages, get_effective_embedding, key "W_E (including MLPs)") uses
-  W_E + layer-0 self-attention (ln1 → W_V W_O) + MLP0, no positional embedding; the audit row recomputes the
-  statistics that way over the full vocabulary.
+  embedding, and we use 5,000 token ids (300–5,299) instead of all 50,257. The paper's effective embedding (App. I;
+  get_effective_embedding in callummcdougall/SERI-MATS-2023-Streamlit-pages, whose default
+  use_codys_without_attention_changes=True) is W_E + MLP0(W_E): layer-0 attention ablated, no positional embedding.
+  Some of the paper's scripts pass False and add a layer-0 self-attention term. The audit row uses that variant (plus
+  b_V, b_O); the second independent audit (2026-11-29) also reports the attention-free default over the full vocabulary.
 - QK test: with W_U[t] as query and the effective embedding of s as key, is the score highest for s = t?
   Paper: 95.72% diagonal-max.
 - Behaviour: on prompts like "All's fair in love and" (paper Fig. 1, §1), L10H7 attends to " love" and lowers its
@@ -65,15 +66,18 @@ PROMPTS = [
 
 
 @torch.no_grad()
-def effective_embedding(model, toks: torch.Tensor, with_pos: bool = True) -> torch.Tensor:
-    """W_E[t] (+ mean positional embedding) + layer-0 self-attention + MLP0: layer-0 attention approximated as the token
-    attending only to itself, as in the paper's code (get_effective_embedding, "W_E (including MLPs)"; paper App. I).
-    with_pos=False reproduces the paper's code exactly (it adds no positional embedding)."""
+def effective_embedding(model, toks: torch.Tensor, with_pos: bool = True, with_attn: bool = True) -> torch.Tensor:
+    """W_E[t] (+ mean positional embedding) (+ layer-0 self-attention) + MLP0.
+
+    with_attn=True approximates layer-0 attention by the token attending only to itself, the variant some of the paper's
+    scripts use (get_effective_embedding(..., use_codys_without_attention_changes=False)); we also add b_V and b_O.
+    with_attn=False is the paper's App. I definition and that function's default: W_E + MLP0(W_E), attention ablated.
+    The paper adds no positional embedding (with_pos=False)."""
     x = model.W_E[toks] + (model.W_pos.mean(0) if with_pos else 0)
-    # Approximate layer-0 attention by the token attending only to itself, as in the paper's effective embedding.
-    attn = model.blocks[0].attn
-    v = torch.einsum("td,hdk->thk", model.blocks[0].ln1(x[:, None])[:, 0], attn.W_V) + attn.b_V
-    x = x + torch.einsum("thk,hkd->td", v, attn.W_O) + attn.b_O
+    if with_attn:
+        attn = model.blocks[0].attn
+        v = torch.einsum("td,hdk->thk", model.blocks[0].ln1(x[:, None])[:, 0], attn.W_V) + attn.b_V
+        x = x + torch.einsum("thk,hkd->td", v, attn.W_O) + attn.b_O
     x = x + model.blocks[0].mlp(model.blocks[0].ln2(x[:, None]))[:, 0]
     return x
 
@@ -107,14 +111,14 @@ def ov_qk_stats(model, head, src: torch.Tensor, emb: torch.Tensor) -> dict:
 
 
 @torch.no_grad()
-def full_vocab_stats(model, head, device, chunk: int = 2048, limit: int | None = None) -> dict:
+def full_vocab_stats(model, head, device, chunk: int = 2048, limit: int | None = None, with_attn: bool = True) -> dict:
     """OV/QK diagonal statistics over every token (paper §3.1–3.2), in chunks so a [chunk, 50,257] block fits on the GPU.
     Same formulas as ov_qk_stats (rank of the own logit per source token; QK argmax over all keys per query)."""
     l, h = head
     blk = model.blocks[l]
     vocab = model.cfg.d_vocab
     toks = torch.arange(vocab if limit is None else min(limit, vocab), device=device)
-    emb = effective_embedding(model, toks, with_pos=False)
+    emb = effective_embedding(model, toks, with_pos=False, with_attn=with_attn)
     xin = blk.ln1(emb[:, None])[:, 0]
     kh = xin @ blk.attn.W_K[h]  # [n, d_head] keys of every token
     ranks, qk_hit = [], 0
@@ -154,6 +158,7 @@ def compute(ctx) -> None:
     ctrl_top10 = [c["frac_top10"] for c in controls.values()]
     # Audit re-analysis (pre-stated 2026-11-29): the paper's effective embedding (no positional term) over all tokens.
     full = full_vocab_stats(model, HEAD, ctx.device, chunk=512 if ctx.quick else 2048, limit=4096 if ctx.quick else None)
+    full_noattn = full_vocab_stats(model, HEAD, ctx.device, chunk=512 if ctx.quick else 2048, limit=4096 if ctx.quick else None, with_attn=False)
     log.info("audit (paper's effective embedding, %d tokens): OV top-10 %.4f, bottom-5%% %.4f, QK diag-max %.4f",
              full["n"], full["frac_top10"], full["frac_bottom5pct"], full["qk_diag_max"])
 
@@ -199,6 +204,9 @@ def compute(ctx) -> None:
 
     n_neg = sum(e["direct_effect"] < 0 for e in examples)
     n_below_ctrl = sum(e["direct_effect"] < e["direct_control"] for e in examples)
+    # Second independent audit (2026-11-29, reported): L10H7's direct effect is also negative on most control tokens, so a
+    # negative effect on the copied token alone does not single out copy suppression (row 3's criterion).
+    n_ctrl_neg = sum(e["direct_control"] < 0 for e in examples)
     n_up = sum(e["p_ablated"] > e["p_clean"] for e in examples)
     orig = examples[:8]  # the original pre-stated row keeps its original 8 prompts
     n_neg8, n_up8 = sum(e["direct_effect"] < 0 for e in orig), sum(e["p_ablated"] > e["p_clean"] for e in orig)
@@ -219,10 +227,14 @@ def compute(ctx) -> None:
         "n_ablation_up_all": n_up,
         "mean_attn_copy": float(np.mean([e["attn_to_copy"] for e in examples])),
         "n_below_control": n_below_ctrl,
+        "n_control_negative": n_ctrl_neg,
         "full_n_tokens": full["n"],
         "full_ov_top10": full["frac_top10"],
         "full_ov_bottom5": full["frac_bottom5pct"],
         "full_qk_diag": full["qk_diag_max"],
+        "full_noattn_ov_top10": full_noattn["frac_top10"],
+        "full_noattn_ov_bottom5": full_noattn["frac_bottom5pct"],
+        "full_noattn_qk_diag": full_noattn["qk_diag_max"],
     }
     repl = [
         verdict_row(
@@ -252,7 +264,8 @@ def compute(ctx) -> None:
             "Confirmatory: L10H7 suppresses the copied token specifically",
             "copy suppression lowers the logit of tokens that appear earlier in the context (McDougall et al.)",
             f"direct effect lower on the copied token than on a control token (most probable next token not in the prompt) on "
-            f"{rate_str(n_below_ctrl, len(examples))} of {len(examples)} prompts; negative on {rate_str(n_neg, len(examples))} (Wilson 95% CIs)",
+            f"{rate_str(n_below_ctrl, len(examples))} of {len(examples)} prompts; negative on {rate_str(n_neg, len(examples))} (Wilson 95% CIs); "
+            f"the direct effect on the control token is negative too on {n_ctrl_neg}/{len(examples)} (reported)",
             "both ≥ 75% of the 24 prompts; partial if one holds (pre-stated 2026-11-28)",
             n_below_ctrl >= 0.75 * len(examples) and n_neg >= 0.75 * len(examples),
             partial=n_below_ctrl >= 0.75 * len(examples) or n_neg >= 0.75 * len(examples),
@@ -260,8 +273,10 @@ def compute(ctx) -> None:
         verdict_row(
             "Audit: the paper's OV statistic over the full vocabulary",
             "84.70% diagonal among 10 most negative, 98.86% in bottom 5% (OV, §3.1); 95.72% QK diagonal-max (§3.2)",
-            f"effective embedding as in the paper's code (W_E + layer-0 self-attention + MLP0, no position), all {full['n']} tokens: "
-            f"OV {full['frac_top10'] * 100:.2f}% top-10, {full['frac_bottom5pct'] * 100:.2f}% bottom 5%; QK diagonal-max {full['qk_diag_max'] * 100:.2f}%",
+            f"effective embedding W_E + layer-0 self-attention + MLP0 (no position; a variant some of the paper's scripts use), all {full['n']} tokens: "
+            f"OV {full['frac_top10'] * 100:.2f}% top-10, {full['frac_bottom5pct'] * 100:.2f}% bottom 5%; QK diagonal-max {full['qk_diag_max'] * 100:.2f}%. "
+            f"With the paper's App. I definition (W_E + MLP0, attention ablated; reported): OV {full_noattn['frac_top10'] * 100:.2f}% top-10, "
+            f"{full_noattn['frac_bottom5pct'] * 100:.2f}% bottom 5%; QK {full_noattn['qk_diag_max'] * 100:.2f}%",
             "> 50% top-10 (pre-stated 2026-11-29, audit re-analysis)",
             full["frac_top10"] > 0.5,
         ),

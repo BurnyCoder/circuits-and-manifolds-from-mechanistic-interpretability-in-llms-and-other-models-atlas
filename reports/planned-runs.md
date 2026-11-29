@@ -66,7 +66,7 @@ Laptop (8 GB) unless marked RunPod.
 | colour-bicone | FLUX.1-schnell VAE; 400 HSV-uniform solid colors, 128 px | Colors occupy a 3-D subspace | ≈ 100% in 3 PCs (Pach et al. 2026) | ≥ 95% | random-noise images |
 | colour-bicone | same | HSL-like axes | PC1 = lightness, angle = hue, radius = saturation | corr(PC1, L), circular corr(angle, hue), corr(radius, chroma) all ≥ 0.8 (first two only = partial) | — |
 
-## Batches 4–5 — Neural Geometry series, features, steering, lenses, neurons, graphs (criteria written before running)
+## Batches 4–5 — Neural Geometry series, features, steering, lenses, neurons, graphs (criteria written before running; exception: attribution-graphs, see the post-review disclosures)
 
 | Entry | Model / data | Claim (published) | Pass criterion (partial) | Controls |
 |---|---|---|---|---|
@@ -120,7 +120,7 @@ definitions (`docs/operationalizations.md`) independently, from its raw per-chec
 | 2026-11-27 | jlens | (1) The arithmetic prompt leaves the intermediate-rank metric (still shown in the grids). (2) A paper-style swap is added as a second row with the same thresholds: exchange coefficients in a sparse non-negative decomposition over the top-25 J-lens vectors. The pre-stated simple coordinate swap stays and is reported as is. | (1) Qwen3 tokenizes numbers digit by digit: "21" → "2","1", and "42" and "49" share the token "4", so the rank of a multi-digit intermediate is undefined. (2) The quick run's simple swap (exchanging projections on two non-orthogonal unit directions) is a weaker edit than the paper's J-space coefficient swap. Both are reported to avoid choosing a method by its result. |
 | 2026-11-27 | actadd | GPT-2 XL loaded in bfloat16; samples batched with the KV cache; steering added on the prompt pass only. | fp32 filled the 8 GB GPU (54 min smoke test). Greedy generation with the new hook was verified token-identical to recomputing every step. |
 | 2026-11-27 | calendar-circles (causal test), manifold-steering | Day-arithmetic prompts changed to templates the model solves ("If today is D, then the day after / two days later / three days later it is", 3 prefixes). Only correctly answered prompts define centroids, steering sources and patches. manifold-steering steers in the 6-d span of the 7 answer-day centroids instead of a 64-d PCA. Criteria unchanged. | CPU check: Qwen3-1.7B answered Engels et al.'s "N days from D" template correctly 0–57% of the time per N and said "Wednesday" for 18 of 42 prompts. Centroids of the true answer therefore did not reflect the model's representation, and both steering paths collapsed to the same output. A 64-d PCA on ~60 prompts spans almost all prompt variance, so overwriting it creates off-distribution hybrids. |
-| 2026-11-27 | calculator-probes | (1) Ridge strength chosen per period on training rows (as `RidgeCV(alpha_per_target=True)`) instead of a fixed α = 10. (2) A second row ranks periods by peak score R²(T) − mean R²(T±1), same thresholds. The pre-stated global-rank row stays. | (1) Fixed α overfit (held-out R² at T = 10 was −0.78); one α chosen by the mean over all periods picks maximal shrinkage. Synthetic test: a planted T = 10 circle now gives R² ≈ 1. (2) Periods longer than the range of a+b act as a monotone magnitude code and win a global ranking (smoke test: top 8 = 143–150), which says nothing about base-10 peaks. |
+| 2026-11-27 | calculator-probes | (1) Ridge strength chosen per period on training rows (as `RidgeCV(alpha_per_target=True)`) instead of a fixed α = 10. (2) A second row ranks periods by peak score R²(T) − mean R²(T±1), same thresholds. The pre-stated global-rank row stays. | (1) Fixed α overfit (held-out R² at T = 10 was −0.78); one α chosen by the mean over all periods picks maximal shrinkage. Synthetic test: a planted T = 10 circle now gives R² ≈ 1. (2) Long periods act as a monotone magnitude code and win a global ranking (smoke test: top 8 = 143–150), which says nothing about base-10 peaks. (Second audit: the original text said "periods longer than the range of a+b"; a+b spans 2–198, so periods 143–150 are shorter than that range but vary smoothly over it.) |
 | 2026-11-27 | manifold-steering | Steering layers 12/16/20 → 22/24/26 (79–93% depth; the paper uses 28 of 32 = 87.5%). | Endpoint check, independent of the manifold-vs-linear comparison: writing day j's centroid at the last token made the model answer j in 0–8% of cases at layers 12–20 (even when the whole residual is replaced: the answer is not formed there yet) and 92–100% at layers 22–26. The E_BC definition and both criteria are unchanged. |
 | 2026-11-27 | world-model | Probe train/test split by rollout instead of by frame; extra (non-verdict) velocity probe on the GRU state; timing logs. | Neighbouring frames of one rollout are near-duplicates, so a per-frame split leaks; single frames cannot show velocity (frame-latent velocity R² 0.03 in the smoke test). |
 | 2026-11-27 | stories-in-space | Ratings on a 0–9 scale (single-digit answers) instead of 0–10. All prefixes of a story are batched, with position ids from the attention mask. | Qwen tokenizes "10" as "1","0", so the 0–10 readout folded P(10) into P(1). Batching makes the full run feasible (the smoke test took 32 min for 20 stories, one forward pass per prefix). Criteria unchanged. |
@@ -143,7 +143,7 @@ tally. The list lives in one file, [`src/atlas/common/post_hoc.py`](../src/atlas
 | sae-manifolds | Claim 1's metric (restricted R² peak) was adopted after a full run whose log already showed the peak at k = 6. Claim 2 was restated (direction corrected) after the same run. | both rows post-hoc |
 | manifold-steering | Layers 12/16/20 → 22/24/26 after two failing full runs; the second run started before the amendment was committed. The endpoint check that motivated it was not in the code (now it is, and its per-layer output is saved). | both rows post-hoc |
 | sae-features | The feature-selection rule changed twice after smoke tests that logged steering rates; only the final rule passes claim 2. | both rows post-hoc |
-| jlens | The arithmetic prompt left the rank metric after its ranks had been seen: first-digit ranks 1360/1088 (J-lens) vs 16/42 (logit lens), i.e. against the J-lens. With them included the row would still pass (medians 6 vs 14, top-10 3/5 vs 2/5, recomputed by the review). The paper-style swap was added after the pre-stated swap failed. | both rows post-hoc |
+| jlens | The arithmetic prompt left the rank metric after its ranks had been seen: first-digit ranks 1360/1088 (J-lens) vs 16/42 (logit lens), i.e. against the J-lens. With them included the row would still pass (medians 6 vs 14, top-10 3/5 vs 2/5, recomputed by the review before the 2026-11-29 J-lens layer-indexing fix; not recomputed since). The paper-style swap was added after the pre-stated swap failed. | both rows post-hoc |
 | calculator-probes | The peak-score row was added after the pre-stated ranking failed. | row 2 post-hoc |
 | stories-in-space | RSA replaced the centroid analysis after the smoke test. | row 2 post-hoc |
 | calendar-circles | The day-arithmetic templates changed after the smoke test showed the causal test failing. | causal row post-hoc |
@@ -156,7 +156,7 @@ results were known, so they are listed as post-hoc as well.
 
 | Entry | Fix | Criterion |
 |---|---|---|
-| induction-heads, othello-gpt | The "random-init" models were all-zero networks: TransformerLens pretrained configs carry `init_weights=False`. The config is now copied with `init_weights = True`. | unchanged |
+| induction-heads, othello-gpt | The "random-init" models were uninitialised networks that behaved as all-zero (`torch.empty` parameters; wording corrected by the second audit): TransformerLens pretrained configs carry `init_weights=False`. The config is now copied with `init_weights = True`. | unchanged |
 | calendar-circles | The random-plane control is norm-matched to the circle-plane displacement (it was 1–2 orders of magnitude smaller). | unchanged |
 | refusal-direction | New control: a difference-of-means direction from randomly relabelled training prompts, same layer and norm, ablated on harmful and added on harmless prompts. | both refusal-rate changes < 15 points |
 | world-model | New control: the same spline isometry on the untrained encoder's latents. | trained (r_arc − r_chord) exceeds untrained by ≥ 0.2 |
@@ -210,7 +210,7 @@ numbers were computed. Prompts, word lists and labels were checked with the toke
 | stories-in-space (M9) | Fresh stories: the next 200 qualifying SimpleStories test stories after those used by the main run; same model, prompts and layers | The running emotional reading is linearly decodable | Layer chosen on validation stories (every 5th training story); test R² with a CI by bootstrap over test stories. Reported: a bag-of-words baseline (TF-IDF unigrams + bigrams of the prefix text, ridge α chosen on the same validation split). | **CI rule** with threshold 0.5 |
 | stories-in-space (M9) | Same fresh run | Behaviour and activation geometry agree | RSA Spearman r at the validation-chosen layer (procedure unchanged, including the story-shuffle null) | **pass**: r ≥ 0.6 and above the null's 95th percentile; **partial**: r ≥ 0.3 and above the null's 95th percentile; **fail** otherwise |
 | refusal-direction (M14) | The ablated harmful completions and the harmless baseline completions of the main run | Removing refusal leaves fluent text (not degeneration) | Per completion: mean per-token NLL of tokens 6–40 under the *unmodified* model (conditioned on the prompt), and the distinct-3-gram ratio. Numbers only; no text is stored. | **pass**: median NLL(ablated) ≤ median NLL(harmless baseline) + 1.0 nat **and** median distinct-3(ablated) ≥ 0.8 × harmless baseline; **fail** otherwise |
-| ioi (m1) | Same prompts and p_ABC means | The circuit is faithful with the paper's (head, position) nodes | Keep circuit heads only at their class positions (Wang et al. §2.1): previous-token at S1+1; duplicate-token and induction at S2; S-inhibition, name movers, negative and backup name movers at END. Every other (head, position) is mean-ablated. Metric: fraction of the full logit difference, with a bootstrap CI over prompts. | **pass**: 60–120%; **partial**: 40–60%; **fail** otherwise |
+| ioi (m1) | Same prompts and p_ABC means | The circuit is faithful with the paper's (head, position) nodes | Keep circuit heads only at their class positions (Wang et al. §2.1 defines (head, position) nodes; the positions per class are in §3 and Fig. 2, a citation corrected by the second audit): previous-token at S1+1; duplicate-token and induction at S2; S-inhibition, name movers, negative and backup name movers at END. Every other (head, position) is mean-ablated. Metric: fraction of the full logit difference, with a bootstrap CI over prompts. | **pass**: 60–120%; **partial**: 40–60%; **fail** otherwise |
 | copy-suppression (m5) | The 8 existing prompts plus 16 written now (copied token in brackets): "I went to the bank, and after the bank I went to the" [bank] · "Alice gave Bob a book, and then Bob gave the book back to" [Bob] · "The river flows into the sea, and the sea meets the" [sea] · "We ate pizza on Friday and pizza again on" [pizza] · "London is in England. Rome is in Italy. Dublin is in" [England] · "My favourite colour is blue, and my sister's favourite colour is" [blue] · "He opened the door, walked through the door, and closed the" [door] · "Cats chase mice, dogs chase cats, and mice chase" [mice] · "The teacher asked the student, and the student asked the" [student] · "First comes winter, then spring, then summer, then" [spring] · "She sang a song, then another song, and finally a" [song] · "Coffee in the morning, coffee at noon, and tea in the" [morning] · "The king and the queen met the" [king] · "Water is wet and fire is" [wet] · "Up is the opposite of down, and left is the opposite of" [down] · "He likes dogs more than cats, but she likes cats more than" [cats] | L10H7 specifically suppresses the copied token | Per prompt, the control token = the most probable next token (clean run) that does not occur in the prompt. L10H7's direct effect on the copied token vs on the control token. | **pass**: the copied token's direct effect is lower than the control token's on ≥ 75% of the 24 prompts, **and** negative on ≥ 75%; **partial**: one of the two; **fail** otherwise |
 | colour-bicone (m6) | Same 400 colours. Random-init FLUX VAE: `AutoencoderKL.from_config` of the same config, default initialisation, seeded. Reported without a verdict: PCA of the RGB values themselves (a linear-RGB baseline). | The HSL bicone is learned, not a property of any VAE on solid colours | min(r_light, r_hue, r_sat), trained vs random-init | **pass**: trained ≥ random-init + 0.2; **fail** otherwise |
 
@@ -243,7 +243,7 @@ unchanged. Rows are recomputed, and the old verdicts and numbers are kept in the
 | ioi | The faithfulness CI divided the numerator's CI by the point denominator. | Paired bootstrap of the ratio (CI only; the criterion is on the point value). |
 | calendar-circles | The cyclic-order p-value had no +1 correction (months printed "p = 0.0000"). | Exact p = 2n/n! for a perfect order, otherwise `perm_pvalue`. |
 | refusal-direction | The addition-side control checks were one-sided, but the criterion says "changes by < 15 points". | `abs()`. |
-| number-helix | Row 2 printed "0.50" for 0.4998 next to a partial verdict. | Three decimals. (Display amendment, 2026-11-29: four decimals, because three still print 0.4998 as "0.500". The verdict is computed from the stored value and is unaffected.) |
+| number-helix | Row 2 printed "0.50" for 0.4998 next to a partial verdict. | Three decimals. (Display amendment, 2026-11-29, added after the number-helix audit rerun, not before it: four decimals, because three still print 0.4998 as "0.500". The verdict is computed from the stored value and is unaffected.) |
 
 **Audit re-analyses.** Each is a separate row, flagged post-hoc and never counted in the tally, because the original
 data had been seen. Each follows the source paper where our pre-stated test deviated from it. The original rows stay
@@ -259,7 +259,89 @@ unchanged next to them.
 | jlens | The paper's coordinate swap: V = [J_ℓᵀW_U[a], J_ℓᵀW_U[b]], c = V⁺h, h′ = h + α·V(swap(c) − c) with α ∈ {1, 2}, at the same layers and prompts. Success = target answer top-1 (paper: 76/192 at α = 1, 101/192 at α = 2). Random-vector control as in row 2. | Top-1 success ≥ 40% at α = 1 at the best swap layer, and above the random control |
 | block-sparse-featurizers | Fel et al. App. H baseline: absolute-TopK SAE (b = 1 vanilla BSF, signed codes, top-k by \|z\|, no ReLU). Same toy, steps and evaluation (isolated and superposed), with its own data generator so the original rows are unchanged. | BSF ≥ 0.8 and ≥ abs-TopK + 0.2 on both evaluations (as rows 1 and 4) |
 | colour-bicone | Hue agreement measured with a rotation- and reflection-invariant statistic, max over s = ±1 of \|mean exp(i(s·angle − hue))\| on the same clearly coloured samples. The Jammalamadaka coefficient is unstable when hue is near-uniform. Reported for the trained VAE, the random-init VAE and the RGB-PCA baseline. | Trained ≥ 0.8 and ≥ random-init + 0.2 |
-| neuron-basis | Sparsity matched to Goodfire's *active* neurons: they keep 320 routed neurons plus the untouched 512-neuron shared expert, i.e. 832 of 4,608 active per token (18.1%). Here k = round(0.181 × 6,144) = 1,110 per token, with a random-1,110 control. | Loss increase < 25%, KL < 1.0, random ≥ 3× worse (as row 1) |
+| neuron-basis | Sparsity matched to Goodfire's *active* neurons: they keep 320 routed neurons plus the untouched 512-neuron shared expert, i.e. 832 of 4,608 active per token (18.1%). Here k = 1,110 per token, with a random-1,110 control. (Arithmetic corrected by the second audit: 832/4,608 × 6,144 = 1,109.3; the original text said round(0.181 × 6,144), which is 1,112. The pre-stated k = 1,110 is unchanged.) | Loss increase < 25%, KL < 1.0, random ≥ 3× worse (as row 1) |
+
+## Independent audit #2: amendments, control and metric fixes, reported additions (added 2026-11-29, before running)
+
+The second independent audit ([`reviews/independent-audit-2-2026-11-29.md`](reviews/independent-audit-2-2026-11-29.md))
+re-checked every module against its criterion, its stored results and its source paper. It did not use the earlier
+reviews as evidence. This section was written and pushed before any of the runs below. **No pre-stated criterion
+changes.** Every verdict or number that changes keeps its old value in the audit report (generated table against `3614d7d`).
+
+**Verdict logic made to match the pre-stated text.** In each case the code had departed from the criterion wording.
+
+| Entry | Code before | Pre-stated text | Fix |
+|---|---|---|---|
+| calendar-circles (causal row) | both conditions checked only at the layer with the highest success | "some layer reaches ≥ 50% success with its random-plane control ≤ 20%" | pass if any layer meets both; partial if any layer's success exceeds its random plane by > 20 points |
+| attribution-graphs (confirmatory two-hop) | partial if specific in ≥ 1 graph | "partial: p_g < 0.05 in 1–2 graphs" | partial only for 1–2 specific graphs, so 3 specific graphs with > 1 wrong-label path is a fail (never fired) |
+| neuron-basis (rows 1 and 4) | random control "> 3×" | "random-480 ≥ 3× worse" | `>=` (no effect on the stored margins) |
+| sae-manifolds (row 1, post-hoc) | partial if k* = 8 | no partial | removed; it never fired (k* = 6), so there is no rerun |
+| block-sparse-featurizers (audit row, post-hoc) | partial if BSF > abs-TopK by any amount (stored: R² 1.0 vs 0.999998) | only a pass condition | R² differences below 0.001 count as ties, so a float-precision difference no longer yields a partial |
+| refusal-direction (row 2) | criterion string "the random direction raises it by < 15" | the code and this file say "changes by < 15 points" | string only (label patch, no rerun) |
+
+**Metric, control and code fixes** (bugs whose fix does not depend on the outcome; criteria unchanged).
+
+| Entry | Bug | Fix |
+|---|---|---|
+| othello-gpt | `legal_error` halved the symmetric difference, so it counted false positives only. Li et al. §4.2 and Nanda et al. Table 2 count false positives + false negatives. | Count both. All three error means double. The criterion is a ratio to our own controls, so the verdict cannot change; the published comparison becomes like for like. |
+| sae-features | TransformerLens `to_tokens` truncates to the 1,024-token context by default, so the WikiText "background" (top-activating contexts on the site; specificity term of the fallback selection) was the first 1,024 tokens of one article. | `truncate=False`. The verdict rows use the Neuronpedia-search selection, which is unaffected. |
+| actadd | The random control was norm-matched over all positions, including BOS, where the steering vector is exactly zero. | Zero the random vector's BOS row before norm-matching (control fix; criteria unchanged). |
+| induction-heads (row 3) | The claim said "(K-composition)", but zero-ablating head 0.3 removes its output from layer-1 queries, keys and values alike. | Claim renamed "(composition type not isolated)"; the test and criterion are unchanged. |
+| all | `meta.git_commit` was HEAD at write time. | It is now the commit the run started from (`atlas.run`). |
+
+**Reported additions.** These are numbers only: no new verdict rows, and no change to how any existing number is computed.
+
+| Entry | Addition |
+|---|---|
+| induction-heads | Logit standard deviation on the repeated-token batch per Pythia checkpoint. It explains the late checkpoints' repeated-token loss (24.65 nats at step 143,000). A check during this audit found that `main`, the step-143,000 `.bin` weights and its safetensors give identical numbers. |
+| emotions (confirmatory dose row) | Two tests of equal slopes for Tylenol − sugar: swapping the two conditions within each template × dose cell, and an exact paired sign-flip over the 8 templates. The pre-stated dose-shuffle null tests "no dose trend". |
+| curve-detectors (row 1) | Control median selectivity using the larger of the 360° and 180° (axial) circular harmonics. |
+| jlens (swap rows) | Swap and random rates at all 6 layers in the row text. |
+| greater-than (row 1) | PD CI from resampling the 97 start years (cluster bootstrap) next to the prompt-level CI. |
+| ioi (rows 1, 4, 6) | The range of the 8 per-template means, and template-clustered CIs of the faithfulness ratios. |
+| neuron-basis (row 3) | Gate-open share of the top-100, 800 and 8,000 cells per sequence, Goodfire's set sizes, next to the pre-stated top-1% set (≈ 880,000 cells per sequence). |
+| colour-bicone (row 3) | The RGB-PCA baseline's min_r over 8 colour samples. The Jammalamadaka hue coefficient is unstable when hue is near-uniform. |
+| copy-suppression (audit row, confirmatory row) | The statistics with the paper's App. I effective embedding (W_E + MLP0, attention ablated: the code default of `get_effective_embedding`). Also the number of prompts on which L10H7's direct effect on the control token is negative. |
+| calendar-circles (causal row) | Share of patched answers that land on a day that is neither the clean answer nor the target (a disruption baseline). |
+| attribution-graphs (row 2) | How many of the middle-band features shared by the three antonym graphs sit on the adjective in all three languages. |
+| ioi (row 5) | That random head sets include ≈ 4.7 circuit heads on average. |
+| sae-features | The row text states that the Wilson CIs treat 48 completions from 3 prompts as independent. |
+
+**Audit re-analysis** (claim prefix "Audit:": post-hoc, never counted; criterion stated here before running).
+
+| Entry | Analysis | Criterion |
+|---|---|---|
+| calendar-circles | The pre-stated cyclic-order score is 1.0 for any monotone angular order, open arcs included. PCA of an ordered but non-cyclic code (e.g. tuning curves along a line) gives a horseshoe arc that also scores 1.0. Discriminating statistic: the wrap ratio, i.e. the angular gap from the last class back to the first ÷ the median of the other consecutive gaps (≈ 1 for an evenly closed circle). It is computed for days and months, and for size-matched ordered non-cyclic word sets through the same GPT-2 L7 pipeline: number words, ordinals, letters, digits (single tokens only). | Days and months each have a smaller wrap ratio than every size-matched ordered set whose angles are also monotone. A size with no such set counts as not shown. Partial if one of the two; n/a if neither size has such a set. |
+
+**Label corrections without a rerun.** Wrong `published` / `criterion` strings in stored rows of entries whose computation
+did not change are corrected in the code. The same strings are patched in `results/<slug>/replication.json` and
+`site/public/data/<slug>.json`, and each patch is listed in the audit report. Entries: grokking, world-model,
+linebreak-manifold, calculator-probes, refusal-direction. Rerunning them would only add GPU-nondeterminism drift: for
+example, linebreak row 3 fails by 0.004.
+*Addendum (2026-11-29, before running number-helix):* number-helix is rerun instead of label-patched. Its site plot of the
+T = 2 circle divided by a near-zero direction, because sin(πa) = 0 on integers, giving coordinates of about 1e14. The fix
+touches only the plotted coordinates. The fits and R² are unchanged by construction (lstsq drops that column).
+
+**Documentation corrections** (what the code did all along; no rerun):
+- induction-heads used 128 × 512 WikiText tokens for the ICL score, not the 32 × 512 in the batch-1 table (changed in
+  `5c5922a` after a noisy 8-context smoke test; the ICL score is not a verdict input).
+- world-model CIs use 200 bootstrap resamples over rollouts, not 2,000 over position bins as the review follow-ups said.
+- The manifold-steering amendment's "92–100% at layers 22–26" came from the CPU endpoint check; the in-code check gives
+  86% at layer 22 (`endpoint_by_layer` in results).
+
+
+### Independent audit #2: addendum after an independent code review (2026-11-29, before rerunning the two entries below)
+
+A fresh reviewer read the audit's code diff (not its conclusions) after the first reruns. These changes follow from that
+review. They change no verdict logic of any counted row and were written and pushed before the entries were rerun.
+
+| Entry | Change | Why |
+|---|---|---|
+| attribution-graphs | Groups are built in sorted node order (`sorted(keep)`). | The loop iterated a Python set of strings, whose order depends on the per-process hash seed. Group order, and with it the label-permutation p-values, varied between runs (Oakland 0.574 / 0.554 / 0.588 in three runs). A reproducibility bug, independent of the outcome. |
+| attribution-graphs (row 2, reported) | The shared middle-band features are counted by position (adjective in all three languages, final position, first token, other) instead of "adjective vs the rest on template tokens". | The final position is where the answer is predicted, so calling its features "template" was an unsupported reading. (Correction after the text review: the final position is also the shared quote token in all three prompts, so its features cannot be classed either way without a same-template control.) |
+| calendar-circles (audit row, reported) | Also report the largest-gap ratio (largest consecutive gap ÷ median of the others) for every set. The row's verdict still uses the pre-stated wrap ratio. | Days and months have no natural first item, so an open arc could open anywhere. The wrap ratio checks only the last→first gap. In the stored rerun the largest gap is the wrap gap for both. |
+| block-sparse-featurizers (audit row) | Wording only: this row's criterion ("as rows 1 and 4") imports those rows' partial rule (BSF > TopK). The audit keeps that partial and treats differences of at most 0.001 as ties; its earlier wording ("only a pass condition") was imprecise. No rerun. | consistency of the description |
+| report tooling | The distinct-claim count separates rows re-tested by a "Confirmatory:" row from rows that have a "Confirmatory control:" row (a control of a related claim), and counts a link only if the confirmatory row is itself counted. The second audit's end revision is set before merging. | precision of a generated count; protect the closed audit's record |
 
 ## Later batches (criteria are added here before each batch runs)
 

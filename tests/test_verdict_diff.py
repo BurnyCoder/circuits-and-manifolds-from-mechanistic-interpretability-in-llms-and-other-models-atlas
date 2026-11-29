@@ -34,3 +34,37 @@ def test_changes_lists_verdict_post_hoc_and_value_changes(tmp_path, monkeypatch)
     assert got == {"flips": ("fail", "partial"), "reclassified": ("pass", "pass (post-hoc)"), "new name": ("fail", "fail")}
     table = verdict_diff.table()
     assert "**fail → partial**" in table and "fail (unchanged)" in table and "Audit: added" not in table
+
+
+def test_fixed_end_revision_ignores_the_working_tree(tmp_path, monkeypatch):
+    """A finished audit compares base → its end revision; later edits to results/ must not change its table."""
+    (tmp_path / "toy").mkdir()
+    (tmp_path / "toy" / "replication.json").write_text(json.dumps([{"claim": "flips", "verdict": "pass", "ours": "9"}]),
+                                                      encoding="utf-8")  # a later rerun, after the audit ended
+    monkeypatch.setattr(verdict_diff, "RESULTS", tmp_path)
+    monkeypatch.setattr(verdict_diff, "ROOT", tmp_path)
+    monkeypatch.setattr(verdict_diff, "_old_rows", lambda path, rev: {"base": OLD, "end": NEW}[rev])
+    got = {claim: verdict_diff._verdict(row) for _, claim, _, row in verdict_diff.changes("base", "end", {"new name": "old name"})}
+    assert got == {"flips": "partial", "reclassified": "pass (post-hoc)", "new name": "fail"}
+    assert "After the audit (`end`)" in verdict_diff.table("base", "end", {})
+
+
+def test_audit_table_lists_only_rows_added_since_base(tmp_path, monkeypatch):
+    from atlas import report
+
+    (tmp_path / "toy").mkdir()
+    rows = NEW + [{"claim": "Audit: second", "verdict": "fail", "ours": "6"}]
+    (tmp_path / "toy" / "replication.json").write_text(json.dumps(rows), encoding="utf-8")
+    for mod in (verdict_diff, report):
+        monkeypatch.setattr(mod, "RESULTS", tmp_path)
+        monkeypatch.setattr(mod, "ROOT", tmp_path)
+    monkeypatch.setattr(verdict_diff, "_old_rows", lambda path, rev: NEW)  # "Audit: added" existed at the base
+    table = report.audit_table("base")
+    assert "Audit: second" in table and "Audit: added" not in table
+
+
+def test_only_the_newest_audit_is_open():
+    """A finished audit must name its end revision, or later reruns would rewrite its generated tables."""
+    from atlas import report
+
+    assert all(a["end"] for a in report.AUDITS[:-1])

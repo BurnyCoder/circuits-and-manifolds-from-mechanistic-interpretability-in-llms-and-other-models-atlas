@@ -220,7 +220,8 @@ export const MODELS: ModelSpec[] = [
     kind: 'cnn',
     open: true,
     params: '7M',
-    // Lucid layer names and output channel counts (Szegedy et al. 2015, Table 1; Distill Circuits naming).
+    // Lucid layer names and output channel counts (Distill Circuits naming; channels follow Szegedy et al. 2015, Table 1,
+    // except Lucid's mixed4a, which has 508 channels where Table 1 has 512).
     stages: [
       { name: 'conv2d0', channels: 64 },
       { name: 'conv2d1', channels: 64 },

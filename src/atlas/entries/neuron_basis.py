@@ -7,10 +7,13 @@ keeping a random 64 of 512 per expert gives loss 4.214. They also split SwiGLU a
 quadrants (Q1 g>0,u>0; Q2 g>0,u<0; Q3 g<0,u<0; Q4 g<0,u>0) and find the most causally important cells are gate-open
 (Q1/Q2), although 71–72% of all activations are gate-closed (Q3/Q4).
 (Their layer top-320 keeps neurons "by absolute activation strength" and zeroes the rest before the down projection;
-their percentile-band experiments mean-ablate. Their table notes that the 512-neuron shared expert is left untouched, so
-320 + 512 = 832 of 4,608 active MLP neurons per token are kept (81.9% zeroed, not 92.2%); the audit row (2026-11-29)
-compares at that matched sparsity: k = round(0.181 × 6,144) = 1,110. Their quadrant shares (Q1 39–50% + Q2 43–57%) are for
-the top-100 RelP cells; larger sets have lower gate-open shares (≈52–57% for the top 8,000).)
+their percentile-band experiments mean-ablate. Their text says the shared expert's neurons are left unchanged in all
+experiments; with 512 neurons per expert (20,480 shared neurons ÷ 40 layers, derived), 320 + 512 = 832 of 4,608 active MLP
+neurons per token are kept (81.9% zeroed, not 92.2%); the audit row (2026-11-29)
+compares at that matched sparsity: k = 1,110 (832 / 4,608 × 6,144 = 1,109.3). Their quadrant shares (Q1 39–50% + Q2 43–57%) are for
+the top-100 RelP cells; larger sets have lower gate-open shares (80–87% for the top 800, 52–57% for the top 8,000, 26–28%
+for all routed cells). Our pre-stated row uses the top 1% of cells, about 880,000 per sequence, so the second audit
+also reports the top 100 / 800 / 8,000 cells per sequence.)
 Here (dense Qwen3-1.7B, 28 layers × 6,144 neurons): per-token top-k over |a| before the down projection in every layer,
 for k from 6,144 down to 64 (k = 480 ≙ 92.2% ablated), loss/KL on held-out WikiText-103; controls: random-k and
 "drop only the top-480"; P25–P75 band mean-ablation; quadrant census and gradient×activation attribution by quadrant.
@@ -170,6 +173,11 @@ def compute(ctx) -> None:
     hd = [layer.mlp.down_proj.register_forward_pre_hook(lambda m, a, li=li: (a[0].retain_grad(), a_store.__setitem__(li, a[0]))[1]) for li, layer in enumerate(model.model.layers)]
     census = np.zeros((len(model.model.layers), 4))
     attr_q = np.zeros(4)
+    # Gate-open share of the top-N cells per sequence at Goodfire's set sizes (second independent audit, 2026-11-29): their
+    # ≥ 80% gate-open figure is for Top-100 (80–87% for Top-800, 52–57% for Top-8,000), while the pre-stated top-1% set here
+    # is about 880,000 cells per sequence (1% of 28 × 512 × 6,144), so it is not comparable. Reported, not a verdict input.
+    TOP_N = (100, 800, 8000)
+    attr_q_n = {n: np.zeros(4) for n in TOP_N}
     mag_q = np.zeros(4)
     for s in seqs[: (2 if ctx.quick else 8)]:
         with torch.enable_grad():
@@ -191,6 +199,9 @@ def compute(ctx) -> None:
         allq = torch.cat([c[1] for c in cells])
         top = allat.topk(max(1, int(0.01 * len(allat)))).indices
         attr_q += np.bincount(allq[top].cpu().numpy(), minlength=4)
+        for n in TOP_N:
+            attr_q_n[n] += np.bincount(allq[allat.topk(n).indices].cpu().numpy(), minlength=4)
+        n_cells_top = len(top)  # cells in the pre-stated top-1% set (per sequence)
     for h in hh + hd:
         h.remove()
     census_frac = census / census.sum(1, keepdims=True)
@@ -214,6 +225,8 @@ def compute(ctx) -> None:
         "k480_meanrule_loss": controls["topk_mean_480"]["loss"],
         "gate_closed_frac": float(all_frac[2] + all_frac[3]),
         "top_attr_gate_open": float(attr_frac[0] + attr_frac[1]),
+        "n_cells_top1pct": n_cells_top,
+        **{f"top{n}_gate_open": float((attr_q_n[n][0] + attr_q_n[n][1]) / attr_q_n[n].sum()) for n in TOP_N},
         "k_match": K_MATCH,
         "kmatch_rel": matched["topk"]["loss"] / base_loss - 1,
         "kmatch_kl": matched["topk"]["kl"],
@@ -226,8 +239,8 @@ def compute(ctx) -> None:
             "keep 320/4,096 (92.2% ablated): loss 1.886 → 1.940 (+2.9%), KL 0.140 (Qwen3.6-35B-A3B MoE); open Qwen3-1.7B replication: KL ≈ 0.80",
             f"keep 480/6,144 (92.2% ablated): loss {base_loss:.3f} → {k480['loss']:.3f} ({summary['k480_rel'] * 100:+.1f}% [{rel_ci[1] * 100:+.1f}, {rel_ci[2] * 100:+.1f}], 95% CI over {len(seqs)} sequences), KL {k480['kl']:.3f}; random-480 → {controls['random']['loss']:.3f}",
             "relative loss increase < 25% and KL < 1.0, and the random-480 control at least 3× worse in loss increase",
-            summary["k480_rel"] < 0.25 and k480["kl"] < 1.0 and (controls["random"]["loss"] - base_loss) > 3 * (k480["loss"] - base_loss),
-            partial=(controls["random"]["loss"] - base_loss) > 3 * (k480["loss"] - base_loss),
+            summary["k480_rel"] < 0.25 and k480["kl"] < 1.0 and (controls["random"]["loss"] - base_loss) >= 3 * (k480["loss"] - base_loss),
+            partial=(controls["random"]["loss"] - base_loss) >= 3 * (k480["loss"] - base_loss),
         ),
         verdict_row(
             "The few large activations carry the computation",
@@ -238,8 +251,10 @@ def compute(ctx) -> None:
         ),
         verdict_row(
             "Gate-open quadrants carry causal weight although most activations are gate-closed",
-            "top attributed cells: Q1 39–50% + Q2 43–57%; 71–72% of all activations in Q3/Q4",
-            f"top-1% gradient×activation cells: {summary['top_attr_gate_open'] * 100:.0f}% gate-open (Q1+Q2); all activations: {summary['gate_closed_frac'] * 100:.0f}% gate-closed",
+            "top-100 attributed cells: Q1 39–50% + Q2 43–57% (gate-open falls to 52–57% for the top 8,000); 71–72% of all activations in Q3/Q4",
+            f"top-1% gradient×activation cells ({n_cells_top:,} per sequence): {summary['top_attr_gate_open'] * 100:.0f}% gate-open (Q1+Q2); "
+            f"all activations: {summary['gate_closed_frac'] * 100:.0f}% gate-closed; reported at Goodfire's set sizes, top-100 / 800 / 8,000 "
+            f"cells per sequence: {summary['top100_gate_open'] * 100:.0f}% / {summary['top800_gate_open'] * 100:.0f}% / {summary['top8000_gate_open'] * 100:.0f}% gate-open",
             "≥ 80% of top cells gate-open and ≥ 50% of all activations gate-closed",
             summary["top_attr_gate_open"] >= 0.8 and summary["gate_closed_frac"] >= 0.5,
             partial=summary["top_attr_gate_open"] >= 0.6,
@@ -250,8 +265,8 @@ def compute(ctx) -> None:
             f"keep {K_MATCH}/6,144 ({(1 - K_MATCH / 6144) * 100:.1f}% zeroed): loss {summary['kmatch_rel'] * 100:+.1f}%, KL {summary['kmatch_kl']:.3f}; "
             f"random-{K_MATCH} {summary['random_kmatch_rel'] * 100:+.1f}%",
             "loss increase < 25%, KL < 1.0, random ≥ 3× worse in loss increase (pre-stated 2026-11-29, audit re-analysis)",
-            summary["kmatch_rel"] < 0.25 and summary["kmatch_kl"] < 1.0 and summary["random_kmatch_rel"] > 3 * summary["kmatch_rel"],
-            partial=summary["random_kmatch_rel"] > 3 * summary["kmatch_rel"],
+            summary["kmatch_rel"] < 0.25 and summary["kmatch_kl"] < 1.0 and summary["random_kmatch_rel"] >= 3 * summary["kmatch_rel"],
+            partial=summary["random_kmatch_rel"] >= 3 * summary["kmatch_rel"],
         ),
     ]
     payload = {"curve": [{"k": 6144, "frac_ablated": 0.0, "loss": base_loss, "kl": 0.0}] + curve, "controls": controls, "census": census_frac, "attr_frac": attr_frac, "mag_frac": mag_q / mag_q.sum(), "all_frac": all_frac}

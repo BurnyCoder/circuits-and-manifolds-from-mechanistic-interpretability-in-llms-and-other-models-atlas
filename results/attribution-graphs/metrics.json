@@ -1,17 +1,22 @@
 {
  "meta": {
   "slug": "attribution-graphs",
-  "generated": "2026-11-29 02:56 UTC",
-  "git_commit": "b222c3103d6f6cd93e23cf6f7edfe039465fcc45",
+  "generated": "2026-11-29 18:45 UTC",
+  "git_commit": "c89f0e50210be02b9eb0342e2f2c2124b982c5d4",
   "src_dirty_at_start": false,
   "models": [
    "gemma-2-2b (Neuronpedia public graphs)"
   ],
-  "runtime_s": 77.521794,
+  "runtime_s": 73.220749,
   "quick": false
  },
  "summary": {
   "n_graphs": 9,
+  "n_shared_middle": 22,
+  "n_shared_middle_on_adjective": 4,
+  "n_shared_middle_final": 9,
+  "n_shared_middle_first": 5,
+  "n_shared_middle_other": 4,
   "two_hop_found": 3,
   "two_hop_total": 3,
   "overlap_early": 0.057634,
@@ -21,7 +26,7 @@
   "two_hop_specific": 0,
   "wrong_paths_found": 0,
   "wrong_paths_total": 9,
-  "label_null_p": "Dallas 0.122, Oakland 0.554, Shanghai 0.598",
+  "label_null_p": "Dallas 0.122, Oakland 0.561, Shanghai 0.621",
   "overlap_ctrl_early": 0.022031,
   "overlap_ctrl_middle": 0.026738,
   "overlap_ctrl_late": 0.003003

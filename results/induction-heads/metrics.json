@@ -1,15 +1,15 @@
 {
  "meta": {
   "slug": "induction-heads",
-  "generated": "2026-11-28 05:42 UTC",
-  "git_commit": "c2cf7ef690dafa2037c97ad90d848be55cb4112b",
+  "generated": "2026-11-29 17:24 UTC",
+  "git_commit": "5bb74482665c61ef32a89b781279f665f67ec089",
   "src_dirty_at_start": false,
   "models": [
    "attn-only-2l",
    "gpt2",
    "EleutherAI/pythia-160m"
   ],
-  "runtime_s": 341.135874,
+  "runtime_s": 381.090099,
   "quick": false
  },
  "summary": {
@@ -17,7 +17,7 @@
   "a2_prev_score": 0.519901,
   "a2_ind_heads": "1.6",
   "a2_ind_max": 0.649771,
-  "a2_rand_ind_max": 0.029772,
+  "a2_rand_ind_max": 0.030975,
   "a2_loss_first": 14.503569,
   "a2_loss_second": 2.67987,
   "a2_loss_abl_ind": 12.449474,
@@ -29,6 +29,10 @@
   "pythia_jump_lo_B": 1.073742,
   "pythia_jump_hi_B": 2.097152,
   "pythia_final_ind": 0.959,
-  "pythia_init_ind": 0.030225
+  "pythia_init_ind": 0.030225,
+  "pythia_logit_std_prev": 2.481228,
+  "pythia_logit_std_prev_step": 80000,
+  "pythia_logit_std_final": 128.776535,
+  "pythia_rep_loss_first_final": 24.65414
  }
 }

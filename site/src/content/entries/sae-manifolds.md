@@ -79,9 +79,15 @@ present:
   same rule labels 100% of instances "capture" at k = 3, where restricted $R^2$ is lowest, so "no shattering at small k"
   is a property of our label, not a demonstrated property of the SAE.
 - Smaller training budget than the paper (App. E): 3,000 steps of 1,024 samples vs 10 epochs over 2 M samples
-  (≈ 19.5k steps), no dead-neuron reanimation term, k = 16 omitted from the grid, and 24,000 evaluation samples vs
+  (≈ 19.5k steps), no dead-neuron reanimation term, k = 16 omitted from the paper's grid
+  (k ∈ {3, 4, 6, 8, 10, 14, 16, 20, 25}; 4 is the data's $L_0$, not a fixed setting), and 24,000 evaluation samples vs
   1 M. Under-training and dead atoms are an alternative explanation for the missing shattering and the lower absolute
   $R^2$.
+- Atom selection for the restricted $R^2$ follows the paper's App. E wording: each chosen atom's projection is removed
+  one at a time from uncentred data. Goodfire's released code
+  ([`subspace_capture.find_support_greedy`](https://github.com/goodfire-ai/sae-manifold)) instead centres the data and
+  projects off the span of all chosen atoms. For non-orthogonal atoms the two can pick different atoms; this is
+  unlikely to change the verdict.
 - The confirmatory bootstrap resamples seeds and instances as crossed factors (the same 48 instances in every seed;
   a pigeonhole bootstrap, [Owen 2007](https://doi.org/10.1214/07-AOAS122)), not "seeds, then instances within seeds" as the pre-registration worded it.
 - One SAE type (TopK). The paper's LLM experiments (Llama-3.1-8B, five SAE families) are not

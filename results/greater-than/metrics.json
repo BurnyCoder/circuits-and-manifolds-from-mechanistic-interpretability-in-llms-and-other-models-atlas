@@ -1,19 +1,21 @@
 {
  "meta": {
   "slug": "greater-than",
-  "generated": "2026-11-29 02:43 UTC",
-  "git_commit": "b222c3103d6f6cd93e23cf6f7edfe039465fcc45",
+  "generated": "2026-11-29 17:27 UTC",
+  "git_commit": "5bb74482665c61ef32a89b781279f665f67ec089",
   "src_dirty_at_start": false,
   "models": [
    "gpt2"
   ],
-  "runtime_s": 52.414529,
+  "runtime_s": 55.709141,
   "quick": false
  },
  "summary": {
   "n_prompts": 1164,
   "n_years": 97,
   "pd_clean": 0.902217,
+  "pd_clean_lo_by_year": 0.885884,
+  "pd_clean_hi_by_year": 0.916368,
   "pd_corrupt": -0.516477,
   "pd_heads_patched": -0.534092,
   "pd_mlps_patched": -0.208946,

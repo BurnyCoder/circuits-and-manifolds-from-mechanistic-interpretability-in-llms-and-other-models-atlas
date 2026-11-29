@@ -10,8 +10,8 @@
  },
  {
   "claim": "Multilingual circuits share language-independent features in the middle",
-  "published": "20 of 27 features shared across English/French/Chinese; language-specific features early and late (Claude)",
-  "ours": "feature overlap (Jaccard of the 3 graphs): early 0.06, middle 0.17, late 0.07",
+  "published": "20 of 27 features active on all three prompts, 10 of 27 in all three pruned graphs; language-specific features early and late (Claude)",
+  "ours": "overlap of the features present in the 3 pruned graphs (Jaccard): early 0.06, middle 0.17, late 0.07; the 22 shared middle features sit on the adjective in all three languages (4), on the final position, where the answer is predicted (9), on the first token (5) or on mixed positions (4) (reported)",
   "criterion": "middle-layer overlap higher than both early and late",
   "verdict": "pass",
   "post_hoc": "criteria written after the runs had been seen",
@@ -20,8 +20,8 @@
  {
   "claim": "Confirmatory: the two-hop path runs through the right intermediate",
   "published": "Dallas \u2192 Texas \u2192 Austin (Claude 3.5 Haiku); the path should not appear for a wrong intermediate",
-  "ours": "path specific to the intermediate (label-permutation p < 0.05) in 0/3 graphs (p: Dallas 0.122, Oakland 0.554, Shanghai 0.598); paths through wrong intermediates found in 0/9 checks",
-  "criterion": "specific in all 3 graphs and wrong-intermediate paths in \u2264 1 of 9 (pre-stated 2026-11-28)",
+  "ours": "path specific to the intermediate (label-permutation p < 0.05) in 0/3 graphs (p: Dallas 0.122, Oakland 0.561, Shanghai 0.621); paths through wrong intermediates found in 0/9 checks",
+  "criterion": "specific in all 3 graphs and wrong-intermediate paths in \u2264 1 of 9; partial if specific in 1\u20132 graphs (pre-stated 2026-11-28)",
   "verdict": "fail",
   "note": "the test could not discriminate: with 8 labelled groups the Dallas graph's permutation p cannot fall below about 1/8 (Texas carries its strongest path), the bottleneck path score ties across groups in the other graphs, and none of the wrong-intermediate labels occurs in any graph"
  },
@@ -30,6 +30,7 @@
   "published": "language-independent features concentrate in the middle layers (Claude)",
   "ours": "middle-band Jaccard: multilingual 0.17 vs unrelated-graph control 0.03 (multilingual early 0.06, late 0.07)",
   "criterion": "middle > early and late, and \u2265 control middle + 0.05; partial if one holds (pre-stated 2026-11-28)",
-  "verdict": "pass"
+  "verdict": "pass",
+  "note": "the control graphs differ in template and task as well as language (and the Dallas graph is pruned at a different threshold), so the test cannot fully separate language-independent concepts from a shared template; the row-2 text shows where the shared features act (second audit)"
  }
 ]

@@ -7,7 +7,7 @@ models: [Qwen3-1.7B, GPT-2 small]
 fidelity: replicated
 evidence: correlational
 order: 120
-summary: Claude tracks how many characters it has written on a twisting, rippled curve to know when to break a line. In Qwen3-1.7B (and GPT-2) the count is decodable (whether above our pre-stated 0.7 bar is inconclusive on fresh data), but our per-count means are far less compact than Claude's or the open T-Tech replication's, possibly because of our mixed line widths.
+summary: Claude tracks how many characters it has written on a twisting, rippled curve to know when to break a line. In Qwen3-1.7B (and GPT-2) the count is decodable (whether above our pre-stated 0.7 bar is inconclusive on fresh data), but our per-count means are far less compact than Claude's or the open T-Tech replication's, for reasons not tested (mixed line widths alone do not explain it, since Anthropic's own data mixed widths too).
 viz: linebreak
 data: linebreak-manifold.json
 locations:
@@ -46,7 +46,7 @@ replications:
     url: https://t-tech-manifolds.hf.space/
     model: probes on 7 models (Llama-3.1-8B, Gemma-2-9B, Qwen3-8B, Pythia-160M/410M, Gemma-3-4B, GPT-2); Qwen3 0.6B–8B on newline accuracy only
     outcome: partial
-    note: Linear decodability (R² up to 0.87; GPT-2 only 0.36), compactness (PC1–6 hold 96.6–98.7% in the stronger models, 81.7% for GPT-2) and a helix with period ≈ 155 characters replicate, all at a fixed 150-character width; Anthropic's very-early-layer peak does not; no ablations or QK-twisting analysis.
+    note: Linear decodability (R² up to 0.87; GPT-2 only 0.36), compactness (PC1–6 hold 96.6–98.7% in the stronger models, 81.7% for GPT-2) and a helix with period ≈ 155 replicate (the source writes "T=154.7 tokens" while its index counts characters since the last newline, so the unit is ambiguous), all at a fixed 150-character width; Anthropic's very-early-layer peak does not; no ablations or QK-twisting analysis.
   - who: statescope — counting pathway in a hybrid model
     url: https://github.com/mconcat/statescope
     model: Qwen3.5-0.8B (GatedDeltaNet hybrid)
@@ -73,7 +73,10 @@ reaches $R^2$ = 0.985.
 
 - A ridge probe reads the count from the residual stream with held-out $R^2$ = {{q_best_r2}} at layer {{q_best_layer}}
   (shuffled labels: {{q_best_r2_shuffled}}); the best value within layers 0–2 is {{q_early_r2}}. GPT-2 small peaks at
-  {{g_best_r2}}.
+  {{g_best_r2}}. "Best" means best of the probed layers: 0, 1, 2, 3 and then every third layer (6, 9, …, 27), so
+  layers 4, 5, 7 and 8 around the best layer were not probed. A coarser grid can only underestimate the best $R^2$,
+  which makes the early/best ratios optimistic. For GPT-2 (0, 1, 2, 3, 6, 9, 12) the probed set includes
+  `hidden_states[12]`, which comes after the final LayerNorm (GPT-2 is a control only).
 - The per-count mean activations at layer {{q_best_layer}} put {{q_var6|pct}} of their variance in 6 principal components
   ({{q_var3|pct}} in 3), and the PC1–PC2 angle turns {{q_deg_per_char}}° per character.
 - Qwen3-1.7B predicts real line breaks well: the AUC of its newline probability is {{q_auc}} (GPT-2 small {{g_auc}}).
@@ -90,8 +93,11 @@ reaches $R^2$ = 0.985.
   twisting" (no open replication of that part exists yet).
 - WikiText paragraphs wrapped with Python's `textwrap` at mixed widths (40–150), not the paper's data; counts above
   ~120 are rarer. With mixed widths, the mean at count c only includes lines from documents at least c wide, so
-  line-width information mixes into the per-count means; this may explain why our curve is far less compact than
-  T-Tech's fixed-width open-model results (≥ 96.6% in 6 PCs), so the compactness fail may come from our pipeline.
+  line-width information mixes into the per-count means. Width mixing alone does not explain why our curve is far
+  less compact, though: Gurnee et al.'s data also used mixed widths (newlines every k characters, k = 15…150, §1.1)
+  and still put 95% of the variance in 6 PCs (§2.2, Fig. 6). Only T-Tech's open-model results (≥ 96.6% in 6 PCs) used
+  a fixed width (150 characters). The compactness fail may still come from another part of our pipeline (untested).
 - Our period estimate (~186 characters from a phase-slope fit) differs from T-Tech's 155 mostly by method: our
-  1.93°/character turn matches their Qwen3-8B mean turn of 1.90° per step.
+  1.93°/character turn matches their Qwen3-8B mean turn of 1.90° per step. (T-Tech write "T=154.7 tokens", while
+  their index counts characters since the last newline, so the unit of their period is ambiguous.)
 - Probes see a subsample of tokens; the manifold uses per-count means over all tokens.

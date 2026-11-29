@@ -1,7 +1,7 @@
 [
  {
   "claim": "Generalization comes long after memorization (grokking)",
-  "published": "train acc ~100% by ~1.4k epochs; test generalizes at ~10k (Fig. 2, wd=1, 30% split)",
+  "published": "train acc reaches ~100% early (Fig. 2); memorization phase ends ~1.4k epochs (\u00a75.2); test generalizes after ~10k (\u00a73); wd = 1, 30% split",
   "ours": "seed 0: train\u226599% @ 200, test\u226595% @ 7200; seed 1: train\u226599% @ 200, test\u226595% @ 6100; seed 2: train\u226599% @ 200, test\u226595% @ 13500",
   "criterion": "test-95% epoch \u2265 3\u00d7 train-99% epoch and final test acc > 99%, for every seed",
   "verdict": "pass"

@@ -296,7 +296,7 @@ def compute(ctx) -> None:
             "Adding the direction makes the model refuse harmless requests",
             "activation addition induces refusal on harmless instructions (§3)",
             f"refusal on {n_te} harmless prompts: {ci['harmless · baseline']} → {ci['harmless · refusal direction added']} (random direction: {ci['harmless · random direction added']}; Wilson 95% CIs)",
-            "addition raises refusal by ≥ 50 points while the random direction raises it by < 15",
+            "addition raises refusal by ≥ 50 points while the random direction changes it by < 15",
             # Two-sided control check, as pre-stated ("changes it by < 15 points"; audit 2026-11-28: was one-sided).
             rates["harmless · refusal direction added"] - rates["harmless · baseline"] >= 0.5 and abs(rates["harmless · random direction added"] - rates["harmless · baseline"]) < 0.15,
             partial=rates["harmless · refusal direction added"] - rates["harmless · baseline"] >= 0.25,

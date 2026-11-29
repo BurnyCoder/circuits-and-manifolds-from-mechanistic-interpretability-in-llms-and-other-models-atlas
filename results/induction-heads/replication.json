@@ -2,7 +2,7 @@
  {
   "claim": "A 2-layer attention-only model forms induction heads in layer 1",
   "published": "Induction heads need \u22652 layers (Elhage et al. 2021); score defined by Olsson et al. 2022",
-  "ours": "max layer-1 induction score 0.65 vs 0.030 at random init",
+  "ours": "max layer-1 induction score 0.65 vs 0.031 at random init",
   "criterion": "trained max score > 0.3 and > 10\u00d7 the random-init score",
   "verdict": "pass"
  },
@@ -14,9 +14,9 @@
   "verdict": "pass"
  },
  {
-  "claim": "Induction requires a previous-token head (K-composition)",
-  "published": "Induction head keys read a previous-token head's output (Elhage et al. 2021)",
-  "ours": "ablating prev-token head 0.3 raises repeat loss to 11.22 nats",
+  "claim": "Induction requires a previous-token head (composition type not isolated)",
+  "published": "Induction head keys read a previous-token head's output (K-composition; Elhage et al. 2021)",
+  "ours": "zero-ablating prev-token head 0.3 (its output removed from every layer-1 query, key and value) raises repeat loss to 11.22 nats; this shows the dependence, not that it runs through the keys",
   "criterion": "ablation raises repeat loss by > 1 nat",
   "verdict": "pass"
  },
