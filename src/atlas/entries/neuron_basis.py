@@ -10,7 +10,7 @@ quadrants (Q1 g>0,u>0; Q2 g>0,u<0; Q3 g<0,u<0; Q4 g<0,u>0) and find the most cau
 their percentile-band experiments mean-ablate. Their table notes that the 512-neuron shared expert is left untouched, so
 320 + 512 = 832 of 4,608 active MLP neurons per token are kept (81.9% zeroed, not 92.2%); the audit row (2026-11-29)
 compares at that matched sparsity: k = round(0.181 × 6,144) = 1,110. Their quadrant shares (Q1 39–50% + Q2 43–57%) are for
-the top-100 RelP cells per prediction; larger sets have lower gate-open shares (≈51–57% for the top 8,000).)
+the top-100 RelP cells; larger sets have lower gate-open shares (≈52–57% for the top 8,000).)
 Here (dense Qwen3-1.7B, 28 layers × 6,144 neurons): per-token top-k over |a| before the down projection in every layer,
 for k from 6,144 down to 64 (k = 480 ≙ 92.2% ablated), loss/KL on held-out WikiText-103; controls: random-k and
 "drop only the top-480"; P25–P75 band mean-ablation; quadrant census and gradient×activation attribution by quadrant.

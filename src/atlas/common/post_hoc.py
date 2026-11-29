@@ -73,6 +73,10 @@ POST_HOC: dict[str, dict[str, str]] = {
 # independent audit (reports/reviews/independent-audit-2026-11-28.md), where each note's evidence is listed.
 NOTES: dict[str, dict[str, str]] = {
     "block-sparse-featurizers": {
+        "Blocks capture": "undermined by the audit row: with the paper's absolute-TopK baseline (signed codes) the SAE matches "
+        "the BSF on this toy, so the pass depended on our weaker ReLU-TopK baseline",
+        "Confirmatory: blocks beat": "undermined by the audit row: with the paper's absolute-TopK baseline the SAE nearly "
+        "matches the BSF on superposed inputs too, so the pass depended on our ReLU-TopK baseline",
         "InceptionV1 curve responses": "undermined by controls: the shuffled-orientation null cannot fail by construction, and "
         "an untrained InceptionV1 is at least as harmonic (confirmatory control row), so this measure tracks stimulus smoothness",
     },
@@ -106,6 +110,11 @@ NOTES: dict[str, dict[str, str]] = {
         "Confirmatory: the two-hop path": "the test could not discriminate: with 8 labelled groups the Dallas graph's "
         "permutation p cannot fall below about 1/8 (Texas carries its strongest path), the bottleneck path score ties across "
         "groups in the other graphs, and none of the wrong-intermediate labels occurs in any graph",
+    },
+    "refusal-direction": {
+        "Ablating one direction": "the selected direction would fail the paper's selection filter: ablating it shifts the "
+        "harmless prompts' next-token distribution by KL ≈ 1.4–1.5 nats (the paper keeps only directions with KL ≤ 0.1; audit "
+        "row), so refusal is removed with much larger side effects than in the paper",
     },
     "sae-features": {
         "Adding an SAE": "the on-topic count includes generic 'bridge' mentions; no completion names the Golden Gate or San Francisco",

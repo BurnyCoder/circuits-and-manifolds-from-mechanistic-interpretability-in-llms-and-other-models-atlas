@@ -257,7 +257,8 @@ def compute(ctx) -> None:
     # Row 2 (control fix): 5-fold CV over a, max over layers for every basis including the shuffled control.
     cvmax = {k: max(r[k]["cv"] for r in big["layers"][1:]) for k in ("helix", "shuffled helix (control)", "linear only", "circles only (no linear term)")}
     cv_layer = 1 + int(np.argmax([r["helix"]["cv"] for r in big["layers"][1:]]))
-    summary.update({"helix_cv_r2": cvmax["helix"], "shuffled_cv_r2": cvmax["shuffled helix (control)"], "linear_cv_r2": cvmax["linear only"],
+    summary.update({"helix_cv_r2": cvmax["helix"], "helix_cv_r2_str": f"{cvmax['helix']:.4f}",  # string: site data rounds floats to 3 digits
+                    "shuffled_cv_r2": cvmax["shuffled helix (control)"], "linear_cv_r2": cvmax["linear only"],
                     "circles_cv_r2": cvmax["circles only (no linear term)"], "cv_layer": cv_layer})
     # Pre-stated test (review follow-ups): helix vs random 9-D and PCA-9 at every layer where the full-layer patch
     # recovers ≥ 50%; paired per-prompt differences, bootstrap CI of the mean.
@@ -287,8 +288,8 @@ def compute(ctx) -> None:
         verdict_row(
             "Numbers lie on a generalized helix (T = 2, 5, 10, 100)",
             "helix fits the residual stream of GPT-J / Pythia-6.9B / Llama-3.1-8B",
-            # 3 decimals (independent audit 2026-11-28): 2 decimals printed "helix 0.50" next to a partial verdict for 0.4998 < 0.5.
-            f"{summary['largest']}: 5-fold CV R² over a, max over layers for each basis: helix {cvmax['helix']:.3f} (layer {cv_layer}) vs "
+            # 4 decimals (independent audit 2026-11-29): fewer printed "helix 0.50"/"0.500" next to a partial verdict for 0.4998 < 0.5.
+            f"{summary['largest']}: 5-fold CV R² over a, max over layers for each basis: helix {cvmax['helix']:.4f} (layer {cv_layer}) vs "
             f"{cvmax['shuffled helix (control)']:.3f} for a shuffled helix, {cvmax['linear only']:.3f} linear-only, {cvmax['circles only (no linear term)']:.3f} circles only",
             "held-out helix R² ≥ 0.5 and ≥ 0.2 above the shuffled control (control fix 2026-11-28: CV, controls max-selected too)",
             cvmax["helix"] >= 0.5 and cvmax["helix"] - cvmax["shuffled helix (control)"] >= 0.2,

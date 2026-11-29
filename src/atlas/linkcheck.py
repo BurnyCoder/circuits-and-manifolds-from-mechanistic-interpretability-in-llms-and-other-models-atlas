@@ -108,8 +108,17 @@ def main() -> None:
     lines += [f"| {u} | {s} | {', '.join(sorted(found[u]))} |" for u, s in sorted(broken.items())]
     lines += ["", "## Blocked for scripts", "", "| URL | Status | Cited in |", "|---|---|---|"]
     lines += [f"| {u} | {s} | {', '.join(sorted(found[u]))} |" for u, s in sorted(blocked.items())]
+    # arXiv IDs: existence and official title from the arXiv API (independent audit, 2026-11-29).
+    aids = collect_arxiv()
+    meta = arxiv_titles(sorted(aids))
+    missing = [a for a in sorted(aids) if a not in meta]
+    lines += ["", "## arXiv IDs", "", f"{len(aids)} unique IDs; {len(missing)} not found by the arXiv API. Titles are the "
+              "official ones; compare them with how each file describes the paper.", "",
+              "| ID | Title (arXiv) | First author | Published | Cited in |", "|---|---|---|---|---|"]
+    lines += [f"| {a} | {meta[a][0].replace('|', '/')} | {meta[a][1]} | {meta[a][2]} | {', '.join(sorted(aids[a]))} |" if a in meta
+              else f"| {a} | **not found** | | | {', '.join(sorted(aids[a]))} |" for a in sorted(aids)]
     (ROOT / "reports" / "linkcheck.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"{len(results)} URLs, {len(broken)} broken, {len(blocked)} blocked -> reports/linkcheck.md")
+    print(f"{len(results)} URLs, {len(broken)} broken, {len(blocked)} blocked; {len(aids)} arXiv IDs, {len(missing)} not found -> reports/linkcheck.md")
 
 
 if __name__ == "__main__":

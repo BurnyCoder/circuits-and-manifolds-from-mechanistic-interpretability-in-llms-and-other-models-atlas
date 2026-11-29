@@ -21,6 +21,8 @@ from .common.env import RESULTS, ROOT
 EXPERIMENTS = ROOT / "reports" / "experiments"
 # Files whose `scoreboard` table lists every recomputed entry.
 SCOREBOARD_FILES = [ROOT / "README.md", EXPERIMENTS / "experiments.md"]
+# The independent audit's report: its `audit` table lists every "Audit:" re-analysis row (generated, never hand-typed).
+AUDIT_FILE = ROOT / "reports" / "reviews" / "independent-audit-2026-11-28.md"
 VERDICT_ICON = {"pass": "✅ pass", "partial": "🟡 partial", "fail": "❌ fail", "n/a": "n/a"}
 
 
@@ -106,6 +108,18 @@ FIDELITY_ICON = {"recomputed": "🟢 recomputed", "replicated": "🔵 open repli
 SITE_URL = "https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/"
 
 
+def audit_table(res: dict[str, dict]) -> str:
+    """Every paper-faithful audit re-analysis row (claim starts with "Audit:"), one per line. Audit rows are post-hoc
+    and never counted."""
+    lines = ["| Entry | Audit re-analysis | Published | Ours | Criterion | Verdict |", "|---|---|---|---|---|---|"]
+    for slug, r in res.items():
+        for row in r["replication"]:
+            if row.get("claim", "").startswith("Audit:"):
+                lines.append(f"| {slug} | " + " | ".join(_cell(row.get(k, "")) for k in ("claim", "published", "ours", "criterion"))
+                             + f" | {VERDICT_ICON.get(row.get('verdict', 'n/a'))} |")
+    return "\n".join(lines)
+
+
 def catalogue_table() -> str:
     """Every atlas entry (from the site's Markdown frontmatter): title, category, models, fidelity, evidence."""
     import yaml  # PyYAML, a transitive dependency of transformers / huggingface_hub
@@ -179,6 +193,8 @@ def main() -> None:
         tables = {"scoreboard": scoreboard_table(res, f.parent), "headlines": headline_table(res), "catalogue": catalogue_table()}
         if update_file(f, tables):
             changed.append(f)
+    if update_file(AUDIT_FILE, {"audit": audit_table(res)}):
+        changed.append(AUDIT_FILE)
     for slug, r in res.items():
         f = ensure_experiment_file(slug)
         if update_file(f, {"replication": replication_table(r["replication"]), "summary": summary_table(r["summary"])}):

@@ -300,7 +300,7 @@ def compute(ctx) -> None:
         verdict_row(
             "Days and months are arranged in cyclic order (GPT-2 small, layer 7)",
             "circles for days, months, years in GPT-2 L7 (Fig. 1)",
-            f"days order {g2['days']['score']:.2f} (p = {g2['days']['p']:.3f}); months {g2['months']['score']:.2f} (p = {g2['months']['p']:.4f}); "
+            f"days order {g2['days']['score']:.2f} (p = {g2['days']['p']:.2g}); months {g2['months']['score']:.2f} (p = {g2['months']['p']:.2g}); "
             f"random-word control significant in {ctrl_rate * 100:.0f}% of {len(ctrl)} sets ({g2['pool_size']}-word pool); "
             f"class-mean variance in 2 PCs: days {g2['days']['var2_means']:.2f}, months {g2['months']['var2_means']:.2f} vs random-set 95th pct "
             f"{summary['ctrl_var2_p95_7']:.2f} (7 words), {summary['ctrl_var2_p95_12']:.2f} (12 words)",

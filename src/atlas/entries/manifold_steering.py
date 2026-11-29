@@ -1,7 +1,7 @@
 """Steering along the manifold vs. straight lines (Wurgaft et al. 2026), on Qwen3-1.7B weekday arithmetic.
 
 Paper: Wurgaft, Rager, Kowal, et al., "Manifold Steering Reveals the Shared Geometry of Neural Network Representation and
-Behavior" (https://arxiv.org/abs/2605.05115; Goodfire post https://www.goodfire.ai/research/manifold-steering). In
+Behavior" (https://arxiv.org/abs/2605.05115; Goodfire post https://www.goodfire.com/research/manifold-steering). In
 Llama-3.1-8B (layer 28, 64-d PCA) they fit a periodic cubic spline through the activation centroids of the 7 weekday
 answers and steer from one day to another either along the spline or along the straight chord. Along the manifold the
 output distribution moves through the intermediate days and stays near the behaviour manifold (Bhattacharyya energy
