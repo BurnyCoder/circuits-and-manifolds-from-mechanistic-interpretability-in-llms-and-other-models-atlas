@@ -2,16 +2,16 @@
  {
   "claim": "Steering along the manifold stays on the behaviour manifold",
   "published": "weekdays, Llama-3.1-8B: E_BC 0.34 (manifold) vs 0.93 (linear)",
-  "ours": "Qwen3-1.7B layer 22: E_BC 1.648 [1.580, 1.717] (manifold) vs 1.504 [1.412, 1.599] (linear) over 112 paths from 28 source prompts (95% CIs over source prompts)",
+  "ours": "Qwen3-1.7B layer 24: E_BC 0.029 [0.025, 0.034] (manifold) vs 0.049 [0.044, 0.056] (linear) over 112 paths from 28 source prompts (95% CIs over source prompts)",
   "criterion": "manifold E_BC < 0.7 \u00d7 linear E_BC",
-  "verdict": "fail",
+  "verdict": "pass",
   "post_hoc": "layers 22\u201326 chosen after failing full-mode runs at layers 12\u201320",
-  "retest": "fail"
+  "retest": "partial"
  },
  {
   "claim": "Manifold paths pass through the intermediate days",
   "published": "manifold steering moves Mon \u2192 Tue \u2192 Wed; linear steering cuts across",
-  "ours": "fraction of path points predicting an intermediate day: 46% [42, 50] (manifold) vs 2% [1, 4] (linear); piecewise-linear through the same centroids 44%",
+  "ours": "fraction of path points predicting an intermediate day: 53% [50, 55] (manifold) vs 1% [0, 1] (linear); piecewise-linear through the same centroids 52%",
   "criterion": "manifold \u2265 linear + 15 points",
   "verdict": "pass",
   "post_hoc": "layers 22\u201326 chosen after failing full-mode runs at layers 12\u201320"
@@ -19,8 +19,16 @@
  {
   "claim": "Confirmatory: the smooth manifold path beats a piecewise-linear path through the same centroids",
   "published": "the data-driven manifold geometry, not just visiting the right points, keeps behaviour on its manifold (Wurgaft et al.)",
-  "ours": "E_BC(spline) \u2212 E_BC(piecewise-linear), mean over paths [95% CI over source prompts]: L22 +0.062 [+0.057, +0.066]; L24 +0.089 [+0.083, +0.094]; L26 +0.098 [+0.092, +0.104]",
+  "ours": "E_BC(spline) \u2212 E_BC(piecewise-linear), mean over paths [95% CI over source prompts]: L22 -0.003 [-0.004, -0.002]; L24 +0.000 [-0.001, +0.001]; L26 +0.001 [-0.001, +0.002]",
   "criterion": "CI below 0 at all of layers 22, 24, 26; partial at 1\u20132 (pre-stated 2026-11-28)",
-  "verdict": "fail"
+  "verdict": "partial"
+ },
+ {
+  "claim": "Audit: steering along the manifold with the paper's behaviour simplex (7 days + 'other')",
+  "published": "weekdays, Llama-3.1-8B: E_BC 0.34 (manifold) vs 0.93 (linear); behaviour space includes an 'other' class (Wurgaft et al. \u00a72.1, App. A)",
+  "ours": "Qwen3-1.7B layer 24: E_BC 0.039 [0.028, 0.053] (manifold) vs 0.064 [0.050, 0.082] (linear), full-softmax day probabilities plus 'other' mass, same paths",
+  "criterion": "manifold E_BC < 0.7 \u00d7 linear E_BC (pre-stated 2026-11-29, audit re-analysis)",
+  "verdict": "pass",
+  "post_hoc": "audit re-analysis (2026-11-29): paper-faithful variant written after the original results were seen"
  }
 ]

@@ -1,25 +1,27 @@
 {
  "meta": {
   "slug": "manifold-steering",
-  "generated": "2026-11-28 07:08 UTC",
-  "git_commit": "c2cf7ef690dafa2037c97ad90d848be55cb4112b",
+  "generated": "2026-11-29 03:39 UTC",
+  "git_commit": "b222c3103d6f6cd93e23cf6f7edfe039465fcc45",
   "src_dirty_at_start": false,
   "models": [
    "Qwen/Qwen3-1.7B"
   ],
-  "runtime_s": 1180.44074,
+  "runtime_s": 1126.021737,
   "quick": false
  },
  "summary": {
-  "layer": 22,
+  "layer": 24,
   "accuracy": 0.68254,
-  "E_manifold": 1.647816,
-  "E_linear": 1.50389,
-  "via_manifold": 0.459478,
-  "via_linear": 0.021291,
+  "E_manifold": 0.02937,
+  "E_linear": 0.049219,
+  "via_manifold": 0.526786,
+  "via_linear": 0.007555,
   "n_paths": 112,
-  "spline_vs_polyline": "L22 +0.062 [+0.057, +0.066]; L24 +0.089 [+0.083, +0.094]; L26 +0.098 [+0.092, +0.104]",
-  "n_layers_spline_better": 0,
+  "spline_vs_polyline": "L22 -0.003 [-0.004, -0.002]; L24 +0.000 [-0.001, +0.001]; L26 +0.001 [-0.001, +0.002]",
+  "n_layers_spline_better": 1,
+  "E_manifold_other": 0.039298,
+  "E_linear_other": 0.063886,
   "endpoint_by_layer": "L12 0.00, L16 0.00, L20 0.07, L22 0.86, L24 1.00, L26 1.00"
  }
 }

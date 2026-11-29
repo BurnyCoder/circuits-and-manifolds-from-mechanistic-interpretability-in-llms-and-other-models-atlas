@@ -20,7 +20,7 @@
  {
   "claim": "Confirmatory: the two-hop path runs through the right intermediate",
   "published": "Dallas \u2192 Texas \u2192 Austin (Claude 3.5 Haiku); the path should not appear for a wrong intermediate",
-  "ours": "path specific to the intermediate (label-permutation p < 0.05) in 0/3 graphs (p: Dallas 0.122, Oakland 0.574, Shanghai 0.610); paths through wrong intermediates found in 0/9 checks",
+  "ours": "path specific to the intermediate (label-permutation p < 0.05) in 0/3 graphs (p: Dallas 0.122, Oakland 0.554, Shanghai 0.598); paths through wrong intermediates found in 0/9 checks",
   "criterion": "specific in all 3 graphs and wrong-intermediate paths in \u2264 1 of 9 (pre-stated 2026-11-28)",
   "verdict": "fail",
   "note": "the test could not discriminate: with 8 labelled groups the Dallas graph's permutation p cannot fall below about 1/8 (Texas carries its strongest path), the bottleneck path score ties across groups in the other graphs, and none of the wrong-intermediate labels occurs in any graph"

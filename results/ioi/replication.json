@@ -15,7 +15,7 @@
  },
  {
   "claim": "Negative name movers (10.7, 11.10) write against the answer",
-  "published": "negative copy score 98% (\u00a73.4)",
+  "published": "negative copy score 98% (\u00a73.1)",
   "ours": "direct logit attribution -2.11 and -0.92",
   "criterion": "both heads have negative DLA on logit(IO) \u2212 logit(S)",
   "verdict": "pass"
@@ -23,7 +23,7 @@
  {
   "claim": "The 26-head circuit is faithful",
   "published": "circuit keeps 87% of the logit difference (\u00a74)",
-  "ours": "circuit-only logit diff 3.29 [3.12, 3.46] = 93% of full model",
+  "ours": "circuit-only logit diff 3.29 [3.12, 3.46] = 93% [89, 97] of full model (paired bootstrap 95% CI of the ratio)",
   "criterion": "between 60% and 120% of the full model",
   "verdict": "pass",
   "retest": "pass"
@@ -38,7 +38,7 @@
  {
   "claim": "Confirmatory: the circuit is faithful with (head, position) nodes",
   "published": "circuit keeps 87% of the logit difference (\u00a74), nodes = heads at their class positions (\u00a72.1)",
-  "ours": "circuit heads kept only at S1+1 / S2 / END by class, everything else mean-ablated: logit diff 3.35 [3.17, 3.53] = 95% of full model (all-position circuit: 93%)",
+  "ours": "circuit heads kept only at S1+1 / S2 / END by class, everything else mean-ablated: logit diff 3.35 [3.17, 3.53] = 95% [91, 98] of full model (paired bootstrap 95% CI of the ratio; all-position circuit: 93%)",
   "criterion": "between 60% and 120% of the full model; partial 40\u201360% (pre-stated 2026-11-28)",
   "verdict": "pass"
  }

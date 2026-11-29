@@ -10,7 +10,7 @@
  {
   "claim": "Numbers lie on a generalized helix (T = 2, 5, 10, 100)",
   "published": "helix fits the residual stream of GPT-J / Pythia-6.9B / Llama-3.1-8B",
-  "ours": "pythia-2.8b: 5-fold CV R\u00b2 over a, max over layers for each basis: helix 0.50 (layer 11) vs -0.11 for a shuffled helix, 0.26 linear-only, 0.38 circles only",
+  "ours": "pythia-2.8b: 5-fold CV R\u00b2 over a, max over layers for each basis: helix 0.4998 (layer 11) vs -0.107 for a shuffled helix, 0.259 linear-only, 0.379 circles only",
   "criterion": "held-out helix R\u00b2 \u2265 0.5 and \u2265 0.2 above the shuffled control (control fix 2026-11-28: CV, controls max-selected too)",
   "verdict": "partial"
  },
@@ -28,5 +28,13 @@
   "ours": "pythia-2.8b, mean per-prompt recovery, paired differences [95% bootstrap CI]: L1: helix 72% vs random 9-D 2% (diff +70 [+66, +73]) vs PCA-9 78% (diff -6 [-9, -2]); L8: helix 69% vs random 9-D 4% (diff +65 [+62, +68]) vs PCA-9 65% (diff +4 [-1, +9])",
   "criterion": "CI > 0 against random 9-D and PCA-9 at every layer with full-layer recovery \u2265 50%; partial if only against random 9-D (pre-stated 2026-11-28)",
   "verdict": "partial"
+ },
+ {
+  "claim": "Audit: the paper's spectrum (layer-0 output, a = 0\u2026360) peaks at periods 2, 5, 10",
+  "published": "high-frequency Fourier peaks at T = 2, 5, 10 in GPT-J's layer-0 output over a = 0\u2026360 (Kantamneni & Tegmark \u00a74.1, Fig. 2)",
+  "ours": "pythia-2.8b: top-3 periods with T \u2264 20: 10, 5.01, 2.01 (3 of 2, 5, 10); per model: pythia-160m 3/3; pythia-410m 3/3; pythia-1b 3/3; pythia-1.4b 3/3; pythia-2.8b 3/3",
+  "criterion": "\u2265 2 of {2, 5, 10} (\u00b15%) among the 3 largest peaks with T \u2264 20 in the largest model (pre-stated 2026-11-29, audit re-analysis)",
+  "verdict": "pass",
+  "post_hoc": "audit re-analysis (2026-11-29): paper-faithful variant written after the original results were seen"
  }
 ]
