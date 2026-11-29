@@ -261,6 +261,71 @@ unchanged next to them.
 | colour-bicone | Hue agreement measured with a rotation- and reflection-invariant statistic, max over s = ±1 of \|mean exp(i(s·angle − hue))\| on the same clearly coloured samples. The Jammalamadaka coefficient is unstable when hue is near-uniform. Reported for the trained VAE, the random-init VAE and the RGB-PCA baseline. | Trained ≥ 0.8 and ≥ random-init + 0.2 |
 | neuron-basis | Sparsity matched to Goodfire's *active* neurons: they keep 320 routed neurons plus the untouched 512-neuron shared expert, i.e. 832 of 4,608 active per token (18.1%). Here k = round(0.181 × 6,144) = 1,110 per token, with a random-1,110 control. | Loss increase < 25%, KL < 1.0, random ≥ 3× worse (as row 1) |
 
+## Independent audit #2: amendments, control and metric fixes, reported additions (added 2026-11-29, before running)
+
+The second independent audit ([`reviews/independent-audit-2-2026-11-29.md`](reviews/independent-audit-2-2026-11-29.md))
+re-checked every module against its criterion, its stored results and its source paper. It did not use the earlier
+reviews as evidence. This section was written and pushed before any of the runs below. **No pre-stated criterion
+changes.** Every verdict or number that changes keeps its old value in the audit report (generated table against `3614d7d`).
+
+**Verdict logic made to match the pre-stated text.** In each case the code had departed from the criterion wording.
+
+| Entry | Code before | Pre-stated text | Fix |
+|---|---|---|---|
+| calendar-circles (causal row) | both conditions checked only at the layer with the highest success | "some layer reaches ≥ 50% success with its random-plane control ≤ 20%" | pass if any layer meets both; partial if any layer's success exceeds its random plane by > 20 points |
+| attribution-graphs (confirmatory two-hop) | partial if specific in ≥ 1 graph | "partial: p_g < 0.05 in 1–2 graphs" | partial only for 1–2 specific graphs, so 3 specific graphs with > 1 wrong-label path is a fail (never fired) |
+| neuron-basis (rows 1 and 4) | random control "> 3×" | "random-480 ≥ 3× worse" | `>=` (no effect on the stored margins) |
+| sae-manifolds (row 1, post-hoc) | partial if k* = 8 | no partial | removed; it never fired (k* = 6), so there is no rerun |
+| block-sparse-featurizers (audit row, post-hoc) | partial if BSF > abs-TopK by any amount (stored: R² 1.0 vs 0.999998) | only a pass condition | R² differences below 0.001 count as ties, so a float-precision difference no longer yields a partial |
+| refusal-direction (row 2) | criterion string "the random direction raises it by < 15" | the code and this file say "changes by < 15 points" | string only (label patch, no rerun) |
+
+**Metric, control and code fixes** (bugs whose fix does not depend on the outcome; criteria unchanged).
+
+| Entry | Bug | Fix |
+|---|---|---|
+| othello-gpt | `legal_error` halved the symmetric difference, so it counted false positives only. Li et al. §4.2 and Nanda et al. Table 2 count false positives + false negatives. | Count both. All three error means double. The criterion is a ratio to our own controls, so the verdict cannot change; the published comparison becomes like for like. |
+| sae-features | TransformerLens `to_tokens` truncates to the 1,024-token context by default, so the WikiText "background" (top-activating contexts on the site; specificity term of the fallback selection) was the first 1,024 tokens of one article. | `truncate=False`. The verdict rows use the Neuronpedia-search selection, which is unaffected. |
+| actadd | The random control was norm-matched over all positions, including BOS, where the steering vector is exactly zero. | Zero the random vector's BOS row before norm-matching (control fix; criteria unchanged). |
+| induction-heads (row 3) | The claim said "(K-composition)", but zero-ablating head 0.3 removes its output from layer-1 queries, keys and values alike. | Claim renamed "(composition type not isolated)"; the test and criterion are unchanged. |
+| all | `meta.git_commit` was HEAD at write time. | It is now the commit the run started from (`atlas.run`). |
+
+**Reported additions.** These are numbers only: no new verdict rows, and no change to how any existing number is computed.
+
+| Entry | Addition |
+|---|---|
+| induction-heads | Logit standard deviation on the repeated-token batch per Pythia checkpoint. It explains the late checkpoints' repeated-token loss (24.65 nats at step 143,000). A check during this audit found that `main`, the step-143,000 `.bin` weights and its safetensors give identical numbers. |
+| emotions (confirmatory dose row) | Two tests of equal slopes for Tylenol − sugar: swapping the two conditions within each template × dose cell, and an exact paired sign-flip over the 8 templates. The pre-stated dose-shuffle null tests "no dose trend". |
+| curve-detectors (row 1) | Control median selectivity using the larger of the 360° and 180° (axial) circular harmonics. |
+| jlens (swap rows) | Swap and random rates at all 6 layers in the row text. |
+| greater-than (row 1) | PD CI from resampling the 97 start years (cluster bootstrap) next to the prompt-level CI. |
+| ioi (rows 1, 4, 6) | The range of the 8 per-template means, and template-clustered CIs of the faithfulness ratios. |
+| neuron-basis (row 3) | Gate-open share of the top-100, 800 and 8,000 cells per sequence, Goodfire's set sizes, next to the pre-stated top-1% set (≈ 880,000 cells per sequence). |
+| colour-bicone (row 3) | The RGB-PCA baseline's min_r over 8 colour samples. The Jammalamadaka hue coefficient is unstable when hue is near-uniform. |
+| copy-suppression (audit row, confirmatory row) | The statistics with the paper's App. I effective embedding (W_E + MLP0, attention ablated: the code default of `get_effective_embedding`). Also the number of prompts on which L10H7's direct effect on the control token is negative. |
+| calendar-circles (causal row) | Share of patched answers that land on a day that is neither the clean answer nor the target (a disruption baseline). |
+| attribution-graphs (row 2) | How many of the middle-band features shared by the three antonym graphs sit on the adjective in all three languages. |
+| ioi (row 5) | That random head sets include ≈ 4.7 circuit heads on average. |
+| sae-features | The row text states that the Wilson CIs treat 48 completions from 3 prompts as independent. |
+
+**Audit re-analysis** (claim prefix "Audit:": post-hoc, never counted; criterion stated here before running).
+
+| Entry | Analysis | Criterion |
+|---|---|---|
+| calendar-circles | The pre-stated cyclic-order score is 1.0 for any monotone angular order, open arcs included. PCA of an ordered but non-cyclic code (e.g. tuning curves along a line) gives a horseshoe arc that also scores 1.0. Discriminating statistic: the wrap ratio, i.e. the angular gap from the last class back to the first ÷ the median of the other consecutive gaps (≈ 1 for an evenly closed circle). It is computed for days and months, and for size-matched ordered non-cyclic word sets through the same GPT-2 L7 pipeline: number words, ordinals, letters, digits (single tokens only). | Days and months each have a smaller wrap ratio than every size-matched ordered set whose angles are also monotone. A size with no such set counts as not shown. Partial if one of the two; n/a if neither size has such a set. |
+
+**Label corrections without a rerun.** Wrong `published` / `criterion` strings in stored rows of entries whose computation
+did not change are corrected in the code. The same strings are patched in `results/<slug>/replication.json` and
+`site/public/data/<slug>.json`, and each patch is listed in the audit report. Entries: grokking, world-model,
+linebreak-manifold, calculator-probes, number-helix, refusal-direction. Rerunning them would only add GPU-nondeterminism
+drift: for example, the number-helix helix R² is 0.4998 against a threshold of 0.5.
+
+**Documentation corrections** (what the code did all along; no rerun):
+- induction-heads used 128 × 512 WikiText tokens for the ICL score, not the 32 × 512 in the batch-1 table (changed in
+  `5c5922a` after a noisy 8-context smoke test; the ICL score is not a verdict input).
+- world-model CIs use 200 bootstrap resamples over rollouts, not 2,000 over position bins as the review follow-ups said.
+- The manifold-steering amendment's "92–100% at layers 22–26" came from the CPU endpoint check; the in-code check gives
+  86% at layer 22 (`endpoint_by_layer` in results).
+
 ## Later batches (criteria are added here before each batch runs)
 
 | Batch | Entries | Models | Where |
