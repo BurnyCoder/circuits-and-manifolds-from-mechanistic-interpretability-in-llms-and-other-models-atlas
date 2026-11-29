@@ -34,7 +34,9 @@ Author: Libor "Burny" Burian · Date: 2026-11-29 · Base: `main` at `3614d7d` (m
 - **Facts.** About 70 statements about the source papers, the literature and the repository's own process were wrong
   and are corrected. Examples: published numbers attributed to the wrong figure or quantity, overstated replication
   outcomes, "closed-model" labels on open models, and a confirmatory test said to be pushed before it ran. The 8 quotes,
-  450 URLs, 32 arXiv metadata entries and the tally were verified.
+  450 URLs, 32 arXiv metadata entries and the tally were verified. The regenerated link check
+  (`reports/linkcheck.md`) covers 455 URLs; the only 2 failures are iclr.cc pages that timed out because the iclr.cc and
+  neurips.cc front pages did not respond at check time either (they resolved in the previous check).
 
 ## Scope and method
 
