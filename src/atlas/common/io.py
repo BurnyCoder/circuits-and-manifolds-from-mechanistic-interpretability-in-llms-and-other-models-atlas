@@ -75,7 +75,8 @@ def write_entry(
     meta = {
         "slug": slug,
         "generated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-        "git_commit": _git_commit(),
+        # The commit the run started from when run via atlas.run; otherwise HEAD when the result is written.
+        "git_commit": os.environ.get("ATLAS_GIT_COMMIT_AT_START") or _git_commit(),
         # Set by atlas.run at start: did src/ differ from git_commit when this run began? (None: not run via atlas.run)
         "src_dirty_at_start": {"1": True, "0": False}.get(os.environ.get("ATLAS_SRC_DIRTY", "")),
         "models": models or [],

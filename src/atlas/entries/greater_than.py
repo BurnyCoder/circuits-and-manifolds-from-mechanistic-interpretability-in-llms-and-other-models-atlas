@@ -26,7 +26,7 @@ import torch
 from ..common.io import verdict_row, write_entry
 from ..common.log import get_logger
 from ..common.models import hooked
-from ..common.stats import bootstrap_ci, ci_str
+from ..common.stats import bootstrap_ci, ci_str, group_bootstrap
 
 log = get_logger()
 SLUG = "greater-than"
@@ -140,6 +140,9 @@ def compute(ctx) -> None:
     rand_pd = [float(np.concatenate(r).mean()) for r in rand_pd]
 
     full = bootstrap_ci(pd_clean)
+    # Reported (second independent audit, 2026-11-29): the 12 nouns per start year are not independent, so also resample
+    # whole start years (cluster bootstrap, common.stats.group_bootstrap). No verdict uses a CI here.
+    full_year = group_bootstrap(yys, lambda i: pd_clean[i].mean())
     circ = bootstrap_ci(pd_circuit_only)
     heads_only = combos[int("10000", 2)]["pd"]
     all_mlps = combos[int("01111", 2)]["pd"]
@@ -148,6 +151,8 @@ def compute(ctx) -> None:
         "n_prompts": int(len(yys)),
         "n_years": len(years),
         "pd_clean": full[0],
+        "pd_clean_lo_by_year": full_year[0],
+        "pd_clean_hi_by_year": full_year[1],
         "pd_corrupt": float(pd_corrupt.mean()),
         "pd_heads_patched": heads_only,
         "pd_mlps_patched": all_mlps,
@@ -164,7 +169,7 @@ def compute(ctx) -> None:
         verdict_row(
             "GPT-2 small predicts years greater than the start year",
             "probability difference 81.7%",
-            f"PD = {ci_str(*full, pct=True)} over {len(yys)} prompts",
+            f"PD = {ci_str(*full, pct=True)} over {len(yys)} prompts (CI over prompts; resampling the {len(years)} start years instead: [{full_year[0] * 100:.1f}, {full_year[1] * 100:.1f}])",
             "PD > 50%",
             full[0] > 0.5,
         ),

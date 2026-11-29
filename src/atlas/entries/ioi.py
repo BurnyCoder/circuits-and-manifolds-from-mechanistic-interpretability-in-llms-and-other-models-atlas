@@ -26,7 +26,7 @@ import torch
 from ..common.io import verdict_row, write_entry
 from ..common.log import get_logger
 from ..common.models import hooked
-from ..common.stats import bootstrap_ci, ci_str
+from ..common.stats import bootstrap_ci, ci_str, group_bootstrap
 
 log = get_logger()
 SLUG = "ioi"
@@ -42,7 +42,7 @@ CLASSES: dict[str, list[tuple[int, int]]] = {
     "Backup name mover": [(9, 0), (9, 7), (10, 1), (10, 2), (10, 6), (10, 10), (11, 2), (11, 9)],
 }
 CIRCUIT = sorted({h for hs in CLASSES.values() for h in hs})
-# Token position at which each class acts (Wang et al. 2022, §2.1 and Fig. 2): circuit nodes are (head, position) pairs.
+# Token position at which each class acts (Wang et al. 2022, §3 and Fig. 2; §2.1 defines nodes as (head, position) pairs).
 CLASS_POS = {"Previous token": "S1+1", "Duplicate token": "S2", "Induction": "S2", "S-inhibition": "END",
              "Name mover": "END", "Negative name mover": "END", "Backup name mover": "END"}
 
@@ -234,6 +234,8 @@ def compute(ctx) -> None:
             rand_acc[ri] += logit_diff(_run_ablated(model, tc, rs, means), io, s).sum().item()
         log.info("IOI template done: %s (mean logit diff %.2f)", g["tpl"], ld.mean().item())
 
+    tpl_means = [float(x.mean()) for x in ld_clean]  # one group per template (second independent audit: reported range)
+    tpl_id = np.concatenate([np.full(len(x), i) for i, x in enumerate(ld_clean)])
     ld_clean = torch.cat(ld_clean).numpy()
     ld_abc = torch.cat(ld_abc).numpy()
     io_win = torch.cat(io_win).numpy()
@@ -250,6 +252,10 @@ def compute(ctx) -> None:
     ratio = lambda a: a[:, 0].mean() / a[:, 1].mean()  # noqa: E731
     frac = bootstrap_ci(np.c_[faithful, ld_clean], stat=ratio)
     frac_pos = bootstrap_ci(np.c_[faithful_pos, ld_clean], stat=ratio)
+    # Reported (second independent audit, 2026-11-29): the prompts come from 8 templates, so also resample whole templates
+    # (cluster bootstrap). With 8 clusters this interval is itself rough, but it is the honest width for the ratio.
+    frac_tpl = group_bootstrap(tpl_id, lambda i: faithful[i].mean() / ld_clean[i].mean())
+    frac_pos_tpl = group_bootstrap(tpl_id, lambda i: faithful_pos[i].mean() / ld_clean[i].mean())
     all_ablated = combo_ld[-1]  # every class ablated
     nm = {k: {kk: float(np.mean(v)) for kk, v in d.items()} for k, d in nm_attn.items()}
     nm_io = np.mean([nm[f"{l}.{h}"]["IO"] for l, h in CLASSES["Name mover"]])
@@ -261,6 +267,8 @@ def compute(ctx) -> None:
         "ld_clean": full[0],
         "ld_clean_lo": full[1],
         "ld_clean_hi": full[2],
+        "ld_template_min": min(tpl_means),
+        "ld_template_max": max(tpl_means),
         "ld_abc": float(ld_abc.mean()),
         "io_win": float(io_win.mean()),
         "faithful_ld": circ[0],
@@ -271,6 +279,10 @@ def compute(ctx) -> None:
         "faithful_pos_frac": frac_pos[0],
         "faithful_pos_frac_lo": frac_pos[1],
         "faithful_pos_frac_hi": frac_pos[2],
+        "faithful_frac_lo_by_template": frac_tpl[0],
+        "faithful_frac_hi_by_template": frac_tpl[1],
+        "faithful_pos_frac_lo_by_template": frac_pos_tpl[0],
+        "faithful_pos_frac_hi_by_template": frac_pos_tpl[1],
         "all_classes_ablated_ld": float(all_ablated),
         "rand_ablated_ld_median": float(np.median(rand_ld)),
         "nm_attn_io": float(nm_io),
@@ -283,7 +295,7 @@ def compute(ctx) -> None:
         verdict_row(
             "GPT-2 small prefers the indirect object over the subject",
             "mean logit diff 3.56; IO > S in 99.3% of prompts",
-            f"{ci_str(*full)} on {n_total} prompts; IO > S in {io_win.mean() * 100:.1f}%",
+            f"{ci_str(*full)} on {n_total} prompts; IO > S in {io_win.mean() * 100:.1f}% (CI over prompts, conditional on the {len(tpl_means)} templates; template means {min(tpl_means):.2f}–{max(tpl_means):.2f})",
             "mean logit diff > 2 and IO > S in > 90% of prompts",
             full[0] > 2 and io_win.mean() > 0.9,
         ),
@@ -304,23 +316,26 @@ def compute(ctx) -> None:
         verdict_row(
             "The 26-head circuit is faithful",
             "circuit keeps 87% of the logit difference (§4)",
-            f"circuit-only logit diff {ci_str(*circ)} = {ci_str(*frac, digits=1, pct=True)} of full model (paired bootstrap 95% CI of the ratio)",
+            f"circuit-only logit diff {ci_str(*circ)} = {ci_str(*frac, digits=1, pct=True)} of full model (paired bootstrap 95% CI of the ratio over "
+            f"prompts; resampling the {len(tpl_means)} templates instead: [{frac_tpl[0] * 100:.0f}, {frac_tpl[1] * 100:.0f}])",
             "between 60% and 120% of the full model",
             0.6 <= circ[0] / full[0] <= 1.2,
             partial=0.4 <= circ[0] / full[0] < 0.6,
         ),
         verdict_row(
             "Knocking out the circuit breaks the task; random heads don't",
-            "circuit knockouts collapse performance; random heads matter little (§4)",
-            f"all 7 classes ablated → {all_ablated:.2f}; {len(CIRCUIT)} random heads → median {np.median(rand_ld):.2f}",
+            "knocking out circuit classes collapses performance (§4.1, Fig. 6); random whole-model heads: our control, not in the paper",
+            f"all 7 classes ablated → {all_ablated:.2f}; {len(CIRCUIT)} random heads → median {np.median(rand_ld):.2f} (drawn from all "
+            f"{nL * nH} heads, so each set contains about {len(CIRCUIT) ** 2 / (nL * nH):.1f} circuit heads on average: a conservative control)",
             "circuit knockout drops logit diff by > 70%, random median drops it by < 40%",
             all_ablated < 0.3 * full[0] and np.median(rand_ld) > 0.6 * full[0],
         ),
         verdict_row(
             "Confirmatory: the circuit is faithful with (head, position) nodes",
-            "circuit keeps 87% of the logit difference (§4), nodes = heads at their class positions (§2.1)",
+            "circuit keeps 87% of the logit difference (§4); nodes are (head, position) pairs (§2.1), at each class's position (§3, Fig. 2)",
             f"circuit heads kept only at S1+1 / S2 / END by class, everything else mean-ablated: logit diff {ci_str(*circ_pos)} = "
-            f"{ci_str(*frac_pos, digits=1, pct=True)} of full model (paired bootstrap 95% CI of the ratio; all-position circuit: {frac[0] * 100:.0f}%)",
+            f"{ci_str(*frac_pos, digits=1, pct=True)} of full model (paired bootstrap 95% CI of the ratio over prompts; resampling the "
+            f"{len(tpl_means)} templates instead: [{frac_pos_tpl[0] * 100:.0f}, {frac_pos_tpl[1] * 100:.0f}]; all-position circuit: {frac[0] * 100:.0f}%)",
             "between 60% and 120% of the full model; partial 40–60% (pre-stated 2026-11-28)",
             0.6 <= circ_pos[0] / full[0] <= 1.2,
             partial=0.4 <= circ_pos[0] / full[0] < 0.6,

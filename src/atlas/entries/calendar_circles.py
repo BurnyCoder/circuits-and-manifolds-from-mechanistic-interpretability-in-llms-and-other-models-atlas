@@ -40,6 +40,14 @@ CONTROL_WORDS = (" apple river chair window garden doctor bottle mountain pencil
                  " coffee orange lemon cotton copper marble shadow thunder winter feather pillow ladder bucket rocket circle square corner finger"
                  " shoulder blanket captain farmer singer driver dragon monkey turtle spider parrot salmon tomato potato cookie pepper sugar ribbon"
                  " helmet tunnel harbor").split()
+# Ordered but non-cyclic word sets (second independent audit, 2026-11-29): the null for the circularity audit row. Sizes 7
+# and 12 use the first 7 / all 12 words; a set is used only if every word is a single GPT-2 token with a leading space.
+ORDERED_CONTROLS = {
+    "number words": [" one", " two", " three", " four", " five", " six", " seven", " eight", " nine", " ten", " eleven", " twelve"],
+    "ordinals": [" first", " second", " third", " fourth", " fifth", " sixth", " seventh", " eighth", " ninth", " tenth", " eleventh", " twelfth"],
+    "letters": [" A", " B", " C", " D", " E", " F", " G", " H", " I", " J", " K", " L"],
+    "digits": [" 1", " 2", " 3", " 4", " 5", " 6", " 7", " 8", " 9", " 10", " 11", " 12"],
+}
 TEMPLATES = [
     "I will see you on{X}.",
     "The meeting was moved to{X}.",
@@ -102,6 +110,22 @@ def activations(model_fwd, tok, words: list[str], layer: int, device, bos: bool)
     return np.stack(X), np.array(y), np.array(g)
 
 
+def wrap_ratio(angles: np.ndarray) -> float:
+    """Angular gap from the last class back to the first ÷ median of the other consecutive gaps, measured in the direction
+    the classes run. ≈ 1 when the classes close into an evenly spaced circle; large on an open arc.
+
+    The cyclic-order score is 1.0 for *any* monotone angular order, open arcs included: PCA of an ordered, non-cyclic code
+    (e.g. tuning curves along a line) gives a horseshoe arc that also scores 1.0 (second independent audit, 2026-11-29).
+    The wrap gap is what tells the two apart. NaN unless the angles are monotone in class order (score 1.0)."""
+    if cyclic_order_score(angles) != 1.0:
+        return float("nan")
+    for sign in (1, -1):
+        gaps = np.mod(sign * (np.roll(angles, -1) - angles), 2 * np.pi)  # gap i: class i -> i + 1; last: class n-1 -> 0
+        if np.isclose(gaps.sum(), 2 * np.pi):
+            return float(gaps[-1] / np.median(gaps[:-1]))
+    return float("nan")
+
+
 def circle_stats(X: np.ndarray, y: np.ndarray, g: np.ndarray, n_cls: int) -> dict:
     """Remove template means, PCA, class-mean angles in PC1–PC2, cyclic-order score + permutation p-value."""
     Xc = X.copy()
@@ -147,6 +171,21 @@ def gpt2_part(ctx) -> dict:
             ctrl.append({"n": n, "score": st["score"], "p": st["p"], "var2_means": st["var2_means"]})
     out["control"] = ctrl
     out["pool_size"] = len(pool)
+    # Circularity audit (reported as an "Audit:" row): wrap ratio of days/months vs ordered non-cyclic sets, same pipeline.
+    for name in ("days", "months"):
+        m = out[name]["means"]
+        out[name]["wrap_ratio"] = wrap_ratio(np.arctan2(m[:, 1], m[:, 0]))
+    ordered = []
+    for set_name, words in ORDERED_CONTROLS.items():
+        for n in (7, 12):
+            if not _single(tok, words[:n]):
+                continue
+            X, y, g = activations(fwd, tok, words[:n], 7, ctx.device, bos=True)
+            st = circle_stats(X, y, g, n)
+            ordered.append({"set": set_name, "n": n, "score": st["score"], "wrap_ratio": wrap_ratio(np.arctan2(st["means"][:, 1], st["means"][:, 0]))})
+            log.info("GPT-2 L7 ordered control %s (n=%d): order %.2f, wrap ratio %.2f", set_name, n, st["score"], ordered[-1]["wrap_ratio"])
+    out["ordered_controls"] = ordered
+    log.info("GPT-2 L7 wrap ratio: days %.2f, months %.2f", out["days"]["wrap_ratio"], out["months"]["wrap_ratio"])
 
     # SAE view: GPT-2 small layer-7 residual SAE (Bloom 2024, via SAELens).
     from sae_lens import SAE
@@ -240,7 +279,7 @@ def qwen_part(ctx) -> dict:
         R = np.linalg.qr(rng.normal(size=(X.shape[1], 2)))[0].T
         m_circle = np.stack([(Xc[y == c] @ P2.T).mean(0) for c in range(7)])
         m_rand = np.stack([(Xc[y == c] @ R.T).mean(0) for c in range(7)])
-        succ, succ_rand = [], []
+        succ, succ_rand, other, other_rand = [], [], [], []
         for k, d, text in prompts:
             if not clean_correct[prompts.index((k, d, text))]:
                 continue
@@ -250,9 +289,14 @@ def qwen_part(ctx) -> dict:
             d_circle = P2.T @ (m_circle[(d + j) % 7] - m_circle[d])  # move along the circle from day d to day d + j
             d_rand = R.T @ (m_rand[(d + j) % 7] - m_rand[d])
             d_rand = d_rand / (np.linalg.norm(d_rand) + 1e-8) * np.linalg.norm(d_circle)  # same displacement, random plane
-            for delta, acc_list in ((d_circle, succ), (d_rand, succ_rand)):
-                acc_list.append(answer(text, L, pos, torch.tensor(delta, device=ctx.device)) == target)
-        causal.append({"layer": L, "success": float(np.mean(succ)) if succ else 0.0, "success_random_plane": float(np.mean(succ_rand)) if succ_rand else 0.0, "n": len(succ)})
+            for delta, acc_list, oth_list in ((d_circle, succ, other), (d_rand, succ_rand, other_rand)):
+                pred = answer(text, L, pos, torch.tensor(delta, device=ctx.device))
+                acc_list.append(pred == target)
+                # Disruption baseline (second independent audit, reported): answers moved to a day that is neither the clean
+                # answer nor the target. A patch that only scrambled the answer would land on the target 1/6 of the time.
+                oth_list.append(pred not in (target, (d + k) % 7))
+        causal.append({"layer": L, "success": float(np.mean(succ)) if succ else 0.0, "success_random_plane": float(np.mean(succ_rand)) if succ_rand else 0.0, "n": len(succ),
+                       "other_day": float(np.mean(other)) if other else 0.0, "other_day_random_plane": float(np.mean(other_rand)) if other_rand else 0.0})
         log.info("Qwen3 L%d causal circle patch: %.3f (random plane %.3f, n=%d)", L, causal[-1]["success"], causal[-1]["success_random_plane"], len(succ))
     for nm in geo:
         for e in geo[nm]:
@@ -263,13 +307,24 @@ def qwen_part(ctx) -> dict:
     return {"geo": geo, "accuracy": acc, "causal": causal, "n_prompts": len(prompts)}
 
 
+def causal_verdict(causal: list[dict]) -> tuple[bool, bool, dict]:
+    """(passed, partial, reported layer) for the causal row, per its criterion: "some layer reaches ≥ 50% success with
+    its random-plane control ≤ 20%" (partial: some layer's success exceeds its random plane by > 20 points).
+
+    Every layer is checked (second independent audit, 2026-11-29: the old code tested only the layer with the highest
+    success). The reported layer is the first passing layer, else the one with the highest success."""
+    ok = [c for c in causal if c["success"] >= 0.5 and c["success_random_plane"] <= 0.2]
+    partial = any(c["success"] > c["success_random_plane"] + 0.2 for c in causal)
+    return bool(ok), partial, ok[0] if ok else max(causal, key=lambda c: c["success"])
+
+
 def compute(ctx) -> None:
     t0 = time.time()
     g2 = gpt2_part(ctx)
     qw = qwen_part(ctx)
     ctrl = g2["control"]
     ctrl_rate = float(np.mean([c["p"] < 0.05 for c in ctrl]))
-    best_q = max(qw["causal"], key=lambda c: c["success"])
+    causal_pass, causal_partial, best_q = causal_verdict(qw["causal"])
     best_days = max(qw["geo"]["days"], key=lambda e: e["score"])
     best_months = max(qw["geo"]["months"], key=lambda e: e["score"])
     summary = {
@@ -295,13 +350,22 @@ def compute(ctx) -> None:
         "q_causal_best_layer": best_q["layer"],
         "q_causal_best_rand": best_q["success_random_plane"],
         "q_causal_n": best_q["n"],
+        "q_causal_best_other_day": best_q["other_day"],
+        # Circularity audit (second independent audit): wrap ratio of the GPT-2 L7 class means (≈ 1 for a closed circle).
+        "g2_days_wrap_ratio": g2["days"]["wrap_ratio"],
+        "g2_months_wrap_ratio": g2["months"]["wrap_ratio"],
     }
+    # Size-matched ordered, non-cyclic control sets whose angles are also monotone (the ones the cyclic-order score
+    # cannot tell from a circle). Days/months "close into a circle" if their wrap ratio is below all of them.
+    mono = {n: [o for o in g2["ordered_controls"] if o["n"] == n and o["score"] == 1.0] for n in (7, 12)}
+    closes = {nm: bool(mono[n]) and g2[nm]["wrap_ratio"] < min(o["wrap_ratio"] for o in mono[n]) for nm, n in (("days", 7), ("months", 12))}
+    ordered_txt = "; ".join(f"{o['set']} ({o['n']}): order {o['score']:.2f}, wrap ratio {o['wrap_ratio']:.2f}" for o in g2["ordered_controls"])
     repl = [
         verdict_row(
             "Days and months are arranged in cyclic order (GPT-2 small, layer 7)",
             "circles for days, months, years in GPT-2 L7 (Fig. 1)",
             f"days order {g2['days']['score']:.2f} (p = {g2['days']['p']:.2g}); months {g2['months']['score']:.2f} (p = {g2['months']['p']:.2g}); "
-            f"random-word control significant in {ctrl_rate * 100:.0f}% of {len(ctrl)} sets ({g2['pool_size']}-word pool); "
+            f"random-word control significant in {ctrl_rate * 100:.1f}% of {len(ctrl)} sets ({g2['pool_size']}-word pool); "
             f"class-mean variance in 2 PCs: days {g2['days']['var2_means']:.2f}, months {g2['months']['var2_means']:.2f} vs random-set 95th pct "
             f"{summary['ctrl_var2_p95_7']:.2f} (7 words), {summary['ctrl_var2_p95_12']:.2f} (12 words)",
             "both p < 0.05 and control false-positive rate ≤ 10%",
@@ -318,19 +382,33 @@ def compute(ctx) -> None:
         verdict_row(
             "The circle is causally used for day arithmetic (Qwen3-1.7B)",
             "circular-probe patching shifts the answer in Mistral 7B / Llama 3 8B (§5)",
-            f"accuracy {qw['accuracy'] * 100:.0f}% on {qw['n_prompts']} prompts; best layer {best_q['layer']}: patch success "
+            f"accuracy {qw['accuracy'] * 100:.0f}% on {qw['n_prompts']} prompts; {'first passing' if causal_pass else 'best'} layer {best_q['layer']}: patch success "
             f"{rate_str(round(best_q['success'] * best_q['n']), best_q['n'])} vs {rate_str(round(best_q['success_random_plane'] * best_q['n']), best_q['n'])} "
-            f"for a norm-matched random 2-D plane (n = {best_q['n']}; Wilson 95% CIs)",
-            "some layer reaches ≥ 50% success with its random-plane control ≤ 20%",
-            best_q["success"] >= 0.5 and best_q["success_random_plane"] <= 0.2,
-            partial=best_q["success"] > best_q["success_random_plane"] + 0.2,
+            f"for a norm-matched random 2-D plane (n = {best_q['n']}; Wilson 95% CIs); success at all "
+            f"{len(qw['causal'])} layers tried: " + ", ".join(f"L{c['layer']} {c['success'] * 100:.0f}%" for c in qw["causal"])
+            + f"; at layer {best_q['layer']} the patch moved {best_q['other_day'] * 100:.0f}% of answers to a day that is neither the "
+            "clean answer nor the target (a pure scramble would hit the target 1/6 of the time)",
+            "some layer reaches ≥ 50% success with its random-plane control ≤ 20% (every layer checked)",
+            causal_pass,
+            partial=causal_partial,
+        ),
+        verdict_row(
+            "Audit: the day and month codes close into a circle, unlike ordered non-cyclic word sets",
+            "circles for days and months in GPT-2 L7 (Fig. 1)",
+            f"wrap gap ÷ median other gap (1 = evenly closed circle): days {g2['days']['wrap_ratio']:.2f}, months {g2['months']['wrap_ratio']:.2f}; "
+            f"ordered non-cyclic sets, same pipeline: {ordered_txt}",
+            "days and months each have a smaller wrap ratio than every size-matched ordered non-cyclic set whose angles are also "
+            "in monotone order (a size with no such set counts as not shown); partial if one of the two; n/a if neither size has "
+            "such a set (pre-stated 2026-11-29, audit re-analysis)",
+            None if not (mono[7] or mono[12]) else closes["days"] and closes["months"],
+            partial=closes["days"] != closes["months"],
         ),
     ]
     clean = lambda st: {k: st[k] for k in ("points", "labels", "means", "var", "score", "p", "sae") if k in st}  # noqa: E731
     payload = {
         "days": DAYS,
         "months": MONTHS,
-        "gpt2": {"days": clean(g2["days"]), "months": clean(g2["months"]), "control": ctrl},
+        "gpt2": {"days": clean(g2["days"]), "months": clean(g2["months"]), "control": ctrl, "ordered_controls": g2["ordered_controls"]},
         "qwen": qw,
     }
     write_entry(SLUG, payload, summary, repl, models=["gpt2", "Qwen/Qwen3-1.7B"], runtime_s=time.time() - t0, ndigits=3)

@@ -86,6 +86,11 @@ def main(argv: list[str] | None = None) -> None:
     # Audit trail (methods review, m11): record whether the analysis code had uncommitted changes when the run started,
     # so a result can be matched to the exact committed code. write_entry copies this flag into each result's meta.
     os.environ["ATLAS_SRC_DIRTY"] = "1" if src_dirty() else "0"
+    # The commit the run started from (second independent audit, 2026-11-29): write_entry used to record HEAD at write
+    # time, which names a later commit if one is made while a long run is going.
+    from .common.io import _git_commit
+
+    os.environ["ATLAS_GIT_COMMIT_AT_START"] = _git_commit() or ""
     names = ENTRIES if a.entries == "all" else [s.strip() for s in a.entries.split(",") if s.strip()]
     log = get_logger("run_" + ("all" if a.entries == "all" else "_".join(names))[:60])
     ctx = Ctx(device=a.device or device(), quick=a.quick, seed=a.seed, extra=dict(kv.split("=", 1) for kv in a.set))

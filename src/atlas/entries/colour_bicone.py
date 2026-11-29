@@ -86,6 +86,15 @@ def compute(ctx) -> None:
     bc_rand = bicone(encode_mean(rand_vae, imgs, ctx.device), hls)
     del rand_vae
     bc_rgb = bicone(rgb, hls)
+    # Second independent audit (2026-11-29, reported): the Jammalamadaka hue coefficient is unstable when hue is near-uniform,
+    # so the RGB baseline's min_r depends on the colour sample. Recompute it for 8 samples drawn like the main one (seed + i;
+    # i = 0 is the main sample). Pure NumPy, so the VAE runs and their numbers are unchanged.
+    rgb_min_r = []
+    for i in range(8):
+        r_i = np.random.default_rng(ctx.seed + i)
+        hsv_i = np.c_[r_i.random(n), r_i.random(n), r_i.random(n)]  # same construction as the main sample
+        rgb_i = np.array([colorsys.hsv_to_rgb(*c) for c in hsv_i])
+        rgb_min_r.append(bicone(rgb_i, np.array([colorsys.rgb_to_hls(*c) for c in rgb_i]))["min_r"])
     log.info("random-init VAE: r_light %.3f r_hue %.3f r_sat %.3f; RGB PCA: %.3f %.3f %.3f", bc_rand["r_light"], bc_rand["r_hue"], bc_rand["r_sat"], bc_rgb["r_light"], bc_rgb["r_hue"], bc_rgb["r_sat"])
     log.info("FLUX VAE colour PCA var %s (noise %s); r_light %.3f r_hue %.3f r_sat %.3f", np.round(var, 4), np.round(var_noise, 4), r_light, r_hue, r_sat)
     summary = {
@@ -103,6 +112,8 @@ def compute(ctx) -> None:
         "rand_r_hue": bc_rand["r_hue"],
         "rand_r_sat": bc_rand["r_sat"],
         "rgb_min_r": bc_rgb["min_r"],
+        "rgb_min_r_8samples_lo": float(min(rgb_min_r)),
+        "rgb_min_r_8samples_hi": float(max(rgb_min_r)),
         "rgb_r_light": bc_rgb["r_light"],
         "rgb_r_hue": bc_rgb["r_hue"],
         "rgb_r_sat": bc_rgb["r_sat"],
@@ -130,7 +141,9 @@ def compute(ctx) -> None:
             "Confirmatory control: the HSL bicone is learned (random-init VAE)",
             "the bicone reflects the trained VAE's colour representation",
             f"min(r_light, r_hue, r_sat): trained {bc['min_r']:.2f} vs random-init VAE {bc_rand['min_r']:.2f} "
-            f"({bc_rand['r_light']:.2f} / {bc_rand['r_hue']:.2f} / {bc_rand['r_sat']:.2f}); PCA of the RGB values themselves {bc_rgb['min_r']:.2f} (reported)",
+            f"({bc_rand['r_light']:.2f} / {bc_rand['r_hue']:.2f} / {bc_rand['r_sat']:.2f}); PCA of the RGB values themselves {bc_rgb['min_r']:.2f} "
+            f"(reported; over 8 colour samples {min(rgb_min_r):.2f}–{max(rgb_min_r):.2f}, because the hue coefficient is unstable when hue is "
+            f"near-uniform; with the rotation-invariant hue measure the RGB hue agreement is {bc_rgb['r_hue_inv']:.2f})",
             "trained ≥ random-init + 0.2 (pre-stated 2026-11-28)",
             bc["min_r"] >= bc_rand["min_r"] + 0.2,
         ),

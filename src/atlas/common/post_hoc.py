@@ -88,16 +88,18 @@ NOTES: dict[str, dict[str, str]] = {
         "while the paper reports R² ≈ 0.90 from its single-frame latent (Wurgaft et al. App. B.1): unexplained",
     },
     "belief-fractal": {
-        "Belief states are linearly decodable": "criterion near ceiling: the current token alone determines most of the belief, "
-        "so the untrained network already decodes it well; the fail shows the test was insensitive, not that beliefs are absent",
+        "Belief states are linearly decodable": "criterion unattainable: with the untrained control at R² 0.932, a pass needed "
+        "R² ≥ 1.23 and a partial ≥ 1.13, above the maximum of 1 (second audit). The current token alone determines most of the "
+        "belief, so the untrained network already decodes it well; the fail shows the test was insensitive, not that beliefs are absent",
     },
     "number-helix": {
-        "Number embeddings are periodic": "the pre-stated top-4 counts low-frequency periods (100, 50, 33) that the paper sets "
-        "aside, and uses raw embeddings over 0-99 instead of the layer-0 output; see the audit re-analysis row",
+        "Number embeddings are periodic": "the pre-stated top-4 counts low-frequency periods (100, 50, 33), which the paper treats "
+        "with caution (§4.2), and uses raw embeddings over 0-99 instead of the layer-0 output; see the audit re-analysis row",
     },
     "calculator-probes": {
-        "Addition results are encoded": "periods longer than the range of a+b act as a monotone magnitude code and win a global "
-        "ranking (amendment 2026-11-27), so this fail says little about base-10 peaks; see the confirmatory row",
+        "Addition results are encoded": "long periods vary smoothly over the range of a+b (2–198), so a monotone magnitude code "
+        "fits them and they win a global ranking (amendment 2026-11-27); this fail says little about base-10 peaks; see the "
+        "confirmatory row",
     },
     "linebreak-manifold": {
         "Character count since": "layer chosen as the best on the test documents (optimistic); see the confirmatory row",
@@ -107,6 +109,10 @@ NOTES: dict[str, dict[str, str]] = {
         "The model's running emotional": "layer chosen as the best on the test stories (optimistic); see the confirmatory row",
     },
     "attribution-graphs": {
+        "Multilingual circuits share": "most shared middle-band features sit on template tokens (quote marks, the first word), "
+        "not on the adjective, so the overlap partly reflects the shared prompt template (row text; second audit)",
+        "Confirmatory: middle-layer overlap": "the control graphs differ in template and task as well as language, and most shared "
+        "middle features sit on template tokens, so this cannot separate language-independent concepts from a shared template",
         "Confirmatory: the two-hop path": "the test could not discriminate: with 8 labelled groups the Dallas graph's "
         "permutation p cannot fall below about 1/8 (Texas carries its strongest path), the bottleneck path score ties across "
         "groups in the other graphs, and none of the wrong-intermediate labels occurs in any graph",
@@ -118,6 +124,38 @@ NOTES: dict[str, dict[str, str]] = {
     },
     "sae-features": {
         "Adding an SAE": "the on-topic count includes generic 'bridge' mentions; no completion names the Golden Gate or San Francisco",
+    },
+    # Second independent audit (2026-11-29); evidence in reports/reviews/independent-audit-2-2026-11-29.md.
+    "calendar-circles": {
+        "Days and months are arranged": "the cyclic-order score is 1.0 for any monotone angular order, open arcs included (PCA of "
+        "an ordered, non-cyclic code gives such an arc), so this pass shows ordered angles, not a closed circle; see the "
+        "circularity audit row",
+    },
+    "copy-suppression": {
+        "L10H7's OV circuit": "the '> 5× the median other head' half is vacuous: the other heads' median is 0%, so it only "
+        "requires > 0.5%",
+        "On natural prompts": "not specific: L10H7's direct effect is negative on most control tokens too (confirmatory row), so a "
+        "negative effect on the copied token does not single out copy suppression",
+    },
+    "othello-gpt": {
+        "Editing the linear board": "the random-direction control is nearly uninformative: a random direction with the same "
+        "displacement leaves the mean error unchanged, so only the '< 50% of no intervention' half tests the claim",
+    },
+    "jlens": {
+        "Swapping J-lens coordinates": "partial only at the best of the 6 swap layers (chosen by outcome in the pre-stated code); "
+        "the other layers miss the partial bar, and the swap and random Wilson CIs overlap (row text lists every layer)",
+        "Swapping J-space coefficients": "partial only at the best of the 6 swap layers (chosen by outcome); the other layers miss "
+        "the partial bar, and the swap and random Wilson CIs overlap (row text lists every layer)",
+    },
+    "emotions": {
+        "Confirmatory: emotion vectors track danger": "the pre-stated null shuffles dose order, so its difference p tests 'no dose "
+        "trend' rather than equal slopes; two valid tests of equal slopes (condition swap, paired sign-flip over templates; row "
+        "text) disagree near 0.05, so whether Tylenol beats sugar depends on the test",
+    },
+    "neuron-basis": {
+        "Gate-open quadrants": "the pre-stated top-1% set (about 880,000 cells per sequence) is far larger than Goodfire's top-100 "
+        "set behind the ≥ 80% gate-open figure, and their share falls with set size; compare the top-100/800/8,000 shares in "
+        "the row text",
     },
 }
 

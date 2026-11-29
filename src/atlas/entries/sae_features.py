@@ -101,7 +101,9 @@ def compute(ctx) -> None:
 
     # Background activation: mean max-activation of every feature over unrelated text (specificity control).
     text = "\n".join(t for t in load_dataset("Salesforce/wikitext", "wikitext-103-raw-v1", split="test")["text"] if len(t) > 200)
-    ids = model.to_tokens(text[: (200_000 if ctx.quick else 1_200_000)], prepend_bos=False)[0]
+    # truncate=False: TransformerLens's to_tokens cuts to the 1,024-token context by default, which had silently reduced this
+    # background to the first 1,024 tokens of one article (second independent audit, 2026-11-29).
+    ids = model.to_tokens(text[: (200_000 if ctx.quick else 1_200_000)], prepend_bos=False, truncate=False)[0]
     chunks = ids[: (len(ids) // 128) * 128].view(-1, 128)
     chunks = torch.cat([torch.full((len(chunks), 1), model.tokenizer.bos_token_id, device=chunks.device), chunks], 1)
     bg_max = torch.zeros(W_dec.shape[0], device=ctx.device)
@@ -213,7 +215,7 @@ def compute(ctx) -> None:
             "clamping the Golden Gate Bridge feature makes Claude 3 Sonnet obsessed with the bridge (Templeton et al. 2024)",
             f"GPT-2 small layer 8, feature #{summary['gg_feature']}: completions mentioning the bridge {ci(0, 'feature')} → {ci(a_hi, 'feature')} at α = {a_hi} "
             f"(random direction {ci(a_hi, 'random')}); 'Golden Gate' or 'San Francisco' named in {ci(a_hi, 'feature', 'k_specific')} "
-            f"(n = {summary['n_per_cell']} per cell; Wilson 95% CIs)",
+            f"(n = {summary['n_per_cell']} per cell from 3 prompts; Wilson 95% CIs assume independent completions, so they are too narrow)",
             "≥ 50% on-topic and ≥ 30 points above baseline and random",
             summary["gg_steer"] >= 0.5 and summary["gg_steer"] - max(summary["gg_base"], summary["gg_random"]) >= 0.3,
             partial=summary["gg_steer"] - max(summary["gg_base"], summary["gg_random"]) >= 0.15,
@@ -222,7 +224,7 @@ def compute(ctx) -> None:
             "Feature steering generalizes across concepts",
             "many features steer behaviour (feature steering section)",
             f"{summary['n_lift']}/{len(results)} concepts gain ≥ 30 points of on-topic completions at α = {a_hi} (median lift {summary['median_lift'] * 100:.0f} points; "
-            "steered on-topic rates: " + ", ".join(f"{k} {rate_str(cell(r['steer'], a_hi, 'feature')['k_on'], cell(r['steer'], a_hi, 'feature')['n'])}" for k, r in results.items()) + ")",
+            "steered on-topic rates, Wilson 95% CIs that treat completions from 3 prompts as independent: " + ", ".join(f"{k} {rate_str(cell(r['steer'], a_hi, 'feature')['k_on'], cell(r['steer'], a_hi, 'feature')['n'])}" for k, r in results.items()) + ")",
             "≥ 3 of 5 concepts",
             summary["n_lift"] >= 3,
             partial=summary["n_lift"] >= 2,

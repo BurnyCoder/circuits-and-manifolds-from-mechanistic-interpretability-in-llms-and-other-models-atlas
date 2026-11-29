@@ -3,8 +3,9 @@
 Paper: Feucht, Haklay, Bhalla, Wurgaft, et al., "Arithmetic in the Wild: Llama uses Base-10 Addition to Reason About
 Cyclic Concepts" (https://arxiv.org/abs/2605.01148, CC BY 4.0; Goodfire post
 https://www.goodfire.com/research/a-geometric-calculator). In Llama-3.1-8B, affine probes on the last token of
-"{a}+{b}=" recover sin/cos(2π(a+b)/T) best for periods T ∈ {2, 5, 10, 20, 50, 100} (base-10 circles), computed by 28
-layer-18 MLP neurons that are shared with month/weekday arithmetic.
+"{a}+{b}=" (a, b ∈ 1…199) reliably recover sin/cos(2π(a+b)/T) for periods T ∈ {2, 5, 10, 20, 50, 100} (base-10 circles;
+App. G.1: significant R² for T ≤ 20, a strong but more diffuse signal at 50 and 100), computed by 28 layer-18 MLP neurons
+that are shared with month/weekday arithmetic. Their probes are Adam-trained affine probes; ours are ridge probes.
 The paper reports no small-model evidence. Here we fit the same probes (ridge, held-out pairs) for every period
 T = 2…150 on the last token of "{a}+{b}=" (a, b ∈ 1…99) in Pythia-410M, -1.4B and -2.8B at several layers, and check
 whether the base-10 periods stand out.
@@ -191,7 +192,7 @@ def compute(ctx) -> None:
     repl = [
         verdict_row(
             "Addition results are encoded on base-10 circles (T = 2, 5, 10, …)",
-            "Fourier probes peak at T ∈ {2, 5, 10, 20, 50, 100} in Llama-3.1-8B (Feucht et al.)",
+            "Fourier probes reliably recover T ∈ {2, 5, 10, 20, 50, 100} in Llama-3.1-8B (Feucht et al.; App. G.1: significant R² for T ≤ 20, a strong but more diffuse signal at 50 and 100)",
             f"{summary['model']} layer {big['best_layer']}: top-8 periods {summary['top_periods']} ({len(hits)} of the base-10 set); R²(T=10) {r2_at[10]:.2f} vs neighbours {neigh[10]:.2f}",
             "≥ 3 base-10 periods in the top 8 and R²(T=10) ≥ neighbours + 0.1",
             len(hits) >= 3 and r2_at[10] >= neigh[10] + 0.1,
@@ -199,7 +200,7 @@ def compute(ctx) -> None:
         ),
         verdict_row(
             "Base-10 periods stand out as peaks (amendment: peak score, removes the long-period magnitude trend)",
-            "Fourier probes peak at T ∈ {2, 5, 10, 20, 50, 100} in Llama-3.1-8B (Feucht et al.)",
+            "Fourier probes reliably recover T ∈ {2, 5, 10, 20, 50, 100} in Llama-3.1-8B (Feucht et al.; App. G.1: significant R² for T ≤ 20, a strong but more diffuse signal at 50 and 100)",
             f"{summary['model']} layer {big['best_layer']}: top-8 periods by R²(T) − mean R²(T±1): {summary['top_peak_periods']} ({len(hits_peak)} of the base-10 set)",
             "≥ 3 base-10 periods among the top-8 peaks and R²(T=10) ≥ neighbours + 0.1 (same thresholds)",
             len(hits_peak) >= 3 and r2_at[10] >= neigh[10] + 0.1,
@@ -207,7 +208,7 @@ def compute(ctx) -> None:
         ),
         verdict_row(
             "Confirmatory: base-10 periods stand out at a fixed layer with an R² floor and nulls",
-            "Fourier probes peak at T ∈ {2, 5, 10, 20, 50, 100} in Llama-3.1-8B (Feucht et al.)",
+            "Fourier probes reliably recover T ∈ {2, 5, 10, 20, 50, 100} in Llama-3.1-8B (Feucht et al.; App. G.1: significant R² for T ≤ 20, a strong but more diffuse signal at 50 and 100)",
             f"{summary['model']} layer {cf['layer']} (⌊2n/3⌋), split by unordered pair: top-8 peaks with R² > 0.05: {summary['conf_valid_top']}; "
             f"base-10 hits {summary['conf_hits']} (R²(5) {cf['r2_at']['5']:.2f}, R²(10) {cf['r2_at']['10']:.2f}); label-permutation p {cf['p_perm']:.3f}, "
             f"random-period-set p {cf['p_set']:.4f}. Other models: {summary['conf_other_models']}",

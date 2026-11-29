@@ -30,7 +30,9 @@ RENAMED = {
         "Swapping J-space coefficients (paper-style sparse NNLS decomposition) swaps the concept",
 }
 # Claims renamed by the second audit: new text -> text at AUDIT2_BASE.
-RENAMED_2: dict[str, str] = {}
+RENAMED_2: dict[str, str] = {
+    "Induction requires a previous-token head (composition type not isolated)": "Induction requires a previous-token head (K-composition)",
+}
 
 
 def _old_rows(path: str, rev: str) -> list[dict]:

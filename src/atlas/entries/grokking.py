@@ -202,7 +202,7 @@ def compute(ctx) -> None:
     repl = [
         verdict_row(
             "Generalization comes long after memorization (grokking)",
-            "train acc ~100% by ~1.4k epochs; test generalizes at ~10k (Fig. 2, wd=1, 30% split)",
+            "train acc reaches ~100% early (Fig. 2); memorization phase ends ~1.4k epochs (§5.2); test generalizes after ~10k (§3); wd = 1, 30% split",
             "; ".join(f"seed {r['seed']}: train≥99% @ {a}, test≥95% @ {b}" for r, a, b in zip(runs, tr99, te95)),
             "test-95% epoch ≥ 3× train-99% epoch and final test acc > 99%, for every seed",
             grok_ok,

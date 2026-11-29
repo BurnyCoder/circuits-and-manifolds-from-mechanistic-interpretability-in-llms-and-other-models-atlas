@@ -98,13 +98,17 @@ def probe_acc(W, b, x, y, device) -> float:
 
 @torch.no_grad()
 def legal_error(logits_row: torch.Tensor, legal: list[int]) -> int:
-    """Li et al.'s error count: take the top-k predicted squares (k = #legal) and count mismatches with the legal set."""
+    """Li et al.'s error count (§4.2; Nanda, Lee & Wattenberg Table 2 use the same): take the top-k predicted squares
+    (k = number of legal moves after the edit) and count false positives + false negatives against the legal set.
+
+    With k = |legal| the two counts are equal, so this is the size of the symmetric difference. Second independent audit
+    (2026-11-29): the code used to halve it (false positives only), so our errors were on half the papers' scale."""
     k = len(legal)
     if k == 0:
         return 0
     probs = logits_row[1:61]  # tokens 1..60
     top = {SQUARES[i] for i in probs.topk(k).indices.tolist()}
-    return len(top.symmetric_difference(set(legal))) // 2
+    return len(top.symmetric_difference(set(legal)))
 
 
 @torch.no_grad()
@@ -277,7 +281,8 @@ def compute(ctx) -> None:
         verdict_row(
             "The board is linearly decodable relative to the current player",
             "linear mine/theirs probes ≥ 99% from layer 4 (99.0%), peak 99.6%; black/white ≈ 75% (Nanda et al. Table 1)",
-            f"mine/theirs {acc['mine/theirs'][best] * 100:.1f}% [{acc_ci[1] * 100:.1f}, {acc_ci[2] * 100:.1f}] (best layer {best}; occupied squares only "
+            f"mine/theirs {acc['mine/theirs'][best] * 100:.1f}% [{acc_ci[1] * 100:.1f}, {acc_ci[2] * 100:.1f}] (best: {'embeddings' if best == 0 else f'output of block {best - 1}'}; "
+            "labels relative to the player who just moved; occupied squares only "
             f"{occ_acc[best] * 100:.1f}% [{occ_ci[1] * 100:.1f}, {occ_ci[2] * 100:.1f}]; 95% CIs over test games); black/white {max(acc['black/white']) * 100:.1f}%; "
             f"random-init model {max(acc['random-init model']) * 100:.1f}%; shuffled labels {max(acc['shuffled labels']) * 100:.1f}%",
             "mine/theirs > 95% and ≥ 10 points above black/white, random-init and shuffled-label controls",
@@ -286,9 +291,10 @@ def compute(ctx) -> None:
         ),
         verdict_row(
             "Editing the linear board representation changes predicted legal moves",
-            "flip error 0.10 (linear addition at every layer) vs 2.72 (no intervention) (Nanda et al. Table 2)",
-            f"layer {L}: error {err_mean['intervention']:.2f} vs {err_mean['no intervention']:.2f} without intervention and "
-            f"{err_mean['random direction']:.2f} for a random direction (n = {len(errs['intervention'])})",
+            "flip error 0.10 (linear probe addition at every layer) vs 2.72 (no intervention) (Nanda et al. Table 2; Li et al. §4.2: 0.12 vs 2.68)",
+            f"output of block {L} (best of blocks 3–5 by test-set probe accuracy), one position: error (false positives + false negatives, "
+            f"as in the papers) {err_mean['intervention']:.2f} vs {err_mean['no intervention']:.2f} without intervention and "
+            f"{err_mean['random direction']:.2f} for a random direction of the same size (n = {len(errs['intervention'])})",
             "intervention error < 50% of the no-intervention error and below the random-direction error",
             err_mean["intervention"] < 0.5 * err_mean["no intervention"] and err_mean["intervention"] < err_mean["random direction"],
             partial=err_mean["intervention"] < err_mean["no intervention"],

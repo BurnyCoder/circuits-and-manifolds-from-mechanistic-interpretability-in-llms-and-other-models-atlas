@@ -212,7 +212,7 @@ def compute(ctx) -> None:
         ),
         verdict_row(
             "The model breaks lines where the text does",
-            "Haiku predicts newlines at the wrap width (newline probability 0.79 in one example prompt, Fig. 33; newline-decision AUC 0.91, §4.1)",
+            "Haiku predicts newlines at the wrap width (newline probability 0.79 in one example prompt, Fig. 33); a hyperplane on the count/line-width geometry separates newline positions with AUC 0.91 (§4.1; a geometric classifier, not the output probability we score)",
             f"AUC of P(newline) for true line breaks: Qwen3-1.7B {q['newline_auc']:.3f}, GPT-2 small {g['newline_auc']:.3f}",
             "Qwen3-1.7B AUC ≥ 0.9",
             q["newline_auc"] >= 0.9,

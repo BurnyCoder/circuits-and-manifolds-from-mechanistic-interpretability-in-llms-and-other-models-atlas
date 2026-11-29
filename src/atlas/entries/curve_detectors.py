@@ -68,12 +68,16 @@ def responses(model, images: np.ndarray, device: str, neurons: list[int]) -> np.
     return np.concatenate(out)
 
 
-def selectivity(r: np.ndarray, theta_deg: np.ndarray) -> float:
-    """1 - circular variance of rectified responses over orientation (1 = responds to one orientation only)."""
+def selectivity(r: np.ndarray, theta_deg: np.ndarray, harmonic: int = 1) -> float:
+    """1 - circular variance of rectified responses over orientation (1 = responds to one orientation only).
+
+    ``harmonic=1`` treats orientation as 360°-periodic (a curve's bulge has a direction). ``harmonic=2`` is the axial
+    version (180°-periodic, θ and θ + 180° equivalent), which suits line/edge detectors; with harmonic 1 a neuron that
+    responds equally at θ and θ + 180° scores 0 (second independent audit, 2026-11-29: reported for the controls)."""
     r = np.clip(r, 0, None)
     if r.sum() == 0:
         return 0.0
-    z = (r * np.exp(1j * np.radians(theta_deg))).sum() / r.sum()
+    z = (r * np.exp(1j * harmonic * np.radians(theta_deg))).sum() / r.sum()
     return float(abs(z))
 
 
@@ -121,6 +125,7 @@ def compute(ctx) -> None:
                 "best_radius": RADII[best_r],
                 "pref_orient": float(ORIENTS[int(tun.argmax())]),
                 "selectivity": selectivity(tun, ORIENTS),
+                "selectivity_axial": selectivity(tun, ORIENTS, harmonic=2),
                 "curve_over_line": float(tun.max() / max(line[:, j].max(), 1e-6)),
                 "tuning": curve[:, :, j],  # [radius, orient]
                 "line": line[:, j],
@@ -133,6 +138,8 @@ def compute(ctx) -> None:
     max_gap = float(gaps.max())
     sel_c = float(np.median([p["selectivity"] for p in cur]))
     sel_n = float(np.median([p["selectivity"] for p in ctl]))
+    # Reported, not a verdict input: control median with the larger of the 360° and 180° (axial) selectivities.
+    sel_n_best = float(np.median([max(p["selectivity"], p["selectivity_axial"]) for p in ctl]))
     # Review m2: silent control neurons get selectivity 0 by definition; also report responsive controls only, and a
     # two-sample bootstrap CI of the curve − control median difference (neurons resampled within each group).
     sc, sn = np.array([p["selectivity"] for p in cur]), np.array([p["selectivity"] for p in ctl])
@@ -147,6 +154,7 @@ def compute(ctx) -> None:
     summary = {
         "sel_curve_median": sel_c,
         "sel_control_median": sel_n,
+        "sel_control_best_harmonic_median": sel_n_best,
         "max_orient_gap": max_gap,
         "n_curve_gt_line": n_curve_gt_line,
         "n_controls": len(ctl),
@@ -160,7 +168,8 @@ def compute(ctx) -> None:
             "Curve neurons are tuned to one orientation",
             "each curve detector responds to curves in a narrow orientation band (radial tuning curves)",
             f"median orientation selectivity {sel_c:.2f} vs {sel_n:.2f} for 20 random mixed3b neurons (difference 95% CI [{diff_lo:.2f}, {diff_hi:.2f}]); "
-            f"{summary['sel_control_resp_median']:.2f} over the {len(sn_resp)} responsive controls",
+            f"{summary['sel_control_resp_median']:.2f} over the {len(sn_resp)} responsive controls; "
+            f"controls scored with the better of the 360° and 180° (axial) harmonics, reported: {sel_n_best:.2f}",
             "curve median ≥ control median + 0.2",
             sel_c >= sel_n + 0.2,
         ),

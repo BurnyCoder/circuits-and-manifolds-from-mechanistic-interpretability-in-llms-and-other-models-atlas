@@ -34,6 +34,14 @@ from ..common.log import get_logger
 log = get_logger()
 SLUG = "block-sparse-featurizers"
 D, M, L0, B, K_BLOCKS = 128, 32, 4, 4, 4
+# R² differences below this are ties (second independent audit, 2026-11-29: the audit row's partial had rested on
+# BSF 1.0 vs abs-TopK 0.999998, a float-precision difference). Far below any effect the criteria are about (≥ 0.2).
+TIE = 1e-3
+
+
+def beats(a: float, b: float) -> bool:
+    """True if R² ``a`` exceeds ``b`` by more than a tie (``TIE``)."""
+    return a - b > TIE
 
 
 class BSF(torch.nn.Module):
@@ -293,7 +301,7 @@ def compute(ctx) -> None:
             f"absolute-TopK SAE {abs_iso:.2f} / {abs_sup:.2f} (ReLU-TopK, pre-stated rows: {np.median(sae):.2f} / {ss:.2f})",
             "BSF ≥ 0.8 and ≥ abs-TopK + 0.2 on both evaluations (pre-stated 2026-11-29, audit re-analysis)",
             np.median(bsf) >= 0.8 and sb >= 0.8 and np.median(bsf) - abs_iso >= 0.2 and sb - abs_sup >= 0.2,
-            partial=np.median(bsf) > abs_iso and sb > abs_sup,
+            partial=beats(np.median(bsf), abs_iso) and beats(sb, abs_sup),
         ),
     ]
     write_entry(SLUG, {"toy": t, "toy_superposed": {"bsf": sup_b, "sae": sup_s, "per_concept": runs[0][1]}, "curve": cb, "curve_randinit": cb_rand}, summary, repl, models=["BSF / TopK SAE (trained here)", "InceptionV1"], runtime_s=time.time() - t0, ndigits=3)

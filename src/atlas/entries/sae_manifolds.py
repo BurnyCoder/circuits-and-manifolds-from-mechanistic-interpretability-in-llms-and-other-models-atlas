@@ -300,8 +300,9 @@ def compute(ctx) -> None:
             f"mean restricted R² peaks at k = {k_best} ({max(r2s):.2f}; {r2s[0]:.2f} at k = {ks[0]}, {r2s[-1]:.2f} at k = {ks[-1]}); "
             f"regime label 'capture' for up to {max(cap) * 100:.0f}% of {len(insts)} manifolds",
             "restricted-R² peak at k ∈ {3, 4, 6} (amendment 2026-11-27: the paper's capture score; was 'capture fraction')",
+            # No partial: none was pre-stated (second independent audit, 2026-11-29, removed `partial=k_best == 8`; it never
+            # fired, since the stored k* is 6, so the stored pass is unchanged without a rerun).
             k_best in (3, 4, 6),
-            partial=k_best == 8,
         ),
         verdict_row(
             "Sparsity moves the SAE from shattering (small k) to dilution (large k)",

@@ -6,8 +6,10 @@ https://www.goodfire.com/research/the-world-inside-neural-networks); setup detai
 40% random actions) or a square-wave policy (p = 0.3; period 5–25); conv encoder → 64-d LayerNorm latent, 16-d action
 embedding, GRU(64), residual conv decoder predicting the next frame. Frame embeddings form a smooth 1-D curve indexed by
 the car's position; moving along a spline through position-binned means keeps decoded frames realistic, while straight
-lines cut through "voids" (garbled frames) or teleport the car. Isometry over 50 anchors: arc-length r = 0.996 along
-the manifold vs r = 0.06 for straight chords.
+lines cut through "voids" (garbled frames) or teleport the car. Isometry over 50 anchors (1,225 pairs; App. C.3): arc
+length in activation space vs arc length on the behaviour manifold, r = 0.996 along the manifold vs r = 0.06 for straight
+chords. We correlate with distance in car position instead (a simpler ground truth), so the numbers are not identical
+measurements.
 We train the same architecture at 64×64 resolution (plus an auxiliary decoder z → current frame so latents can be
 visualized), probe position/velocity, fit a smoothing spline through 100 position-bin means, and compare manifold vs
 chord paths (decoded frames, isometry). Control: the same analysis on the untrained encoder.
@@ -260,7 +262,7 @@ def compute(ctx) -> None:
         ),
         verdict_row(
             "Distances along the manifold match distances in the world; straight lines don't",
-            "arc-length r = 0.996 (manifold) vs 0.06 (chord)",
+            "arc-length r = 0.996 (manifold) vs 0.06 (chord), correlated with behaviour-manifold (Hellinger) arc length (Wurgaft et al. App. C.3)",
             f"r = {r_arc:.3f} [{arc_lo:.3f}, {arc_hi:.3f}] along the spline vs {r_chord:.3f} for straight chords (50 anchors, 1,225 pairs; 95% CI over rollouts)",
             "manifold r ≥ 0.9 and > chord r",
             r_arc >= 0.9 and r_arc > r_chord,
