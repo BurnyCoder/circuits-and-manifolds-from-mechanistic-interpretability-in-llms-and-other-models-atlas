@@ -281,6 +281,20 @@ Smaller points:
 - **Induction drift.** Pre-existing: the induction random-init control has no own seed, so its score drifts
   (0.030 → 0.031).
 
+A second fresh reviewer read this audit's prose diff and checked the numbers against `results/`. It found 12 problems
+the edits had introduced or left inconsistent, all fixed (`e23436e`). The main ones:
+- the SAE-features page still called the rerun "pending";
+- "Evo 2 40B" was named, though the analysed model matches Evo 2 7B;
+- the calendar scramble ratio was wrong: 1/5 as often as all other days combined, not 1/6;
+- circle and neuron-basis conclusions were worded more strongly than one post-hoc comparison allows (now "consistent
+  with");
+- the attribution final position is also the shared quote token;
+- the drift count was wrong;
+- the manifold-steering magnitudes are 10–20× smaller, not 10×;
+- two YAML labels were cut at a comma.
+
+All other newly typed numbers it checked matched the results files.
+
 ## Rejected candidates
 
 These looked like errors and were checked; each turned out right as stored, or the concern did not hold.
