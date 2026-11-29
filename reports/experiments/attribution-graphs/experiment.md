@@ -15,12 +15,19 @@ two-hop factual recall through an intermediate concept, and language-independent
 - **Data source:** public featured graphs fetched read-only from Neuronpedia (`GET /api/graph/gemma-2-2b/{slug}`; we do
   not generate or upload graphs). Feature labels from `GET /api/feature/gemma-2-2b/{layer}-{source}/{index}`.
 - **Pruning:** curated graphs keep their human-labelled supernodes; uncurated graphs keep the 30 features with the
-  smallest influence (most important) score. An edge is kept if it is ≥ 5% of the strongest incoming edge of its target.
+  smallest influence (most important) score. Only 4 of the 9 graphs are curated (Dallas and the English, French and
+  Chinese antonym graphs); Oakland, Shanghai, rabbit-habit, addition and Michael Jordan have no supernodes and are cut
+  to their top-30 features with Neuronpedia auto-interp labels. An edge is kept if it is ≥ 5% of the strongest incoming
+  edge of its target.
 - **Two-hop test:** strength of the best positive path embedding → intermediate supernode → answer logit (the weakest
   edge along the path, a bottleneck score; Ameisen et al. use products) for the Dallas→Austin, Oakland, and Shanghai
   graphs.
-- **Multilingual test:** Jaccard overlap of active features between the English, French and Chinese antonym graphs,
-  split into early / middle / late thirds of the layers.
+- **Multilingual test:** Jaccard overlap of the features present in the pruned graphs of the English, French and
+  Chinese antonym graphs, split into early (layers 0–7), middle (8–17) and late (18–25) bands. The bands are not
+  thirds: the middle band spans 10 layers, the early and late bands 8 each. The published "20 of 27 features shared"
+  (table above) counts features active on all three prompts; the Biology paper adds that only 10/27 appear in the
+  pruned attribution graphs for all three, and our measure (presence in the pruned graph) corresponds to that 10/27
+  figure.
 
 ## Results vs published claims
 
@@ -55,13 +62,21 @@ are structural checks on graphs built by others, not interventions. Details: [me
   (inhibit the intermediate feature and check the answer), as in Lindsey et al.
 - *Multilingual specificity passes.* The middle-band Jaccard of the three antonym graphs (`overlap_middle`) is well above
   that of three unrelated graphs (`overlap_ctrl_middle`) and above the multilingual early and late bands. With one
-  graph per condition this is an existence check, not a population estimate.
+  graph per condition this is an existence check, not a population estimate. The control has confounds: the control
+  graphs (Dallas, addition, Michael Jordan) differ in task and template as well as language, the Dallas graph is pruned
+  at node_threshold 0.6 vs 0.7 for the others, and the middle band spans 10 layers vs 8 for the early and late bands.
+  The shared features are also not clearly language-agnostic concepts: of the `n_shared_middle` middle-band features
+  shared by the three antonym graphs, only `n_shared_middle_on_adjective` sit on the adjective (small / petit / 小) in
+  all three; the rest sit on template tokens (quote marks, the first word). This weakens the reading as the
+  language-agnostic middle that Lindsey et al. describe.
 
 ## Limitations
 
 - No interventions (feature inhibition/injection) performed here.
-- The labels are Neuronpedia's auto-interp labels (fixed outside this analysis); among the two-hop graphs only Dallas
-  has curated supernodes (the antonym graphs have 5–7 each).
+- Only 4 of the 9 graphs have human supernodes (Dallas; the antonym graphs have 5–7 each). For the two-hop test,
+  Dallas uses the human supernode label "Texas"; Oakland and Shanghai (like the rabbit-habit, addition and Michael
+  Jordan graphs) are cut to their top-30 features and use Neuronpedia's auto-interp labels (fixed outside this
+  analysis).
 - One graph per language and condition; no uncertainty across prompts.
 
 ## All summary values

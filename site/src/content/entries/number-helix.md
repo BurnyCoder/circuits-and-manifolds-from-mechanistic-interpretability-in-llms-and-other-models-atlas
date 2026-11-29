@@ -61,23 +61,27 @@ whether small models already have this spiral.
 The paper models the residual stream at number token $a$ as
 $\text{helix}(a) = C\,B(a)$ with $B(a) = [a, \cos(2\pi a/T), \sin(2\pi a/T)]_{T \in \{2,5,10,100\}}$, fitted by linear
 regression after projecting to 100 PCA dimensions. Patching along the fitted helix recovers a logit difference of 7.21
-versus 8.34 for patching the whole layer (PCA: 6.13) in GPT-J; attention heads in layers 9–14 move helix(a) and
-helix(b) to the last token, and MLPs 14–18 build helix(a + b).
+versus 8.34 for patching the whole layer in GPT-J on a + b, ahead of a 9-D PCA baseline (the first 2k + 1 = 9
+components: 6.13); Table 1's caption notes that the helix underperforms PCA on three other tasks. Attention heads in
+layers 9–14 move helix(a) and helix(b) to the last token, and MLPs 14–18 build helix(a + b).
 
 **What we measured** ({{n_models}} Pythia models; headline numbers for {{largest}}):
 
 - The number-token embeddings' strongest Fourier periods (over 0–99) are {{top_periods}}, so the pre-stated rule (two
   of 2, 5, 10 in the top 4) fails for this model. The rule counted the long periods that reflect the numbers'
-  magnitude, which the paper sets aside, and isolated peaks at 10, 5 and 2 do appear in every model's spectrum.
+  magnitude; Kantamneni & Tegmark say they are cautious of low-frequency Fourier components (§4.2), yet their helix
+  keeps T = 100. Isolated peaks at 10, 5 and 2 do appear in every model's spectrum.
 - Audit re-analysis, done the paper's way (Kantamneni & Tegmark §4.1: the residual stream after layer 0 for every
   integer 0–360, high-frequency band T ≤ 20): the three strongest periods are {{layer0_top3_high}} in {{largest}}
-  ({{layer0_hits}} of 2, 5, 10); per model: {{layer0_hits_by_model}}.
+  ({{layer0_hits}} of 2, 5, 10); per model: {{layer0_hits_by_model}}. We use 361 integers (0…360); the paper's
+  h⁰₃₆₀ has 360 rows, and its App. B notes that T = 2 is not identified with 361 points.
 - At layer {{best_layer}} the helix predicts held-out numbers' activations with $R^2$ = {{helix_test_r2}}, versus
   {{shuffled_test_r2}} when the same basis is assigned to numbers in random order, {{linear_test_r2}} for the linear
   term alone and {{circles_test_r2}} for circles without the linear term.
 - Few-shot addition accuracy (a + b < 100) is {{acc_largest|pct}}. On correctly answered prompts, at layer
-  {{patch_layer}}, moving the number's activation along the helix recovers a median {{patch_helix|pct}} of the clean
-  logit difference, versus {{patch_full|pct}} for the full layer, {{patch_pca9|pct}} for the top-9 PCA directions and
+  {{patch_layer}} (of the 4 patched layers, layer 1 and ¼, ½ and ¾ depth, the one with the highest median helix
+  recovery on these same scored prompts; the pre-stated patching criterion also passes at layer 8), moving the number's activation along the
+  helix recovers a median {{patch_helix|pct}} of the clean logit difference, versus {{patch_full|pct}} for the full layer, {{patch_pca9|pct}} for the top-9 PCA directions and
   {{patch_linear|pct}} for the linear direction alone ({{patch_n}} prompts).
 - With 5-fold cross-validation over the numbers and the best layer chosen for every basis (the shuffled control
   included), the helix reaches $R^2$ = {{helix_cv_r2_str}} (layer {{cv_layer}}) vs {{shuffled_cv_r2}} shuffled: just under the
@@ -94,3 +98,6 @@ helix(b) to the last token, and MLPs 14–18 build helix(a + b).
 - Activations are averaged over three few-shot prefixes; the representation at token $a$ cannot depend on $b$ (causal
   attention).
 - We do not reproduce the neuron-level analysis (MLP neurons as sums of cosines).
+- The T = 2 sine column is zero on integers (sin(πa) = 0), so the helix has 8 effective dimensions, as in the paper's
+  basis. Before the rerun, the site's plot of the T = 2 circle showed only numerical noise (fixed in code). The random
+  9-D and PCA-9 controls have all 9 dimensions, which slightly favours the controls (conservative for the helix).

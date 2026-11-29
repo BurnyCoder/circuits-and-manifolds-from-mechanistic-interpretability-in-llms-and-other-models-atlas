@@ -29,11 +29,27 @@ descriptive results (the SAE latents are selected on the same tokens). Since the
 draws its 40 sets from a pool of 93 single-token nouns instead of 20 (`ctrl_sig_rate` of sets still look cyclic at
 p < 0.05), and a tied-angle configuration now scores NaN instead of a perfect 1.0. A geometric comparison agrees: days
 and months put more of their class-mean variance into two principal components (`g2_days_var2`, `g2_months_var2`) than
-the 95th percentile of random word sets of the same size (`ctrl_var2_p95_7`, `ctrl_var2_p95_12`). The causal test is partial and post-hoc (its day-arithmetic templates changed after the smoke test). Moving the
+the 95th percentile of random word sets of the same size (`ctrl_var2_p95_7`, `ctrl_var2_p95_12`).
+
+**Circle or ordered arc (second audit).** The pre-stated cyclic-order score cannot tell a closed circle from an ordered
+arc: it is 1.0 for any monotone angular order. A simulated ordered, non-cyclic code (tuning curves along a line, then
+PCA) scores 1.0 with exactly the stored p-values. The post-hoc audit row therefore uses the wrap ratio: the gap from the
+last class back to the first ÷ the median of the other consecutive gaps (≈ 1 for an evenly closed circle). Days give
+`g2_days_wrap_ratio` and months `g2_months_wrap_ratio`. Ordered 7-word sets through the same pipeline (number words,
+ordinals, digits) also reach cyclic order 1.00 but have wrap ratios near 3, so they are open arcs. The days close into
+a circle; the ordered sets do not. No 12-word ordered set came out in monotone order (letters are not ordered at all in
+this layer), so months are not shown by this test, and the row is partial. Row 1's pass means "ordered angles"; the
+circle claim rests on the audit row (days) and on the paper.
+
+The causal test is partial and post-hoc (its day-arithmetic templates changed after the smoke test). Moving the
 start day along the circle shifts the answer by the matching amount in a minority of correctly solved prompts. Until the
 methods review, the random-plane control moved the activation 1–2 orders of magnitude less than the circle patch; it is
 now norm-matched and still never succeeds, so the effect is specific to the circle plane, with a wide Wilson interval
-(n = 43). A 2-D patch at one position does not control the computation by itself in Qwen3-1.7B, and the best layer is
+(n = 43). Because the random plane never changes the answer at all, it is not a disruption control. The second audit
+counts patched answers that land on some other day (`q_causal_best_other_day`). A patch that only scrambled the answer
+would hit the target about 1/6 as often as another day; the target is hit about twice as often, so the moves are
+directed, not mere disruption. The success rate is the best of 7 layers, and every layer is now checked against the
+criterion (the code had checked only the best one; no layer reaches 50%). A 2-D patch at one position does not control the computation by itself in Qwen3-1.7B, and the best layer is
 chosen on the outcome. Details: [methods review](../../reviews/methods-review.md), M4 and m3.
 
 ## Limitations

@@ -10,8 +10,8 @@ order: 125
 summary: Claude counts characters on a rippled curve, and attention heads rotate that curve onto the line width to sense when a line is full — live simulations of the mechanism.
 viz: linebreaks-claude
 locations:
-  - { model: claude-3.5-haiku, part: band, depth: [0, 12], label: layer-0/1 heads build the character-count manifold (~6-D, rippled) }
-  - { model: claude-3.5-haiku, part: band, depth: [10, 30], label: boundary heads rotate count onto width (QK); characters-remaining subspace }
+  - { model: claude-3.5-haiku, part: band, depth: [0, 12], label: "layer-0/1 heads build the character-count manifold (~6-D, rippled) (position illustrative: the paper gives layers 0–1 for counting and no depth for boundary heads)" }
+  - { model: claude-3.5-haiku, part: band, depth: [10, 30], label: "boundary heads rotate count onto width (QK); characters-remaining subspace (position illustrative: the paper gives layers 0–1 for counting and no depth for boundary heads)" }
 tags: [counting, manifolds, attention, QK circuits, visual illusions]
 related: [linebreak-manifold, attribution-graphs, biology-claude]
 citations:
@@ -52,8 +52,11 @@ Inserting odd tokens like "@@" can fool the counting heads, a kind of visual ill
 
 The layer-2 residual means for counts 1–150 put 95% of their variance in 6 principal components; a linear probe after
 layer 1 reaches $R^2$ = 0.985. Cosine-similarity matrices "ring" — a diagonal band plus echoes — which the authors explain
-with an optimal-packing argument and a particle simulation (points on an $n$-sphere attracting neighbours and repelling
-the rest: the second tab runs it live). A boundary head's QK matrix maps count $i$ onto width $i + \varepsilon$: count–width
+with an optimal-packing argument and a particle simulation (§2.5, Fig. 12: 100 points on a 6-D hypersphere, each
+attracted to its 6 closest neighbours on each side and repelled by all other points, with circle topology). The second
+tab runs a simplified variant of the paper's particle simulation (§2.5, Fig. 12): 60 points, gradient descent on
+$\sum_{i \ne j} (x_i \cdot x_j - K_{ij})^2$ with a box kernel (neighbours pulled toward cosine 1, all others toward
+orthogonality), interval topology by default. A boundary head's QK matrix maps count $i$ onto width $i + \varepsilon$: count–width
 probe similarity is ≈ 0.25 in the residual stream but ≈ 1 after QK; about three heads with different offsets tile
 "characters remaining" (2 PCs hold 92%), and characters-remaining vs next-word length are separated by a hyperplane (AUC 0.91).
 

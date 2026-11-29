@@ -83,9 +83,11 @@ performance while ablating the others slightly *improves* loss.
 **What we measured** (3 seeds, {{epochs}} full-batch epochs, AdamW lr $10^{-3}$, weight decay 1):
 
 - Seed 0 reaches ≥ 99% train accuracy at epoch {{train99_epoch_s0}} but ≥ 95% test accuracy only at epoch
-  {{test95_epoch_s0}}; the worst seed ends at {{final_test_acc_min|pct}} test accuracy.
+  {{test95_epoch_s0}} (accuracies are logged every 100 epochs); the worst seed ends at {{final_test_acc_min|pct}} test
+  accuracy.
 - Key frequencies per seed: {{key_freqs_all}} — different seeds pick different circles, as expected; at most
-  {{n_freq_90_max}} of the 56 frequencies carry 90% of the embedding's norm.
+  {{n_freq_90_max}} of the 56 frequencies carry 90% of the squared norm of the embedding's non-constant Fourier
+  components (the constant term is < 4e-5 of it, negligible).
 - {{frac_periodic_s0|pct}} of seed-0 neurons have one dominant frequency (> 85% of variance).
 - Removing the key frequencies from the embedding drops test accuracy from {{abl_clean|pct}} to {{abl_key|pct}};
   removing the same number of random other frequencies leaves {{abl_rand|pct}}.
@@ -111,7 +113,8 @@ formation, in {{extra.n_h2}} of {{extra.n_prog}} seeds. Our per-seed step counts
 {{extra.agree_companion}} of {{extra.n_prog}} seeds. The companion's other preregistered tests:
 - Fourier sparsity is learned and specific to the Fourier basis: {{extra.comp_h3}} seeds.
 - The *strict* key-frequency test passes in only {{extra.comp_h4}} seeds (supported: {{extra.comp_h4_supported}}).
-  It requires every key frequency to cost ≥ 100× when ablated and the others jointly ≤ 1.5×. In some seeds the
+  It requires every key frequency to cost ≥ 100× when ablated, each single non-key frequency to cost ≤ 2×, and the
+  non-key frequencies jointly ≤ 1.5×. In some seeds the
   weight-norm rule that names the key frequencies admits a weak one or leaves out useful ones.
 
 ## Limitations

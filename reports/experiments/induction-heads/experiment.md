@@ -43,9 +43,16 @@ All four claims replicate. The causal test is the strongest evidence: zero-ablat
 loss on the repeated half back to roughly the loss on random tokens, while removing other layer-1 heads changes
 almost nothing. Since the methods review (m4) the control averages over every same-size set of non-induction layer-1
 heads (7 single heads here, because only one head passes the 0.3 induction-score bar); even the most harmful of them
-raises the loss by well under a nat (worst set in the replication row). Ablating the previous-token head also breaks induction, the K-composition dependence described by Elhage et al.
-In Pythia-160M the induction score jumps in a single early checkpoint interval, consistent with Olsson et al.'s
-phase-change argument, though our checkpoint grid can only bound when the jump happens.
+raises the loss by 0.69 nats (worst set 3.37 vs clean 2.68 in the replication row). Ablating the previous-token head
+also breaks induction. Zero-ablation removes that head's output from layer-1 queries, keys and values alike, so this shows
+the dependence, not that it runs through the keys (the K-composition that Elhage et al. establish from the weights; the
+row's claim was renamed by the second audit).
+In Pythia-160M the induction score jumps in a single early checkpoint interval (steps 512 → 1,000, 1.07–2.10B tokens:
+Pythia has no checkpoint in between), consistent with Olsson et al.'s phase-change argument and slightly earlier than
+their 2.5–5B tokens (they note about 1–3B in small models); our checkpoint grid can only bound when the jump happens.
+The final checkpoints' high loss on random repeated tokens comes from a growing logit scale on random-token input late
+in training (`rep_logit_std` per checkpoint in the site data), not from a loading problem: the step-143,000 `.bin`
+weights and the safetensors conversion give identical numbers (second audit).
 
 ## Deviations from the paper
 

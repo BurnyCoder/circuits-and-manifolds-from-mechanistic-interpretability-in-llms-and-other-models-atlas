@@ -36,7 +36,7 @@ replications:
     url: https://github.com/BurnyCoder/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/blob/main/src/atlas/entries/manifold_steering.py
     model: Qwen3-1.7B
     outcome: ours
-    note: Periodic spline through the 7 answer centroids (in their 6-D span; layers 22–26), along-manifold vs chord paths for all day pairs 2–3 apart, behaviour-manifold energy. Both original rows are post-hoc (layers chosen after failing runs at 12–20); a pre-stated confirmatory test against a piecewise-linear path through the same centroids fails at all three layers.
+    note: Periodic spline through the 7 answer centroids (in their 6-D span; layers 22–26), along-manifold vs chord paths for all day pairs 2–3 apart, behaviour-manifold energy. Both original rows are post-hoc (layers chosen after failing runs at 12–20); a pre-stated confirmatory test against a piecewise-linear path through the same centroids is partial (after the E_BC fix the spline beats it only at layer 22).
   - who: Gupta, Fruengel & Heimersheim — "Spokes, not a Ring"
     url: https://arxiv.org/abs/2610.37796
     model: Llama-3.1-8B, Mistral-7B, GPT-2 XL
@@ -65,6 +65,11 @@ the seven days only, and the audit row adds the "other" class.
 - $E_{BC}$ = {{E_manifold}} along the manifold vs {{E_linear}} along the straight line: the manifold path stays closer to
   natural outputs (ratio ≈ 0.6 at all three layers; Llama-3.1-8B in the paper: 0.34 / 0.93 ≈ 0.37). With the paper's "other" class (audit row): {{E_manifold_other}} vs
   {{E_linear_other}}.
+- Only the ratio is comparable with the paper, not the magnitudes: our $E_{BC}$ values are about 10× smaller than
+  the paper's 0.34 / 0.93. The independent audit (2026-11-29) confirmed that our $E_{BC}$ follows Eq. 3 (nearest
+  manifold point; the mean over path points approximates the integral), but the behaviour simplex differs (our rows:
+  the 7 day probabilities renormalised; the paper: full-softmax day probabilities plus "other", as in the audit row),
+  and so do the model, layer and subspace.
 - Bug fixed by the independent audit (2026-11-29): an earlier version measured the distance to the *farthest* point of
   the behaviour manifold (an operator-precedence slip), which made both paths look far from natural outputs and the
   manifold path slightly worse. All rows were recomputed.

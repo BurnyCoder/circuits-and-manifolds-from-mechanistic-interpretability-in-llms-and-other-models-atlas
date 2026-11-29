@@ -51,7 +51,7 @@ const METHODS: { name: string; plain: string; tech: string; src: [string, string
   {
     name: 'Transcoder / attribution graph',
     plain: 'Replace MLPs with sparse, interpretable features and draw the graph of which features cause which on one prompt.',
-    tech: 'Cross-layer transcoder replacement model with frozen attention; edges = activation × virtual weight; pruned graph.',
+    tech: 'Transcoder replacement model (cross-layer in Ameisen et al.; the public Gemma-2-2B graphs use per-layer GemmaScope transcoders) with frozen attention and normalisation; edges = source activation × virtual weight; pruned graph.',
     src: ['Ameisen et al. 2025', 'https://transformer-circuits.pub/2025/attribution-graphs/methods.html'],
   },
   {
@@ -61,9 +61,15 @@ const METHODS: { name: string; plain: string; tech: string; src: [string, string
     src: ['Turner et al. 2023', 'https://arxiv.org/abs/2308.10248'],
   },
   {
-    name: 'Logit lens / Jacobian lens',
+    name: 'Logit lens',
     plain: 'Read what an intermediate layer "would say" if it were the last layer.',
-    tech: 'Logit lens: softmax(W_U · norm(h_ℓ)). J-lens: softmax(W_U · norm(J_ℓ h_ℓ)) with J_ℓ the mean Jacobian to a late layer.',
+    tech: 'softmax(W_U · norm(h_ℓ)): the final LayerNorm and unembedding applied to an intermediate residual stream.',
+    src: ['nostalgebraist 2020', 'https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens'],
+  },
+  {
+    name: 'Jacobian lens',
+    plain: 'Like the logit lens, but first maps the layer through the average effect it has on the final layer.',
+    tech: 'softmax(W_U · norm(J_ℓ h_ℓ)), with J_ℓ the Jacobian of the final-layer residual with respect to h_ℓ, averaged over prompts, source positions and current or later target positions.',
     src: ['Gurnee et al. 2026', 'https://arxiv.org/abs/2607.15495'],
   },
   {

@@ -7,7 +7,7 @@ models: [Qwen3-1.7B]
 fidelity: replicated
 evidence: mixed
 order: 500
-summary: A lens that reads what each layer "is about to say" exposes unspoken intermediate steps in Claude, and swapping its coordinates swaps the concept. In Qwen3-1.7B the paper's coordinate swap works (5 of 8 swaps top-1, an audit re-analysis), while the J-lens's edge over the logit lens on 24 fresh prompts is small and not significant.
+summary: A lens that reads what each layer "is about to say" exposes unspoken intermediate steps in Claude, and swapping its coordinates swaps the concept. In Qwen3-1.7B the paper's coordinate swap works (5 of 8 swaps top-1 at the best of 6 layers, an audit re-analysis), while the J-lens's edge over the logit lens on 24 fresh prompts is small and not significant.
 viz: jlens
 data: jlens.json
 locations:
@@ -94,11 +94,19 @@ the concept vector vs 5% with the rest.
   {{confirm_top10_j|int}} vs {{confirm_top10_logit|int}} of {{confirm_n|int}}. See tab 4 of the visualization.
 - Swapping the J-lens coordinates of two countries at the country token (layer {{swap_layer}}) with our simple
   projection exchange puts the other country's answer in the top 5 for {{swap_top5|pct}} of {{swap_n}} prompts, vs
-  {{swap_random|pct}} for a random direction. The paper's own coordinate swap (pseudoinverse coordinates c = V⁺h,
+  {{swap_random|pct}} for a random direction. Layer {{swap_layer}} is the best of the 6 swap layers (the code has
+  picked the best layer since its first commit). Only this layer reaches the partial bar, with 2/8 vs 0/8 and
+  overlapping Wilson CIs; the other five layers fall short (per-layer values are in the entry's data file, field
+  `swap`). The same holds for the NNLS variant. The paper's own coordinate swap (pseudoinverse coordinates c = V⁺h,
   audit re-analysis) makes the other country's answer the top prediction for {{pinv_top1|pct}} of prompts at α = 1
-  ({{pinv2_top1|pct}} at α = 2; random vector {{pinv_random_top1|pct}}), at or above the paper's 76/192 (40%) top-1.
+  ({{pinv2_top1|pct}} at α = 2; random vector {{pinv_random_top1|pct}}). This is not comparable with the paper's
+  76/192 (40%) top-1, which measures generalisation across functions (16 function templates × 12 swap pairs) in
+  Claude; ours is 8 single-template country prompts at the best of 6 layers.
 - Layer indexing (fixed by the independent audit, 2026-11-29): the lens matrix for layer ℓ is fitted on the output of
-  block ℓ; an earlier version applied it one block early, which weakened every J-lens readout and swap.
+  block ℓ; an earlier version applied it one block early. The fix improved the swaps (projection swap 1/8 → 2/8 top-5,
+  NNLS swap 1/8 → 2/8) but shrank the J-lens's rank advantage: the intermediates' median best rank went from 4 vs 9
+  to {{inter_median_rank_j}} vs {{inter_median_rank_logit}}, and the confirmatory test from J-lens better on 16 vs 6
+  prompts (p = 0.0525) to {{confirm_wins_j|int}} vs {{confirm_wins_logit|int}} (p = {{confirm_sign_p}}).
 
 ## Limitations
 

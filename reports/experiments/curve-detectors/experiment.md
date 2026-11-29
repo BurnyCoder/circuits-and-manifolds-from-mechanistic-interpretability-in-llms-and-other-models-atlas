@@ -12,11 +12,15 @@ orientation, prefer curves over straight lines, and together cover all orientati
 
 ## Setup
 
-- **Model:** original Lucid InceptionV1 weights via Lucent (Apache-2.0), preprocessing x·255 − 117.
-- **Stimuli:** 224×224 black 4-px arcs on white (about 120 px of arc, at most ±70°), radius r ∈ {15, 30, 60, 110} px,
+- **Model:** original Lucid InceptionV1 weights via Lucent 0.1.8 (Apache-2.0), preprocessing x·255 − 117. Lucent's
+  local response normalisation uses size 9, α = 1e-4, k = 1, while Lucid's protobuf has size 10, α = 1e-3, k = 2
+  (Lucent PR #51, not merged). Re-running the three metrics with the PR's values during the second audit left every
+  verdict unchanged.
+- **Stimuli:** 224×224 black 4-px arcs on white, half-span min(70°, 60/r rad), i.e. about 37, 73, 120 and 120 px of arc
+  for radius r ∈ {15, 30, 60, 110} px,
   bulge direction θ every 5° (72 orientations), arc midpoint at the image centre; 120-px straight lines through the
   centre at the same orientations (the r → ∞ limit).
-- **Response:** activation at the centre of the 28×28 mixed3b map.
+- **Response:** maximum activation over the central 3×3 positions of the 28×28 mixed3b map.
 - **Orientation selectivity:** 1 − circular variance of the rectified tuning curve over θ at each neuron's best radius
   (1 = responds to one orientation only).
 - **Tiling:** largest angular gap between the ten neurons' preferred orientations.
@@ -44,7 +48,11 @@ any straight line, and their preferred orientations leave no gap larger than the
 in the paper's radial tuning curves. The review (m2) noted that random neurons that never respond get selectivity 0 by
 definition, which would flatter the comparison. Restricted to responsive control neurons (`n_controls_resp` of 20), the
 control median barely moves (`sel_control_resp_median`), and the curve − control difference has a 95% bootstrap CI of
-`sel_diff_lo`–`sel_diff_hi` (neurons resampled within each group), far above the 0.2 criterion. This replicates the synthetic-stimulus part of the Distill article; the dataset-example
+`sel_diff_lo`–`sel_diff_hi` (neurons resampled within each group), far above the 0.2 criterion. The selectivity uses
+the first circular harmonic (360°-periodic), which suits a curve's bulge direction but scores a 180°-periodic,
+line-like control neuron near 0. Scored with the better of the 360° and 180° harmonics, the control median is still low
+(`sel_control_best_harmonic_median`; second audit). Cammarata et al. report tuning curves, not a selectivity index, so
+the index is ours. This replicates the synthetic-stimulus part of the Distill article; the dataset-example
 and circuit (weights from mixed3a) analyses are not recomputed here.
 
 ## Limitations

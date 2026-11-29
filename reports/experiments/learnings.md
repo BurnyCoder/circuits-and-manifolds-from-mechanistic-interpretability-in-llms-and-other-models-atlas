@@ -110,7 +110,9 @@ The full audit is in [`../reviews/methods-review.md`](../reviews/methods-review.
 - **Smoke tests leak outcomes.** A smoke test that prints the verdict metric is a peek. Smoke tests should check
   shapes, timing and degenerate values, not log the number the criterion is about.
 - **Check that a control is actually random.** `HookedTransformer(model.cfg)` on a pretrained config builds an
-  all-zero network because TransformerLens sets `init_weights=False` for pretrained configs. The saved data showed it
+  uninitialised network: TransformerLens sets `init_weights=False` for pretrained configs, so the parameters are raw
+  `torch.empty` memory, which behaved as all-zero here (second audit: "all-zero" is what we observed, not a guarantee).
+  The saved data showed it
   (the Othello "random-init" probe equalled the shuffled-label probe at every layer, and induction scores sat at the
   uniform-attention value), but we read it as a finding. Properly initialised, the Othello control rises from 54% to
   72%; the verdicts survive.
@@ -174,8 +176,10 @@ Full findings and evidence: [`../reviews/independent-audit-2026-11-28.md`](../re
 
 - **One operator-precedence slip can invert a verdict.** `-np.log(bc).min()` is `-(np.log(bc).min())`: the distance to the
   *farthest* point of the behaviour manifold, not the nearest. The manifold-steering E_BC verdicts rested on it for two
-  review rounds. A three-line unit test with a point on the manifold would have caught it. Every hand-written distance or
-  metric now gets one.
+  review rounds. A three-line unit test with a point on the manifold would have caught it. The E_BC distance now has
+  one. (Second audit: many hand-written metrics still have none, e.g. the J-lens readout indexing, the copy-suppression
+  OV ranking, the colour hue measure, the world-model isometry, curve selectivity, greater-than PD, the emotions slopes
+  and the neuron-basis quadrants. The second audit added tests for the verdict-logic fixes and the wrap ratio.)
 - **Check which activation a borrowed tool was fitted on.** The pre-fitted J-lens maps the output of block ℓ, which is
   Hugging Face `hidden_states[ℓ + 1]`; the code applied it one block early. Off-by-one conventions between libraries
   (TransformerLens hooks, HF hidden states, a paper's "layer ℓ") need an explicit check against the tool's source.
@@ -202,3 +206,35 @@ Full findings and evidence: [`../reviews/independent-audit-2026-11-28.md`](../re
   the result files (counts, verdict words, stale runtimes, a dropped prompt template still quoted in two visualizations).
 - **Headlines must carry their re-tests.** A bare first-row verdict showed ✅ where the confirmatory re-test of the same
   claim was partial or failed; tables now show both.
+
+## Lessons from the second independent audit (2026-11-29)
+
+- **A test must be able to fail in the direction the claim is about.** The calendar cyclic-order score gives 1.0 to any
+  monotone angular order, so an ordered arc passes as a "circle". Before running, ask what the statistic would say for
+  the nearest alternative (here: an ordered, non-cyclic code), and simulate it.
+- **Read a metric's definition, not its name.** "Li et al.'s error count" was implemented as half of it (false positives
+  only). A constant factor is invisible in a ratio criterion but doubles every comparison with the paper.
+- **Library defaults change results silently.** Three defaults mattered:
+  - TransformerLens `to_tokens` truncates to the context length;
+  - TransformerLens pretrained configs set `init_weights=False`;
+  - the paper's `get_effective_embedding` defaults to no layer-0 attention, while one of its scripts uses attention.
+
+  Check the default and the call site.
+- **Encode verdict logic as small tested functions.** Three rows had drifted from their pre-stated wording: "some layer"
+  checked at one layer; a partial branch wider than the text; a partial that was never pre-stated. Two lines of code per
+  rule plus a planted-case test catch this.
+- **Treat float-precision differences as ties.** A post-hoc verdict had rested on R² 1.0 vs 0.999998.
+- **A control that never changes the outcome is not a control.** The Othello random direction and the calendar random
+  plane left every prediction unchanged. A disruption baseline (how often the answer moves to some other value) says
+  more.
+- **Compare like with like.** Our "top 1% of cells" (~880,000 per sequence) was compared with Goodfire's top 100, and
+  our output-probability AUC with the paper's geometric-classifier AUC.
+- **Clustered prompts.** CIs over 320 prompts from 8 templates, or 1,164 prompts from 97 years × 12 nouns, are
+  conditional on those clusters. Report the clustered interval next to them.
+- **Do not inherit an audit's conclusions.** Several notes from the first audit were themselves imprecise or wrong:
+  - "criterion near its ceiling" (it was unattainable);
+  - "the paper sets low frequencies aside" (it is cautious of them);
+  - "periods longer than the range of a+b" (they are shorter);
+  - "the distinct-3 half could not fail" (it can).
+
+  Re-derive from code, results and sources.

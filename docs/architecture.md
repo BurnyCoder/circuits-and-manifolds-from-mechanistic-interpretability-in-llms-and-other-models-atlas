@@ -63,10 +63,12 @@ flowchart LR
   - `models.py`: cached TransformerLens loaders.
   - `log.py`: timestamped logging to `logs/`.
 - **`src/atlas/report.py`**: rewrites every results table between `<!-- table:NAME -->` markers in README.md,
-  `reports/experiments/**` and the independent audit report from `results/*/replication.json`. No result number is
-  typed by hand.
-- **`src/atlas/verdict_diff.py`**: lists every row whose verdict, post-hoc status or measured value changed since a git
-  revision (default: the commit before the independent audit); `report.py` writes it into the audit report.
+  `reports/experiments/**` and the independent audit reports from `results/*/replication.json`. No result number in a
+  table is typed by hand. The scoreboard also states how many counted rows re-test the same claim (distinct claims).
+- **`src/atlas/verdict_diff.py`**: lists every row whose verdict, post-hoc status or measured value changed between two
+  git revisions. `report.py` keeps one entry per audit (`AUDITS`: report file, base revision, end revision). A finished
+  audit's tables are read at its end revision (its merge commit), so later reruns cannot rewrite its record, while the
+  open audit compares its base with the working tree.
 
 ## Website
 

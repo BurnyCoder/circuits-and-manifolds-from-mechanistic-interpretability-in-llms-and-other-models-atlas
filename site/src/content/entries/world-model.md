@@ -52,16 +52,18 @@ the two ends passes through "voids" where decoded frames are garbled or the car 
 A conv encoder maps each frame to a 64-D LayerNorm latent, a GRU combines it with the action, and a decoder predicts the
 next frame as a residual. The manifold is a smoothing spline through position-binned means of the latents. Isometry:
 correlation between distances along the path and true position differences over 50 anchors (the paper's metric differs:
-it correlates arc lengths on the activation manifold with arc lengths on the behaviour manifold, r = 0.996 over 1,225
-anchor pairs, vs r = 0.06 for activation-space chords).
+it correlates arc lengths on the activation manifold with arc lengths on the behaviour manifold, measured with the
+Hellinger distance, r = 0.996 over 1,225 anchor pairs, vs r = 0.06 for activation-space chords; Wurgaft et al. App. C.3).
+We correlate with distance in car position instead.
 
 **What we measured** ({{n_frames}} frames from 100 rollouts):
 
 - Linear probes read position with $R^2$ = {{r2_position}} and velocity with {{r2_velocity}} (untrained encoder: position
-  {{r2_position_untrained}}). The paper reports velocity $R^2$ ≈ 0.90 from its single-frame latent (App. B.1),
-  presumably because under its policies velocity is predictable from position; why ours is so much lower is not
-  known. The recurrent (GRU) state carries velocity after training ({{r2_velocity_gru}} vs
-  {{r2_velocity_gru_untrained}} untrained).
+  {{r2_position_untrained}}). The paper reports velocity $R^2$ ≈ 0.90 from its single-frame latent (App. B.1); why
+  ours is so much lower is unexplained. Velocity being predictable from position does not explain it: our latent
+  decodes position almost perfectly yet velocity hardly at all, and the car passes each position in both directions.
+  The recurrent (GRU) state carries velocity after training ({{r2_velocity_gru}} vs {{r2_velocity_gru_untrained}}
+  untrained).
 - Distances along the spline track position differences with r = {{r_arc}} (95% CI over rollouts {{r_arc_lo}}–{{r_arc_hi}});
   straight-chord distances give r = {{r_chord}}.
 - Control added after the methods review: the same analysis on the **untrained** encoder gives r = {{r_arc_untrained}}

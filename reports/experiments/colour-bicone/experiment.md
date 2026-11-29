@@ -33,17 +33,24 @@ lines the three axes up with lightness, hue and saturation, the HSL bicone of th
 (diffusers `AutoencoderKL.from_config`, weights checked non-constant) scores far lower on the weakest bicone
 correlation (`rand_min_r` vs `min_r`), so the trained VAE has the structure and an untrained one does not. The reported
 linear-RGB baseline (PCA of the colour values themselves) aligns lightness and chroma almost perfectly (`rgb_r_light`,
-`rgb_r_sat`). Its low circular hue correlation (`rgb_r_hue`) was an artefact of the Jammalamadaka coefficient, which is
-unstable when hue is spread evenly around the circle: the independent audit (2026-11-29) re-ran the RGB baseline with
-other seeds (0.98–0.997) and with a rotation- and reflection-invariant measure (`rgb_r_hue_inv`, about 1.0), and PC1 of
-RGB is the grey axis. The HSL bicone is therefore the geometry of RGB itself, and "the subspace is HSL-like" says that
-the trained VAE maps solid colours close to affinely from RGB. (An earlier version of this report said the RGB hue
+`rgb_r_sat`). Its low circular hue correlation (`rgb_r_hue`), and with it the low reported `rgb_min_r` (0.40), was an
+artefact of the Jammalamadaka coefficient, which is unstable when hue is spread evenly around the circle: the
+independent audit (2026-11-29) re-ran the RGB baseline with other seeds (0.98–0.997) and with a rotation- and
+reflection-invariant measure (`rgb_r_hue_inv`, about 1.00), and PC1 of RGB is the grey axis. Over 8 colour samples
+drawn like the main one, the RGB baseline's min_r ranges from `rgb_min_r_8samples_lo` to `rgb_min_r_8samples_hi`, and
+it is about 0.99 in 7 of the 8. PCA of raw RGB therefore already has the HSL bicone: the
+bicone is the geometry of RGB itself. "The subspace is HSL-like" is consistent with the trained VAE mapping solid
+colours close to affinely from RGB, but that is inferred, not measured: the VAE's top 3 PCs hold 96.14% of the variance
+(`var3`; the paper reports essentially 100%), whereas PCA of RGB holds exactly 100%, so about 3.9% of the latent
+variance lies outside any affine image of RGB. (An earlier version of this report said the RGB hue
 angle breaks down at 400 colours and the VAE does more than copy RGB; both statements were wrong.)
 
 ## Limitations
 
 - Solid colours are the easiest case; textures and lighting are not tested.
-- The weights are an ungated copy of the FLUX.1 VAE (same configuration), not the gated official repository.
+- The weights come from the ungated copy `diffusers/FLUX.1-vae`; its weights file is byte-identical to the VAE in the
+  gated official repositories `black-forest-labs/FLUX.1-dev` (the paper's VAE) and `black-forest-labs/FLUX.1-schnell`
+  (same git blob 3557b83a…, 167,666,902 bytes).
 - One random initialisation of the control VAE.
 
 ## All summary values

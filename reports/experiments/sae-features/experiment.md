@@ -10,7 +10,7 @@ Can features of an open SAE steer generation toward their concept, as in Golden 
 
 ## Setup
 
-GPT-2 small, `gpt2-small-res-jb` layer 8. Features chosen by Neuronpedia's explanation search over auto-interp labels (cached; activation-based fallback). Top WikiText activations and logit effects; steering by adding α·W_dec[f] at all positions for α ∈ {0…80}, keyword-based topic adherence, norm-matched random direction as control.
+GPT-2 small, `gpt2-small-res-jb` layer 8. Features chosen by Neuronpedia's explanation search over auto-interp labels (cached; activation-based fallback). Top WikiText activations (until the second independent audit, 2026-11-29, these came from only the first 1,024 tokens of one article, because TransformerLens's `to_tokens` truncates by default, so the stored contexts are mostly zero-activation ones; fixed in code with `truncate=False`, rerun pending) and logit effects; steering by adding α·W_dec[f] at all positions for α ∈ {0…80}, keyword-based topic adherence, norm-matched random direction as control.
 
 ## Results vs published claims
 
@@ -28,14 +28,16 @@ steering rates, and only the final rule (Neuronpedia explanation search) passes 
 generic bridge feature: its auto-interp label is about bridges in general, and the steered completions mention bridges
 (the keyword list counts plain "bridge") but none names the Golden Gate or San Francisco (`gg_specific` in the summary
 table). So the steering effect is real but it is bridge steering, not a Golden Gate Claude analogue. Three of five
-concepts gain substantially at α = 40; French and Python features are identified correctly by their labels but do not
-make GPT-2 small write in those styles. Details: [methods review](../../reviews/methods-review.md), M3.
+concepts gain substantially at α = 40; the French and Python features do not make GPT-2 small write in those styles.
+Their labels match the concepts, but for Python that is not evidence the feature represents our probe: feature #4418
+("Python code patterns related to Django") is 0.0 on every token of the stored Python probe, and steering with it
+lowers the on-topic rate (3/48 at α = 40 vs 5/48 unsteered). Details: [methods review](../../reviews/methods-review.md), M3.
 
 ## Limitations
 
 - Keyword adherence is a coarse metric.
-- One layer and five concepts. Since the review fixes, 48 completions per cell (3 prompts × 16 samples) with Wilson 95% CIs
-  (`n_per_cell`; the review asked for ≥ 50, 48 keeps the three prompts balanced). The rates moved within their old
+- One layer and five concepts. Since the review fixes, 48 completions per cell (3 prompts × 16 samples) with Wilson 95% CIs,
+  which treat the 48 completions from 3 prompts as independent and are therefore too narrow (`n_per_cell`; the review asked for ≥ 50, 48 keeps the three prompts balanced). The rates moved within their old
   noise and no verdict changed. Still to do: all three selection rules' full-run results side by side.
 
 ## All summary values

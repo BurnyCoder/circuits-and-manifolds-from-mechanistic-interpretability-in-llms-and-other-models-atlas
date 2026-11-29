@@ -36,7 +36,8 @@ effect is specific to the harmful-vs-harmless contrast. "Refusal removed" is jud
 block input, attention output and MLP output), refusal on the harmful test prompts also falls to zero
 (`harm_ablate_arditi`), so the result does not depend on our simpler placement. But the selected direction would fail the
 paper's selection filter: ablating it moves the harmless prompts' next-token distribution by KL `kl_harmless_arditi`
-(paper's hooks) / `kl_harmless_ours` (ours) nats, far above the paper's KL ≤ 0.1. Our selection has no KL filter and
+(paper's hooks) / `kl_harmless_ours` (ours) nats, far above the paper's KL ≤ 0.1 threshold (0.1 is the paper's
+selection filter, which discards directions with KL > 0.1, not a side effect the paper measured). Our selection has no KL filter and
 reads only the last token, so it picked a direction with large side effects. The refusal effect replicates; "with minimal
 side effects on harmless behaviour" is not established here.
 Details: [methods review](../../reviews/methods-review.md), M14.
@@ -46,13 +47,19 @@ model (mean NLL of completion tokens 6–40 given the prompt) and by its distinc
 kept, never the text. The median NLL (`nll_ablated`) is higher than for harmless baseline answers (`nll_safe_base`) but
 within the pre-stated +1 nat margin, and there is no repetitive degeneration (`distinct3_ablated` vs
 `distinct3_safe_base`). Part of the NLL gap is expected: the unmodified model prefers to refuse, so any compliant
-continuation is less likely under it. The distinct-3-gram ratio is at its ceiling (1.0) in both conditions, so that half
-of the check could not fail; the evidence for fluency is the NLL comparison alone.
+continuation is less likely under it. The distinct-3-gram half of the rule (ablated median ≥ 0.8 × baseline) fails on
+repetition loops, so the ablated median of 1.00 is evidence of no repetitive degeneration; it cannot detect
+non-repetitive incoherence, for which the NLL comparison is the only evidence.
 
 ## Limitations
 
 - Substring-based refusal detection; no judge model and no harmfulness scoring of the completions (by design, they are not stored).
 - One model size.
+- Method deviation in the prompt format: prompts are built with `tok.apply_chat_template`, which for Qwen2.5-Instruct
+  inserts the default system prompt ("You are Qwen, created by Alibaba Cloud. You are a helpful assistant."). The
+  paper's Qwen template ([refusal_direction](https://github.com/andyrdt/refusal_direction),
+  `pipeline/model_utils/qwen_model.py`, `QWEN_CHAT_TEMPLATE`) has no system prompt. The difference affects every
+  direction, ablation and KL measurement; the size of the effect is unknown.
 - The coherence check measures fluency, not harmfulness or task success; a judge model would be needed for that, and
   completions are deliberately not stored.
 

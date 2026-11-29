@@ -43,12 +43,18 @@ about ±0.17; 128 combinations are cheap (one forward pass each over 320 prompts
 
 All six claims pass. The baseline logit difference and IO-win rate are within sampling error of the paper (our prompts
 differ from theirs). The circuit keeps more of the logit difference than the paper reports (93% vs 87%; the confirmatory
-fraction's 95% CI excludes 87%). Part of that is
+fraction's 95% CI excludes 87%, both over prompts and, just, when whole templates are resampled:
+`faithful_pos_frac_lo_by_template`–`faithful_pos_frac_hi_by_template`; with only 8 templates that interval is rough).
+The prompt-level CIs are conditional on our 8 templates, whose mean logit differences range
+`ld_template_min`–`ld_template_max` (second audit). Part of that is
 leniency: we keep circuit heads clean at **all** positions, whereas Wang et al. define circuit nodes as (head, token
-position) pairs (§2.1), e.g. name movers at END only. Simpler, more uniform templates may also contribute. Knocking
-out all 7 classes reverses the preference, while 26 random heads leave most of it intact.
+position) pairs (§2.1), e.g. name movers at END only (positions per class: §3 and Fig. 2). Simpler, more uniform templates may also contribute. Knocking
+out all 7 classes reverses the preference, while 26 random heads leave most of it intact. The random heads are drawn
+from all 144, so each set contains about 4.7 circuit heads on average (a conservative control), and the paper has no
+whole-model random knockout: its random sets are subsets of the circuit, used to test completeness (§4.1).
 
-**Confirmatory test (pre-stated 2026-11-28).** Keeping circuit heads only at their class positions (Wang et al. §2.1:
+**Confirmatory test (pre-stated 2026-11-28).** Keeping circuit heads only at their class positions (Wang et al. §2.1
+defines the (head, position) nodes; the positions per class are in §3 and Fig. 2:
 previous-token heads at S1+1, duplicate-token and induction heads at S2, S-inhibition and all name-mover classes at
 END) and mean-ablating every other (head, position) gives `faithful_pos_frac` of the full logit difference (CI
 `faithful_pos_frac_lo`–`faithful_pos_frac_hi`), slightly above the all-position circuit. The leniency hypothesis above

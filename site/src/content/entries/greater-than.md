@@ -76,7 +76,8 @@ data (one century, 12 nouns vs centuries 11–17 and 120 nouns; not tested).
 
 **What we measured** ({{n_prompts}} prompts, {{n_years}} start years 1702–1798):
 
-- Clean PD = {{pd_clean|pct}}; with the start year replaced by 01 it is {{pd_corrupt|pct}}.
+- Clean PD = {{pd_clean|pct}} (95% CI {{pd_clean_lo_by_year|pct}}–{{pd_clean_hi_by_year|pct}} when whole start years are
+  resampled; the 12 nouns per year are not independent); with the start year replaced by 01 it is {{pd_corrupt|pct}}.
 - Patching only the seven circuit heads with their "01" activations gives PD {{pd_heads_patched|pct}}; patching only
   MLPs 8–11 gives {{pd_mlps_patched|pct}}; both together {{pd_all_patched|pct}}.
 - Patching seven *random* heads leaves a median PD of {{rand_pd_median|pct}}.

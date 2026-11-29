@@ -12,6 +12,15 @@ Can adding the activation difference of a contrast prompt pair steer GPT-2 XL's 
 
 GPT-2 XL in bfloat16; steering vectors from "I talk about weddings constantly" − "I do not …" (layer 20) and "Love" − "Hate" (layer 6), added to the first prompt positions with coefficients 0–8; 8 samples × 3 prompts per setting, the paper's sampling settings; norm-matched random-vector control; topic adherence by keyword, sentiment by a DistilBERT SST-2 classifier.
 
+The random control is norm-matched over the content positions only: the steering vector's BOS row is zero (both
+prompts of a pair start with BOS), and the control is zeroed there too. Before the second independent audit
+(2026-11-29), part of the control's norm sat on BOS (about half of it for the 2-position Love − Hate vector).
+
+Layer and coefficient sources: arXiv v1 Table 1 shows Love − Hate on "I hate you because" but gives no layer; layer 6
+comes from v1's remark that the Love vector is most effective at layer 6 (the "layer 6, c = 5" setting is from the
+authors' LessWrong post). The paper's weddings layer sweep (§4.1.3, Fig. 3) rises until layer 6 and then declines;
+the grid c ∈ [3, 20], l ∈ [6, 24] in its Reproducibility Statement is for the qualitative examples.
+
 ## Results vs published claims
 
 <!-- table:replication -->

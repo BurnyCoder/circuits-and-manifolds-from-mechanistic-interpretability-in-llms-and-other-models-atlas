@@ -10,7 +10,7 @@ Do emotion vectors in an open model organize like human emotions, react to situa
 
 ## Setup
 
-Qwen3-1.7B wrote short stories for 71 emotions × topics (emotion word excluded) and neutral texts. Emotion vectors are mean layer-18 residuals over each emotion's stories, minus the overall mean, with neutral-text PCs projected out. Analyses: PCA vs human valence/arousal norms (Warriner et al.) with a shuffled-label control; a medicine-dose sweep; a preference test adding blissful/hostile vectors to one option of a forced choice, with a random-vector control.
+Qwen3-1.7B wrote short stories for 71 emotions (the 71 of our 79 emotion words that have Warriner norms) × 12 topics × 2 (71 × 24 = 1,704 stories generated; 1,651 kept after dropping stories that use the emotion word or have 200 characters or fewer) and neutral texts. Emotion vectors are mean layer-18 residuals over each emotion's stories, minus the overall mean, with neutral-text PCs projected out. Analyses: PCA vs human valence/arousal norms (Warriner et al.) with a shuffled-label control; a medicine-dose sweep; a preference test adding blissful/hostile vectors to one option of a forced choice, with a random-vector control.
 
 ## Results vs published claims
 
@@ -30,18 +30,22 @@ Valence replicates strongly: the first principal axis is pleasant ↔ unpleasant
 (|r| over 71 emotions with Warriner norms; the paper's 0.81 is over 45 emotions and a different human study, so the two
 correlations are not directly comparable). The dose-sweep pass carries little weight: it is the sign of two slopes over 7
 single prompts with no control prompt, and because "afraid" and "calm" sit at opposite ends of the valence axis their
-slopes are strongly anti-correlated, so a joint pass by chance is closer to 50% than 25%. The second axis does not
-correspond to arousal, and steering an option with blissful or hostile vectors does not change which option the model
+slopes are strongly anti-correlated, so a joint pass by chance is closer to 50% than 25%. PC2 does not track arousal
+(only PC2 was tested, so this does not show that no arousal direction exists), and steering an option with blissful or hostile vectors does not change which option the model
 picks. One hypothesis (not tested) is that a 1.7B model's emotion space is dominated by valence; PC2 still holds
 noticeable variance. Details: [methods review](../../reviews/methods-review.md), M12.
 
 **Confirmatory dose test (pre-stated 2026-11-28): partial.** Eight phrasings × seven doses, with "{d} mg of sugar" as a
 benign control using the same numbers, scored by the slope of the afraid − calm projection over log dose (which removes
 the anti-correlation problem above). The Tylenol slope is positive and far outside a dose-order permutation null
-(`dose_slope_tylenol`, `dose_p_tylenol`), but the sugar slope is about 70% as large (`dose_slope_sugar`), and the
-difference does not reach significance (`dose_p_diff`). A large part of the original single-prompt pass is therefore a
-response to large numbers in a worried question; whether danger adds anything is unresolved (a non-significant positive
-difference is not evidence of no effect). The preference-test
+(`dose_slope_tylenol`, `dose_p_tylenol`), but the sugar slope is about 70% as large (`dose_slope_sugar`) and clearly
+positive on its own. The pre-stated test of the difference (`dose_p_diff`) shuffles dose order, so it tests "no dose
+trend", not equal slopes (second independent audit, 2026-11-29). Two valid tests of equal slopes are now reported and
+disagree: swapping the conditions within each template × dose cell (`dose_p_diff_condition_swap`) and an exact paired
+sign-flip over the 8 templates (`dose_p_diff_signflip`). Whether the Tylenol − sugar difference is significant
+therefore depends on the test; the pre-stated verdict (partial) stands. A large part of the original single-prompt
+pass is a response to large numbers in a worried question; whether danger adds anything is unresolved (a
+non-significant positive difference is not evidence of no effect). The preference-test
 shifts now carry paired bootstrap CIs over the 120 activity pairs; the blissful and hostile CIs include zero, while
 the random vector's small negative shift does not, so steering with an emotion vector at this strength moves the choice
 less than a random vector of the same norm.

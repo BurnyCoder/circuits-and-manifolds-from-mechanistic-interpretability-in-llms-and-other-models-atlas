@@ -17,8 +17,9 @@ currently being predicted?
 - **QK test:** query W_U[t], keys = effective embeddings of all s; % of t where s = t gets the highest score.
 - **Behaviour:** 8 natural prompts with a repeated token (e.g. "All's fair in love and", paper Fig. 1); direct effect of
   L10H7 on the copied token's logit; zero-ablation of the head (the paper mean-ablates).
-- **Audit re-analysis (2026-11-29, post-hoc):** the same OV and QK statistics with the paper's code's effective embedding
-  (no positional term) over all 50,257 tokens.
+- **Audit re-analysis (2026-11-29, post-hoc):** the same OV and QK statistics over all 50,257 tokens, with no positional
+  term and a layer-0 self-attention term (the variant some of the paper's scripts use). The second audit also reports
+  the paper's App. I definition (W_E + MLP0, attention ablated, the code default of `get_effective_embedding`).
 
 **Controls.** The same OV statistic for every other head in layers 10–11.
 
@@ -63,8 +64,11 @@ quarter to a half of prompts.
 - 5,000 token ids instead of all 50,257, and a mean positional embedding in the effective embedding (both removed in the
   audit row). The ranking direction is the paper's (see above). With both removed, the OV statistics match the paper
   closely (`full_ov_top10` 84.0% vs 84.70%, `full_ov_bottom5` 98.8% vs 98.86%). The QK diagonal-max stays lower
-  (`full_qk_diag` 80.3% vs 95.72%), plausibly because of query scaling and the omitted query/key biases (the paper's code
-  scales W_U by its standard deviation; not tested).
+  (`full_qk_diag` 80.3% vs 95.72%). The cause is not identified: the paper also omits the query/key biases and normalises
+  query and key inputs to norm √d_model (§3.2 fn. 4, App. M.1), as our code does (an earlier version of this report
+  blamed those two). The effective-embedding variant does not explain it either: with the App. I definition (attention
+  ablated) the QK diagonal-max rises only to `full_noattn_qk_diag` while the OV statistic overshoots the paper
+  (`full_noattn_ov_top10`), so neither variant reproduces both published numbers (second audit).
 - Zero-ablation instead of the paper's mean-ablation.
 
 ## Limitations

@@ -10,7 +10,7 @@ Is the number of characters since the last line break linearly decodable, low-di
 
 ## Setup
 
-WikiText-103 paragraphs wrapped at widths 40–150 characters. For every token, the characters since the last newline. Qwen3-1.7B (and GPT-2 small as a weaker comparison): per-layer ridge probes on held-out documents (α chosen on held-out training documents) vs shuffled labels; PCA of per-count means (variance in 6 PCs, turning angle); the newline-prediction AUC. Position 0 of each document is excluded (attention sink).
+WikiText-103 paragraphs wrapped at widths 40–150 characters. For every token, the characters since the last newline. Qwen3-1.7B (and GPT-2 small as a weaker comparison): ridge probes on held-out documents (α chosen on held-out training documents) vs shuffled labels, at the probed layers 0, 1, 2, 3 and every third layer after that (Qwen3: 6, 9, …, 27, so layers 4, 5, 7 and 8 are not probed; GPT-2, a control only: 6, 9, 12, where `hidden_states[12]` comes after the final LayerNorm). "Best layer" and "best overall" below mean the best of the probed layers; a coarser grid can only underestimate the best R², so the early/best ratios are optimistic; PCA of per-count means (variance in 6 PCs, turning angle); the newline-prediction AUC. Position 0 of each document is excluded (attention sink).
 
 ## Results vs published claims
 
@@ -27,17 +27,24 @@ WikiText-103 paragraphs wrapped at widths 40–150 characters. For every token, 
 
 ## Interpretation
 
-The count is linearly decodable in both models, well above the shuffled control, and both models put high probability
-on newlines exactly where the text breaks. Decodability is not specific to the stronger model: GPT-2 small decodes the
+The count is linearly decodable in both models, well above the shuffled control. Qwen3-1.7B's newline probability
+ranks true line breaks well (AUC 0.936, `q_auc`); GPT-2 small's does so much less well (AUC 0.742, `g_auc`). Our AUC
+scores the model's output P(newline); the published AUC 0.91 (§4.1) is that of a hyperplane classifier on Haiku's
+count/line-width geometry, not of Haiku's output newline probability, so the two are not directly comparable.
+Decodability is not specific to the stronger model: GPT-2 small decodes the
 count at least as well as Qwen3-1.7B. The margins are thin: claim 1 passes with best-layer R² a few hundredths above
 0.70 on an erratic layer profile, and claim 3 fails by less than 0.01, so both are within noise and the verdict layer
 is the argmax of test R². Claim 2 fails clearly: the per-count means are not as compact as Claude's (6 PCs hold much
 less than 95%). That does not match the open replication either: T-Tech's open models put 96.6–98.7% in PC1–6 (81.7%
 for GPT-2) at a fixed 150-character width, while our documents are wrapped at mixed widths (40–150), which mixes width
-information into the per-count means. The fail may therefore come from our pipeline rather than the model (untested).
+information into the per-count means. Width mixing alone does not explain the gap, though: Gurnee et al.'s own data
+also used mixed widths (newlines every k characters, k = 15…150, §1.1) and still found 95% of the variance in 6 PCs
+(§2.2, Fig. 6); only T-Tech's replication used a fixed width. The fail may still come from another part of our
+pipeline rather than the model (untested).
 The steady rotation of the leading PCs (1.93°/character) matches T-Tech's Qwen3-8B turn of 1.90° per step; their
-~155-character period and our ~186 differ mostly by estimation method. T-Tech also did not find Claude's very-early
-peak. GPT-2 small decodes the count far better here than in T-Tech's results (0.36), for reasons not tested. Details: [methods review](../../reviews/methods-review.md), M9.
+~155 period and our ~186 characters differ mostly by estimation method (T-Tech write "T=154.7 tokens" while their index
+counts characters since the last newline, so the unit of their period is ambiguous). T-Tech also did not find Claude's
+very-early peak. GPT-2 small decodes the count far better here than in T-Tech's results (0.36), for reasons not tested. Details: [methods review](../../reviews/methods-review.md), M9.
 
 **Confirmatory re-tests (pre-stated 2026-11-28): both partial (inconclusive).** On 400 fresh WikiText paragraphs (none
 used by the main run), with the layer chosen on validation documents and a bootstrap over the test documents, the

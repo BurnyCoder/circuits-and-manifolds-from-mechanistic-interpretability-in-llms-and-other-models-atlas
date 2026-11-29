@@ -54,8 +54,10 @@ training checkpoints and shuffled beliefs (Fig. 6); it has no random-init networ
 - The model's loss is {{final_loss}} nats against the Bayes-optimal {{optimal_loss}} (10-token context) and a
   uniform-guess {{uniform_loss}}.
 - Why the pre-stated test fails: with α = 0.85 the current token alone determines most of the belief, so any network
-  that preserves token identity already decodes it well (untrained {{rand_r2}}). The criterion (≥ 0.3 above the
-  untrained network) is near its ceiling, so the fail says the test was insensitive, not that beliefs are absent.
+  that preserves token identity already decodes it well (untrained {{rand_r2}}). Once the untrained control reached
+  that value, the criterion (≥ 0.3 above the untrained network) was unattainable: a pass needed $R^2$ ≥ 1.23 and a
+  partial (≥ 0.2 above) ≥ 1.13, both above the maximum $R^2$ of 1. The fail therefore says the test was insensitive,
+  not that beliefs are absent.
   Training cuts the readout MSE from {{rand_mse}} to {{final_mse}}; our MSE is still about 10× the paper's, which fits our
   shorter training (Adam, 30k × 512 sequences vs SGD for 10⁶ epochs) and a different estimand (sampled, probability-
   weighted sequences vs all input sequences).

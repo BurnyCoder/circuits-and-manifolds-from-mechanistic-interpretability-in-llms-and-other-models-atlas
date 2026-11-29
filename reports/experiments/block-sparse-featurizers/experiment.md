@@ -33,7 +33,10 @@ amendment rejected, and its 3-D spheres match the block size. **Audit re-analysi
 SAE applies a ReLU before top-k, while the paper's baseline is a signed absolute-TopK; with that baseline the SAE matches
 the BSF (`abs_topk_r2_median`, `abs_topk_sup` vs `bsf_r2_median`, `sup_bsf`), because four signed atoms span a sphere's
 3-D subspace. The toy passes (rows 1 and 4) therefore depended on the weaker baseline, and this toy cannot test the
-paper's claim. The InceptionV1 claim passes its pre-stated criterion,
+paper's claim. The audit row's "partial" in the table above rested on median R² 1.00 vs 0.999998 (`bsf_r2_median` vs
+`abs_topk_r2_median`), a float-precision difference. Since the second independent audit (2026-11-29), R² differences
+below 0.001 count as ties (`TIE` in the code), so with the rerun this post-hoc row reads fail: the BSF does not beat
+the absolute-TopK baseline on this toy. The InceptionV1 claim passes its pre-stated criterion,
 but that criterion cannot fail: the stimuli vary only in orientation and radius, so any smooth network's responses are
 periodic in orientation, and the shuffled-orientation null destroys that smoothness. The control added after the
 methods review confirms this: orientation harmonics explain almost as much of 10 random non-curve channels' responses
@@ -55,7 +58,12 @@ the 10-point margin, so the control row fails. Details: [methods review](../../r
 ## Limitations
 
 - The curve 'block' is a PCA stand-in, not a trained BSF on InceptionV1.
-- The toy concepts are exactly 3-D spheres matched to block size 4, which favours the BSF.
+- The toy concepts are exactly 3-D spheres matched to block size 4, which favours the BSF. The paper's toy mixes 128
+  factors, half of them 1-D, with manifold types circle, flat disk, sphere, torus, Möbius strip, Swiss roll and helix
+  (Fel et al. App. H).
+- Method deviations: our TopK reconstruction uses the 4 atoms with the largest mean |code| (the BSF the block with the
+  largest mean norm), while App. H matches the SAE by its best-fitting atoms and blocks by mask prediction. The paper's
+  InceptionV1 curve result uses a Grassmannian BSF block; our toy trains only the vanilla BSF.
 - The InceptionV1 stimuli vary only orientation and radius; with such stimuli a harmonic-share measure cannot separate
   learned from random features (see the confirmatory control).
 

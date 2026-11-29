@@ -29,8 +29,8 @@ The emotional reading is decodable from activations of unseen stories, but only 
 a few hundredths, only a third of layers reach it, and the layer is the argmax of test R². (The main run had no text
 baseline; the confirmatory run adds a bag-of-words ridge, below.) Behaviour and activation geometry agree only weakly: the RSA correlation
 (post-hoc, it replaced the centroid analysis after the smoke test) is above the story-shuffle null. It is not
-comparable with the paper's r = .92, which correlates 15 distances between six concept centroids (Pearson, UMAP
-manifolds of the 1,000 most activating sentences per concept); our prefix-level RSA is a much stronger requirement. Details: [methods review](../../reviews/methods-review.md), M9.
+comparable with the paper's r = .92, which correlates the distances between six concept centroids (6 concepts, hence
+15 distances; Pearson, UMAP and PCA manifolds of the 1,000 most activating sentences per concept); our prefix-level RSA is a much stronger requirement. Details: [methods review](../../reviews/methods-review.md), M9.
 
 **Confirmatory re-tests (pre-stated 2026-11-28).** 200 fresh SimpleStories (the next qualifying stories after the main
 run's 160), the layer chosen on validation stories, and a bootstrap over the 40 test stories.
@@ -43,10 +43,11 @@ run's 160), the layer chosen on validation stories, and a bootstrap over the 40 
 
 ## Limitations
 
-- Our random sample of the SimpleStories test split is mostly cheerful (about 8% melancholic or tragic, vs 40% in the
-  paper's style-stratified design), so ratings vary little for some emotions. This is a sampling choice, not a property
-  of the dataset.
-- The geometry test differs from the paper's (prefix-level Spearman RSA vs Pearson over 15 concept-centroid distances).
+- Our random sample of the SimpleStories test split is mostly cheerful (only a minority melancholic or tragic, vs 40%
+  in the paper's style-stratified design), so ratings vary little for some emotions. This is a sampling choice, not a
+  property of the dataset.
+- The geometry test differs from the paper's (prefix-level Spearman RSA vs Pearson over concept-centroid distances: 6
+  concepts, hence 15 distances).
 - Prompts differ from the paper's App. B; no isotonic calibration of ratings (paper App. H).
 - Expected digit ratings from a 1.5B model are a noisy behavioural readout.
 - The original rows keep their argmax-of-test-R² layer; the confirmatory rows use fresh stories and validation layers.

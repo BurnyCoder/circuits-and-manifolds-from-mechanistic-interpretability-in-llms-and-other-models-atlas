@@ -7,7 +7,7 @@ models: [Qwen3-1.7B]
 fidelity: recomputed
 evidence: causal
 order: 300
-summary: Goodfire report that each token of a large MoE model needs only ~8% of its routed MLP neurons (with the shared expert kept), and that the most important ones are "gate-open". In dense Qwen3-1.7B zeroing 92% costs much more; at their matched overall sparsity the cost is smaller, and the gate-open share matches theirs for comparably large cell sets.
+summary: Goodfire report that each token of a large MoE model needs only ~8% of its routed MLP neurons (with the shared expert kept), and that the most important ones are "gate-open". In dense Qwen3-1.7B zeroing 92% costs much more; at their matched overall sparsity the cost is smaller. Our pre-stated gate-open test used a cell set about 110× larger than their largest, so it is not comparable with theirs.
 viz: neuron-basis
 data: neuron-basis.json
 locations:
@@ -70,8 +70,9 @@ neurons, which makes describing what they do feasible. We repeat this on an open
 
 A SwiGLU MLP computes $a = \text{SiLU}(w_g^\top x)\,(w_u^\top x)$ for every neuron and writes $\sum_n a_n W_{\text{down}}[:, n]$.
 Goodfire rank the router-weighted $|a|$ per token across the routed neurons of each layer of Qwen3.6-35B-A3B and keep the top 320 of 4,096
-(92.2% of routed cells zeroed; the 512-neuron shared expert is left untouched, so 832 of 4,608 active neurons per token
-are kept, 81.9% zeroed overall): web-text loss 1.886 → 1.940 (KL 0.140), while keeping a random 64 of 512 per expert
+(92.2% of routed cells zeroed; their text says "we leave the shared expert neurons unchanged", and with 512 neurons
+per expert, a figure we derive from 20,480 shared neurons ÷ 40 layers, 832 of 4,608 active neurons per token are kept,
+81.9% zeroed overall): web-text loss 1.886 → 1.940 (KL 0.140), while keeping a random 64 of 512 per expert
 gives 4.214. They
 also split activations by the signs of gate and up (Q1 g>0,u>0; Q2 g>0,u<0; Q3 g<0,u<0; Q4 g<0,u>0): 71–72% of activations
 are gate-closed (Q3/Q4), yet the top-100 most important cells (by RelP) are mostly gate-open (Q1/Q2); the
@@ -80,15 +81,21 @@ gate-open share falls for larger cell sets (≈ 52–57% for the top 8,000).
 **What we measured** (Qwen3-1.7B, 28 layers × 6,144 neurons, {{n_tokens}} WikiText-103 tokens):
 
 - Keeping the top 480 neurons per token per layer (92.2% zeroed) changes the loss from {{base_loss}} to {{k480_loss}}
-  ({{k480_rel|pct}} relative; 95% CI over sequences {{k480_rel_lo|pct}}–{{k480_rel_hi|pct}}), KL {{k480_kl}} nats. Keeping a random 480 instead gives {{random480_loss}}; zeroing only
+  ({{k480_rel|pct}} relative; 95% CI {{k480_rel_lo|pct}}–{{k480_rel_hi|pct}} from resampling the 48 contiguous
+  512-token chunks, which can span or share articles, so it is not a CI over documents), KL {{k480_kl}} nats. Keeping a random 480 instead gives {{random480_loss}}; zeroing only
   the top 480 gives {{drop480_loss}}.
 - Mean-ablating the central P25–P75 band of every neuron gives {{band_loss}} (KL {{band_kl}}).
-- Audit re-analysis at Goodfire's overall sparsity (keep {{k_match}} of 6,144, 81.9% zeroed): loss
-  {{kmatch_rel|pct}} relative, KL {{kmatch_kl}}; a random {{k_match}} gives {{random_kmatch_rel|pct}} (post-hoc row).
+- Audit re-analysis at Goodfire's overall sparsity (keep {{k_match}} of 6,144, 81.9% zeroed; k = 1,110 because
+  832/4,608 × 6,144 = 1,109.3): loss {{kmatch_rel|pct}} relative, KL {{kmatch_kl}}; a random {{k_match}} gives
+  {{random_kmatch_rel|pct}} (post-hoc row).
 - {{gate_closed_frac|pct}} of all activations are gate-closed, and {{top_attr_gate_open|pct}} of the top-1% cells by
-  gradient × activation (about 8,800 cells per sequence) are gate-open. That fails our pre-stated ≥ 80% bar, which was
-  written against Goodfire's top-100 numbers; their own share for a similarly large set (top 8,000) is about 52–57%, so
-  the comparison does not show a weaker pattern.
+  gradient × activation are gate-open. That fails our pre-stated ≥ 80% bar, which was written against Goodfire's
+  top-100 numbers. The top 1% of 28 × 512 × 6,144 = 88,080,384 cells is {{n_cells_top1pct|int}} cells per sequence,
+  about 110× Goodfire's largest top-N set (Top 8,000), so the pre-stated test is not comparable with theirs.
+  Goodfire's gate-open share falls with set size: 87–99% for Top-100, 80–87% for Top-800, 52–57% for Top-8,000 and
+  26–28% for all routed cells. At their set sizes ours is {{top100_gate_open|pct}} (Top-100), {{top800_gate_open|pct}}
+  (Top-800) and {{top8000_gate_open|pct}} (Top-8,000), reported after the second independent audit (2026-11-29) and not
+  a verdict input.
 
 ## Limitations
 

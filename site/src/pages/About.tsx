@@ -29,13 +29,13 @@ export default function About() {
         Recomputed entries are produced by <code>uv run python -m atlas.run</code>, which writes one JSON file per entry.
         Key numbers in the entry pages are filled in from those files through templates. Some explanatory prose still
         quotes values by hand, and the independent audit (reports/reviews/independent-audit-2026-11-28.md) checked those
-        against the result files. Every entry shows the published value next to ours with a pass criterion. Most criteria
+        against the result files, and a second independent audit (reports/reviews/independent-audit-2-2026-11-29.md) re-checked them. Every recomputed or open-replication entry shows the published value next to ours with a pass criterion. Most criteria
         were written before the run; rows whose analysis was chosen after results were seen are marked post-hoc and not
         counted.
       </p>
       <h2>Quotes, figures and licenses</h2>
       <p>
-        Verbatim quotes are limited to one short excerpt (under 15 words) per entry, with attribution. All other text is
+        Verbatim quotes are limited to one short excerpt (15 words or fewer) per entry, with attribution. All other text is
         our own paraphrase with links to the source section. Figures are redrawn from our own data or from published
         numbers; we do not copy figures from papers or sites whose license does not allow it.
       </p>

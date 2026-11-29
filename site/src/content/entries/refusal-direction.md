@@ -62,7 +62,7 @@ refusal judged by the paper's substring list):
   could hardly fail.) Wilson 95% CIs are in the verdict table.
 - Is the "compliance" fluent text, or did the ablation just break the model? A pre-stated check (2026-11-28) scores the
   ablated completions with the *unmodified* model, without storing any text: median {{nll_ablated}} nats per token
-  (tokens 6–40) against {{nll_safe_base}} for ordinary answers to harmless prompts, and no repetition (distinct
+  (tokens 6–40) against {{nll_safe_base}} for ordinary answers to harmless prompts, and no repetition loops (distinct
   3-grams {{distinct3_ablated}} vs {{distinct3_safe_base}}). That is within the pre-stated +1 nat margin. The higher
   value is expected because the unmodified model would have refused, so a compliant answer is unlikely under it.
 
@@ -77,8 +77,14 @@ refusal judged by the paper's substring list):
   post-instruction position), no KL ≤ 0.1 filter, and a refusal score over four first tokens (the paper uses "I" and
   "As" for Qwen). The missing filter matters: our selected direction shifts harmless prompts' next-token distribution
   by KL {{kl_harmless_ours}} nats when ablated ({{kl_harmless_arditi}} with the paper's hooks), far above the paper's
-  0.1, so the paper would have chosen a different, gentler direction. Refusal still disappears, but with larger side
-  effects on ordinary prompts than the paper reports.
-- The distinct-3-gram half of the fluency check is at its ceiling for both conditions, so only the NLL comparison is
-  informative.
+  selection threshold of 0.1 (the paper discards directions with KL > 0.1; 0.1 is a filter, not a side effect the
+  paper measured), so the paper would have chosen a different, gentler direction. Refusal still disappears, but with
+  larger side effects on ordinary prompts than the paper's filter allows.
+- Prompt format differs from the paper's: we build prompts with `apply_chat_template`, which for Qwen2.5-Instruct
+  inserts the default system prompt ("You are Qwen, created by Alibaba Cloud. You are a helpful assistant."). The
+  paper's Qwen template (`QWEN_CHAT_TEMPLATE` in `pipeline/model_utils/qwen_model.py` of its code) has no system
+  prompt. This affects every direction, ablation and KL measurement here; the size of the effect is unknown.
+- The distinct-3-gram half of the fluency check (ablated median ≥ 0.8 × baseline) fails on repetition loops, so the
+  ablated median of {{distinct3_ablated}} rules out repetitive degeneration. It cannot detect non-repetitive
+  incoherence; only the NLL comparison speaks to that.
 - Completions to harmful prompts are deliberately not stored or shown.

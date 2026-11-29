@@ -38,7 +38,8 @@ same 48 instances and steps.
   R²(3) and R²(25) by `peak_delta` with a two-level bootstrap CI (`peak_delta_lo`–`peak_delta_hi`) above zero. The
   held-out curve (`r2_held_by_k`) rises from k = 3 to k = 6 and declines slowly to k = 25, so the review's worry (a flat
   curve within single-seed noise) does not hold once seeds are averaged: the optimum is shallow but reproducible, one
-  grid step above the paper's peak (k = 4, Fig. 4A).
+  grid step above the paper's peak (k = 4, Fig. 4A; the paper sweeps k ∈ {3, 4, 6, 8, 10, 14, 16, 20, 25}, and 4 is
+  the data's L0).
 - *Shattering → dilution: fail.* Dilution rises almost from none to all instances on held-out seeds (`dil_rise_held`,
   CI `dil_rise_lo`–`dil_rise_hi`), but shattering stays at zero at k = 3 (`shat_drop_held`). At small k our labels put
   nearly every instance in "capture" (few atoms per manifold, `capture_max`), not in many local atoms, even though
@@ -49,8 +50,12 @@ same 48 instances and steps.
 ## Limitations
 
 - The regime label (support × spread thresholds) is ours; the paper classifies regimes by Ising-coupling cohesion.
-- Training budget below the paper's (3,000 vs ≈ 19.5k steps; no dead-neuron reanimation; k = 16 omitted; 24k vs 1 M
-  evaluation samples).
+- Training budget below the paper's (3,000 vs ≈ 19.5k steps; no dead-neuron reanimation; k = 16 omitted from the
+  paper's grid k ∈ {3, 4, 6, 8, 10, 14, 16, 20, 25}; 24k vs 1 M evaluation samples).
+- Restricted-R² atom selection removes each chosen atom's projection one at a time from uncentred data (the paper's
+  App. E wording). Goodfire's released code ([goodfire-ai/sae-manifold](https://github.com/goodfire-ai/sae-manifold),
+  `subspace_capture.find_support_greedy`) centres the data and projects off the span of all chosen atoms; for
+  non-orthogonal atoms the selection can differ (unlikely to change the verdict).
 - The confirmatory bootstrap is crossed over seeds and the shared instances (pigeonhole bootstrap, [Owen 2007](https://doi.org/10.1214/07-AOAS122)), not nested
   as the pre-registration's wording suggests; for a crossed design this is the appropriate resampling.
 - The original rows use one SAE seed per k; the confirmatory rows use six. No Ising-coupling recovery.

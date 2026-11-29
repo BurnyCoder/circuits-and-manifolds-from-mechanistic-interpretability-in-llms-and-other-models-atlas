@@ -70,13 +70,19 @@ tracks these coordinates through the diffusion process and edits colors in the l
   {{rand_min_r}} on the weakest of the three correlations ({{rand_r_light}} / {{rand_r_hue}} / {{rand_r_sat}}), against
   {{min_r}} for the trained VAE, so the trained VAE has this structure and an untrained one does not (pass). But PCA of
   the raw RGB values, reported without a verdict, already gives lightness {{rgb_r_light}} and chroma {{rgb_r_sat}}, and
-  its hue agreement is {{rgb_r_hue_inv}} with the invariant measure ({{rgb_r_hue}} with the unstable circular
-  correlation): hue is by definition the angle around RGB's grey axis. The HSL bicone is therefore the geometry of RGB
-  itself; what the result shows is that on solid colours the trained VAE's latent is close to an affine map of RGB.
+  its hue agreement is {{rgb_r_hue_inv}} with the invariant measure: hue is by definition the angle around RGB's grey
+  axis. The RGB baseline's low reported weakest correlation ({{rgb_min_r}}, from the circular hue correlation
+  {{rgb_r_hue}}) is an artefact of that unstable coefficient: over 8 colour samples drawn the same way it ranges
+  {{rgb_min_r_8samples_lo}}–{{rgb_min_r_8samples_hi}}, and it is about 0.99 in 7 of the 8. PCA of raw RGB therefore
+  already has the HSL bicone; the bicone is the geometry of RGB itself. That the trained VAE's latent is close to an
+  affine map of RGB on solid colours is an inference, not a measurement: its top 3 PCs hold {{var3|pct}} of the
+  variance (the paper: essentially 100%), whereas PCA of RGB holds exactly 100%, so about 3.9% of the latent variance
+  lies outside any affine image of RGB.
 
 ## Limitations
 
-- We use the FLUX.1 autoencoder from `diffusers/FLUX.1-vae` (ungated; same configuration as the FLUX.1 VAE); the paper
-  used FLUX.1-dev's VAE from the gated official repository. We only reproduce the
-  discovery step, not the denoising-trajectory analysis or the color edits.
+- We use the FLUX.1 autoencoder from `diffusers/FLUX.1-vae`, an ungated copy; the paper used FLUX.1-dev's VAE. The
+  official repositories are gated, but this copy's weights file is byte-identical to the VAE in
+  `black-forest-labs/FLUX.1-dev` and `black-forest-labs/FLUX.1-schnell` (same git blob 3557b83a…, 167,666,902 bytes).
+  We only reproduce the discovery step, not the denoising-trajectory analysis or the color edits.
 - Solid colors are the easiest case; textures and lighting are not tested.

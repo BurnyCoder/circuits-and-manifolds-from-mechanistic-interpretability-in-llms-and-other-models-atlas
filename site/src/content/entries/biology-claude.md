@@ -31,7 +31,7 @@ replications:
     url: https://www.neuronpedia.org/graph/info
     model: Gemma-2-2B
     outcome: partial
-    note: Two-hop recall (with a Dallas → Austin shortcut) and language-agnostic multilingual circuits replicate on Gemma-2-2B. Rhyme features are found but match the rhyme imperfectly, and planning was not tested. Addition graphs show lookup-table features and do not recover the helix (the authors suspect transcoders).
+    note: Two-hop recall (with a Dallas → Austin shortcut) and language-agnostic multilingual circuits replicate on Gemma-2-2B. Rhyme features are found but match the rhyme imperfectly, and planning was not tested. Addition is not tested on Gemma-2-2B; the write-up's Limitations section notes that attribution graphs of addition (the Claude 3.5 Haiku analysis) show lookup-table features rather than the helix, possibly an artifact of transcoders "shattering" geometric structure.
   - who: Jacopin — "Planning or Improvisation?"
     url: https://arxiv.org/abs/2609.18440
     model: four open models (0.6–2.6B)
@@ -41,7 +41,7 @@ replications:
     url: https://arxiv.org/abs/2411.14257
     model: Gemma-2 + Gemma Scope SAEs
     outcome: partial
-    note: Prior work (2024) that the Biology paper calls related, not a replication. Known- and unknown-entity directions in Gemma-2 steer refusing vs hallucinating via attention heads. In Claude, activating unknown-name features did not produce a refusal on the Michael Jordan prompt.
+    note: Related prior work (2024), not a replication (the "partial" tag is only the closest available label); the Biology paper says "Our results are related to recent findings of Ferrando et al." Known- and unknown-entity directions in Gemma-2 steer refusing vs hallucinating via attention heads. In Claude, activating unknown-name features did not produce a refusal on the Michael Jordan prompt.
 ---
 
 ## In plain words

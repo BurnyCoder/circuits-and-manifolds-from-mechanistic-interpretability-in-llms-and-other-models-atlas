@@ -1,7 +1,10 @@
 // Linebreaks in Claude 3.5 Haiku (Gurnee et al. 2025) — three live simulations of the published mechanism (not model
-// data): (1) place-cell-like count features with dilating receptive fields, (2) the paper's particle model of why the
-// count manifold ripples (points on an n-sphere attract their neighbours and repel the rest; Fig. 12 of arXiv v1), (3) a boundary
-// head's QK map rotating the count manifold onto the line-width manifold with an offset ε.
+// data): (1) place-cell-like count features with dilating receptive fields, (2) a simplified variant of the paper's
+// particle simulation of why the count manifold ripples (§2.5, Fig. 12 of arXiv 2601.04480). The paper uses 100 points
+// on a 6-D hypersphere, attracted to their 6 closest neighbours on each side and repelled by all other points, with
+// circle topology; ours runs gradient descent for 60 points on Σ(xᵢ·xⱼ − Kᵢⱼ)² with a box kernel (neighbours pulled
+// toward cosine 1, all others toward orthogonality), interval topology by default. (3) a boundary head's QK map
+// rotating the count manifold onto the line-width manifold with an offset ε.
 import * as d3 from 'd3'
 import { useEffect, useMemo, useState } from 'react'
 import type { VizProps } from '../registry'
@@ -52,7 +55,8 @@ function useParticles(n: number, dim: number, zone: number, circle: boolean) {
     const step = () => {
       for (let k = 0; k < 20; k++, it++) {
         // Gradient descent on L = Σ_{i≠j} (x_i·x_j − K_ij)², with K_ij = 1 for counts within ±zone, else 0: nearby counts
-        // should be similar and distant ones orthogonal (Gurnee et al. 2025, "optimal packing" argument). In few
+        // should be similar and distant ones orthogonal: a simplified stand-in for the paper's attract/repel particle
+        // simulation (Gurnee et al. 2025 §2.5, "optimal packing" argument), not its exact force model. In few
         // dimensions the best fit keeps only low Fourier modes of this box kernel, so similarities overshoot below zero
         // and come back ("ringing", the Gibbs phenomenon) and the curve ripples.
         const F = P.map(() => Array(dim).fill(0))
@@ -125,8 +129,11 @@ export default function LinebreaksClaude(_: VizProps) {
       {tab === 'ripple' && (
         <>
           <HowTo>
-            The paper's packing argument, running live: 60 points (counts) on a sphere in {dim} dimensions try to be similar to
-            counts within ±{zone} and orthogonal to all others. With few dimensions this cannot be met exactly; the best fit is a
+            A simplified variant of the paper's particle simulation (§2.5, Fig. 12), running live: 60 points (counts) on a sphere
+            in {dim} dimensions are pulled toward similarity 1 with counts within ±{zone} and toward orthogonality with all others
+            (gradient descent on a squared-error loss with a box kernel). The paper's version uses 100 points on a 6-D
+            hypersphere, attraction to the 6 closest neighbours on each side, repulsion from all other points, and a circle
+            topology. With few dimensions this cannot be met exactly; the best fit is a
             curve that <b>ripples</b>, and its similarity matrix “rings” (similarity dips below zero, then rises again), as in
             Claude. More dimensions or a narrower similarity zone → more curvature and stronger ringing (Gurnee et al. §2.5).
           </HowTo>

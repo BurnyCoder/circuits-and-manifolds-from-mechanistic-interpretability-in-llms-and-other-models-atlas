@@ -86,6 +86,13 @@ modular day/month arithmetic.
   ordinary words (from a pool of 93) look cyclic at p < 0.05 in {{ctrl_sig_rate|pct}} of {{n_ctrl}} draws, and days and
   months concentrate more of their class-mean variance in two components ({{g2_days_var2|pct}}, {{g2_months_var2|pct}})
   than 95% of random word sets ({{ctrl_var2_p95_7|pct}} for 7 words, {{ctrl_var2_p95_12|pct}} for 12).
+- Circle or ordered arc? The cyclic-order score is 1.0 for any monotone angular order, open arcs included: PCA of an
+  ordered but non-cyclic code (e.g. number words) also gives a perfect score. What separates a closed circle from an arc
+  is the gap from the last item back to the first. Relative to the median gap between neighbours, it is
+  {{g2_days_wrap_ratio}} for days and {{g2_months_wrap_ratio}} for months (1 = evenly closed). Ordered 7-word sets
+  (number words, ordinals, digits) also score a perfect 1.0 but have wrap ratios near 3, i.e. open arcs. So the day
+  code closes into a circle where ordered sets do not. No 12-word ordered set came out in monotone order, so months
+  cannot be judged this way (a post-hoc audit row, second audit; the verdict table lists every set).
 - Reconstructing day activations from the {{g2_sae_days_n}} SAE latents that fire most on days gives cyclic order
   {{g2_sae_days_score}} (months {{g2_sae_months_score}}). Individually, most of these latents fire on a single day or
   month, or on all of them; few span neighbouring days (see the heatmap), so the circle comes from the geometry of the
@@ -96,6 +103,9 @@ modular day/month arithmetic.
 - Causal test at layer {{q_causal_best_layer}}: moving the start day's activation along the circle plane to another
   day's position makes the answer move to the corresponding day in {{q_causal_best|pct}} of {{q_causal_n}} prompts,
   versus {{q_causal_best_rand|pct}} for a move of the same size in a random plane (norm-matched after the methods review;
+  a random-plane patch never changes the answer, so the second audit also counts answers moved to some other day:
+  {{q_causal_best_other_day|pct}}; a patch that merely scrambled the answer would land on the target only 1/6 as often
+  as on another day, so the moves are directed;
 the causal row is post-hoc because its templates changed after the smoke test).
 
 ## Limitations

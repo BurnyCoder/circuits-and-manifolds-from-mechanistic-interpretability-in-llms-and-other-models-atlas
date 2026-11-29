@@ -13,14 +13,20 @@ How every 🟢 *recomputed* entry turns a published claim into a verdict.
    *phenomenon* holds, not whether a decimal matches.
 3. **Controls.** Causal claims get a matched random control where one is natural: random heads of the same count,
    random directions of the same norm, shuffled labels, or a random-initialised model. Probe claims get a random-init
-   or shuffled-label baseline. Exceptions without a control row: stories-in-space row 1 (probe), the induction
-   previous-token ablation and the IOI negative-name-mover DLA (independent audit, 2026-11-29).
-4. **Uncertainty.** Rates carry Wilson 95% intervals (`atlas.common.stats.wilson_ci` / `rate_str`). Means, R² values
-   and differences carry 95% percentile-bootstrap CIs (2,000 resamples) over the independent unit: prompts, steering
-   paths (clustered by source prompt), documents, stories, games, rollouts, or seeds × instances
-   (`bootstrap_ci`, `group_bootstrap`). Rows marked **CI rule** pass only if the whole CI meets the threshold, fail if
-   the whole CI misses it, and are partial (inconclusive) otherwise. Entries still reported without CIs are listed in
-   [`reports/reviews/response-to-review.md`](../reports/reviews/response-to-review.md) (M8).
+   or shuffled-label baseline. Exceptions without a control: stories-in-space row 1 (probe), the induction
+   previous-token ablation and the IOI negative-name-mover DLA (independent audit, 2026-11-29). The second audit
+   (2026-11-29) adds: copy-suppression row 3 (a causal claim; a control token appears only in its confirmatory row),
+   emotions row 2 (arousal correlation, no null), linebreak row 3 (early-layer ratio), grokking rows 2–3 and number-helix
+   row 1 (spectral counts).
+4. **Uncertainty.** Where a row reports a CI, rates carry Wilson 95% intervals (`atlas.common.stats.wilson_ci` /
+   `rate_str`), and means, R² values and differences carry 95% percentile-bootstrap CIs over the independent unit:
+   prompts, steering paths (clustered by source prompt), documents, stories, games, rollouts, or seeds × instances
+   (`bootstrap_ci`, `group_bootstrap`). Resamples are 2,000, except the world-model CIs (200 over rollouts). About a
+   third of all rows carry a CI. Many single-number rows (rates, means, R², spectral counts) report point values only;
+   entries without CIs are also listed in
+   [`reports/reviews/response-to-review.md`](../reports/reviews/response-to-review.md) (M8). Rows marked **CI rule**
+   pass only if the whole CI meets the threshold, fail if the whole CI misses it, and are partial (inconclusive)
+   otherwise.
 5. **Smoke test, then full run.** `--quick` runs find bugs. Bugs found in quick mode are fixed and logged in
    `reports/experiments/learnings.md`. A criterion should never change after results for that claim have been seen.
    Fixes of demonstrable bugs that do not depend on the outcome (tokenization, attention sinks, leakage, memory) are
@@ -36,8 +42,9 @@ How every 🟢 *recomputed* entry turns a published claim into a verdict.
      The list is [`src/atlas/common/post_hoc.py`](../src/atlas/common/post_hoc.py).
 
    - **Confirmatory rows** (claim text starts with "Confirmatory:"): a new pre-stated test of a claim whose earlier
-     row was weak, post-hoc or noisy, written into `planned-runs.md` and pushed before it ran (review follow-ups,
-     2026-11-28: commit `3090314`; the J-lens test in `8d1376e`). Where the earlier analysis had already seen the data, the confirmatory test uses
+     row was weak, post-hoc or noisy, written into `planned-runs.md` before it ran (review follow-ups, 2026-11-28:
+     commit `3090314`, pushed before its runs; the J-lens test in `8d1376e`, committed before its run but pushed only
+     after it, per the remote's reflog; second independent audit). Where the earlier analysis had already seen the data, the confirmatory test uses
      fresh data (new documents, stories, prompts or seeds) or a new control. These rows count in the tally; the
      earlier rows keep their own verdicts and flags.
 
@@ -45,8 +52,11 @@ How every 🟢 *recomputed* entry turns a published claim into a verdict.
    README scoreboard.
 7. **Fidelity labels.**
    - 🟢 *recomputed*: our code, open model, our numbers.
-   - 🔵 *replicated*: open-model work by others, re-rendered (e.g. public Neuronpedia graphs, companion runs).
-   - 🟠 *redrawn*: closed-model findings re-drawn or simulated from the paper's published numbers, labelled as such.
+   - 🔵 *open replication*: a closed-model finding re-tested on an open model, by us (linebreak, emotions, J-lens) or by
+     others and re-rendered (public Neuronpedia graphs).
+   - 🟠 *redrawn*: findings we could not recompute, re-drawn or simulated from the paper's published numbers and
+     labelled as such: closed models (Claude), and open models too large for an 8 GB GPU (Evo 2 40B; the 7–8B
+     persona-vector models).
 
 ## Known threats to validity
 
@@ -62,14 +72,26 @@ How every 🟢 *recomputed* entry turns a published claim into a verdict.
 - Several claims per entry and many entries: we do not correct for multiple comparisons. Verdicts are descriptive
   replication checks, not hypothesis tests with a family-wise error guarantee.
 - Best-of-several selection without correction (independent audit, 2026-11-29): calendar causal row (7 layers),
-  J-lens swap rows (best swap layer), manifold-steering rows 1–2 (best layer ratio), number-helix patching row (4
+  J-lens swap rows (best of 6 swap layers; a rule in the code from its first commit, and the only layer that reaches the
+  partial bar), manifold-steering rows 1–2 (best layer ratio), number-helix patching row (4
   layers), calculator-probes rows 1–2 (layer chosen by a statistic that favours the hypothesis), linebreak and stories
   row 1 (layer chosen on the test set). The confirmatory rows fix this for linebreak and stories.
-- Criterion sensitivity: some pre-stated tests could not have detected the claimed effect or could not fail. Examples:
-  belief-fractal (R² near ceiling for the untrained control), number-helix row 1 (a global top-4 that counts
-  low-frequency periods), the attribution-graph label-permutation null (a p floor of about 1/8 in the Dallas graph),
-  the block-sparse shuffled-orientation null (cannot fail by construction), the refusal distinct-3 check (at ceiling).
-  These are marked with notes in the verdict tables; a fail there is not evidence against the paper.
+- Criterion sensitivity: some pre-stated tests could not have detected the claimed effect, could not fail, or test less
+  than their claim says. Examples:
+  - belief-fractal: unattainable once the untrained control reached R² 0.932 (a pass needed ≥ 1.23);
+  - number-helix row 1: a global top-4 that counts low-frequency periods;
+  - the attribution-graph label-permutation null: a p floor of about 1/8 in the Dallas graph;
+  - the block-sparse shuffled-orientation null: cannot fail by construction;
+  - the calendar cyclic-order score: 1.0 for any monotone angular order, open arcs included, so it cannot tell a circle
+    from an ordered arc (second audit; see the circularity audit row);
+  - the Othello random-direction control: leaves the mean error unchanged, so it is nearly uninformative;
+  - copy-suppression row 3: L10H7's direct effect is negative on most control tokens too.
+
+  The refusal distinct-3 check was at ceiling (1.00 vs 1.00). It can fail on repetition loops, but it cannot detect
+  non-repetitive incoherence. These cases carry notes in the verdict tables. A fail there is not evidence against the
+  paper, and a pass there is weaker evidence than it looks.
 - Clustered samples treated as independent: ActAdd's and SAE-features' Wilson intervals count completions from only
-  three prompts as independent, so they are too narrow.
+  three prompts as independent, so they are too narrow. The IOI CIs (320 prompts from 8 templates) and the greater-than CI
+  (1,164 prompts = 97 start years × 12 nouns) are over prompts. The second audit adds template- and year-clustered CIs
+  next to them (reported).
 - Coarse permutation nulls: emotions (20 permutations), block-sparse (50) and calculator-probes (200, so p ≥ 1/201).

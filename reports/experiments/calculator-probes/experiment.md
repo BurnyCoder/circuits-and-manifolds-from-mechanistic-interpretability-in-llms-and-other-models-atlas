@@ -10,7 +10,7 @@ Do small Pythia models encode addition results on base-10 Fourier circles (perio
 
 ## Setup
 
-Last-token activations of "{a}+{b}=" (a, b ∈ 1…99) in Pythia-410M, 1.4B and 2.8B at several layers; ridge probes to sin/cos(2π(a+b)/T) for T = 2…150 with α chosen per period on training rows; held-out R². Pre-stated: base-10 periods in the global top 8. Amendment: top 8 by peak score R²(T) − mean R²(T±1).
+Last-token activations of "{a}+{b}=" (a, b ∈ 1…99) in Pythia-410M, 1.4B and 2.8B at several layers; ridge probes to sin/cos(2π(a+b)/T) for T = 2…150 with α chosen per period on training rows; held-out R². (Feucht et al. use Adam-trained affine probes on a, b ∈ 1…199.) Rows 1–2 report the layer with the largest summed held-out R² at T = 2, 5, 10 on the test split; for Pythia-2.8B that is layer 21, which equals the pre-fixed ⌊2n/3⌋ layer of the confirmatory row, so no verdict changes. Pre-stated: base-10 periods in the global top 8. Amendment: top 8 by peak score R²(T) − mean R²(T±1).
 
 ## Results vs published claims
 
@@ -28,9 +28,10 @@ Weak evidence for a mod-10 code, not for base-10 circles. The amended peak-score
 pre-stated ranking failed) and is excluded from the tally. Even on its own terms it is weak: one of its three base-10
 "peaks", T = 5, has held-out R² near zero (see the per-period curves on the site), so the pass rests on T = 2 (parity) and T = 10 (R² about
 0.2 in late layers). Non-base-10 periods (4, 7, 15) also recur among the peaks, the peak score has no null, the verdict
-layer is the one that maximises R²(2) + R²(5) + R²(10), and three of four layers give three hits from the base-10 set
-{2, 5, 10, 20, 50, 100} (counting 50 at layer 16). The pre-stated
-global ranking fails because periods longer than the range of a+b act as a monotone magnitude code. Details: [methods review](../../reviews/methods-review.md), M6.
+layer is the one that maximises held-out R²(2) + R²(5) + R²(10) on the test split (it coincides with the pre-fixed
+⌊2n/3⌋ = 21, so no verdict changes), and three of four layers give three hits from the base-10 set
+{2, 5, 10, 20, 50, 100} (counting 50 at layer 16). The pre-stated global ranking fails because the long periods that win
+it (143–150) are shorter than the range of a+b (2–198) but vary smoothly over it, so a monotone magnitude code fits them. Details: [methods review](../../reviews/methods-review.md), M6.
 
 **Confirmatory test (pre-stated 2026-11-28): partial.** All of the review's fixes at once: layer fixed at ⌊2n/3⌋, split
 by unordered pair {a, b}, a period counts only if R²(T) > 0.05, a label-permutation null (200 shuffles of the sums
@@ -40,7 +41,11 @@ chance, but the criterion needs three. With the leak-free split, R²(T = 10) at 
 than half the row-split value (`r2_T10`), consistent with duplicate and commuted prompts inflating the probe under the
 row split (the partitions also differ, so this is not tested separately). The two
 smaller models have at most the parity hit (`conf_other_models`). Pythia up to 2.8B shows parity plus a weak mod-10
-code; the base-10 circle family reported for Llama-3.1-8B is not visible at this scale.
+code; of the short base-10 periods reported for Llama-3.1-8B, T = 5 and T = 20 are not visible at this scale. T = 50
+and T = 100 cannot be judged with our range: they vary smoothly over a+b = 2–198, so they are hard to tell apart from a
+magnitude code, and R²(T = 100) is high in our data (see the per-period curves on the site). Feucht et al. also do not
+describe the six periods as peaks: they say the periods "can be reliably recovered", and App. G.1 reports significant
+R² for T ∈ {2, 5, 10, 20} and a strong but more diffuse signal at 50 and 100.
 
 ## Limitations
 

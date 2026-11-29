@@ -7,7 +7,7 @@ models: [Qwen3-1.7B]
 fidelity: replicated
 evidence: mixed
 order: 420
-summary: Anthropic found emotion vectors in Claude laid out by pleasantness and intensity, and steering with them changed its choices. In Qwen3-1.7B we recover the pleasantness axis strongly, but not the intensity axis or the effect on choices, and the "danger" signal also rises for sugar (about 70% as much as for Tylenol; the difference is not significant).
+summary: Anthropic found emotion vectors in Claude laid out by pleasantness and intensity, and steering with them changed its choices. In Qwen3-1.7B we recover the pleasantness axis strongly, but PC2 does not track intensity (arousal), steering does not change choices, and the "danger" signal also rises for sugar (about 70% as much as for Tylenol; whether the difference is significant depends on the test).
 viz: emotions
 data: emotions.json
 locations:
@@ -78,17 +78,21 @@ an activity's tokens shifts preferences (blissful +212 Elo, hostile −303).
   {{calm_slope}}.
 - Confirmatory dose test (pre-stated 2026-11-28; 8 phrasings × 7 doses, with sugar as a harmless control): the
   afraid − calm projection rises by {{dose_slope_tylenol}} per tenfold dose for Tylenol (permutation p =
-  {{dose_p_tylenol}}), but also by {{dose_slope_sugar}} for sugar; the difference is not significant (p =
-  {{dose_p_diff}}). A large part of the signal is a response to large numbers in a "should I worry?" question; whether
-  there is any extra response to danger is not resolved (the difference is positive but not significant), so the row is
-  partial.
+  {{dose_p_tylenol}}), but also by {{dose_slope_sugar}} for sugar; the sugar slope alone is clearly positive. The
+  pre-stated test of the Tylenol − sugar difference (p = {{dose_p_diff}}) shuffles dose order, so it tests "no dose
+  trend", not equal slopes. Two valid tests of equal slopes disagree: swapping the two conditions within each
+  phrasing × dose cell gives p = {{dose_p_diff_condition_swap}}, and a paired sign-flip test over the 8 phrasings gives
+  p = {{dose_p_diff_signflip}}. Whether the difference is significant therefore depends on the test; the pre-stated
+  verdict (partial) stands. A large part of the signal is a response to large numbers in a "should I worry?" question;
+  whether there is any extra response to danger is not resolved.
 - Preference test: the probability of choosing option A is {{pref_base}} at baseline, {{pref_blissful}} with the blissful
   vector added to A's words, {{pref_hostile}} with hostile, and {{pref_random}} with a random vector.
 
 ## Limitations
 
 - A 1.7B model writing its own short stories is far noisier than Claude's 205k-story corpus; {{n_emotions}} emotions
-  (those of our 80 words with human norms) instead of 171, and correlations use Warriner et al.'s norms over those
+  (those of our 79 words with human norms; 71 × 24 = 1,704 stories generated, {{n_stories}} kept) instead of 171, and
+  correlations use Warriner et al.'s norms over those
   emotions rather than the paper's human study over 45, so |r| is not directly comparable. PC1's share of variance is
   also not comparable with fewer emotions.
 - Deviations from the paper's method: vectors average tokens from the 20th (paper: 50th); the dose prompt says
