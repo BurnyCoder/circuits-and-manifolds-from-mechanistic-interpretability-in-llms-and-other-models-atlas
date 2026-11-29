@@ -1,6 +1,6 @@
 # Independent audit #2 (2026-11-29)
 
-Author: Libor "Burny" Burian · Date: 2026-11-29 · Base: `main` at `3614d7d` (merge of the first audit, PR #8)
+Author: Libor "Burny" Burian · Date: 2026-11-29 · Base: `main` at `3614d7d` (merge of the first audit, PR #8) · Final results: `bba4743`
 
 ## Summary
 
@@ -297,7 +297,7 @@ These looked like errors and were checked; each turned out right as stored, or t
 Rows that existed before this audit, compared with `3614d7d`. Bold marks a verdict change.
 
 <!-- table:audit-changes -->
-| Entry | Row | Before the audit (`3614d7d`) | After the audit | Verdict |
+| Entry | Row | Before the audit (`3614d7d`) | After the audit (`bba4743`) | Verdict |
 |---|---|---|---|---|
 | actadd | A 'Love − Hate' vector makes text more positive | positive sentiment 54% [35, 72] → 42% [24, 61] at c = 4 (random vector 42% [24, 61]; n = 24 per cell; Wilson 95% CIs) | positive sentiment 54% [35, 72] → 42% [24, 61] at c = 4 (random vector 54% [35, 72]; n = 24 per cell; Wilson 95% CIs) | fail (unchanged) |
 | attribution-graphs | Multilingual circuits share language-independent features in the middle | feature overlap (Jaccard of the 3 graphs): early 0.06, middle 0.17, late 0.07 | overlap of the features present in the 3 pruned graphs (Jaccard): early 0.06, middle 0.17, late 0.07; the 22 shared middle features sit on the adjective in all three languages (4), on the final position, where the answer is predicted (9), on the first token (5) or on mixed positions (4) (reported) | pass (post-hoc) (unchanged) |

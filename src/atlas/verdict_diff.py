@@ -24,6 +24,8 @@ from .common.env import RESULTS, ROOT
 AUDIT_BASE = "cd88a13"
 # Merge commit of the first audit (PR #8): its end, and the base of the second independent audit (2026-11-29).
 AUDIT_END = AUDIT2_BASE = "3614d7d"
+# The commit holding the second audit's final results; its generated tables are read there from now on.
+AUDIT2_END = "bba4743"
 # Claims renamed by the first audit: new text -> text at AUDIT_BASE.
 RENAMED = {
     "Swapping J-space coefficients (NNLS variant; not the paper's gradient-pursuit decomposition) swaps the concept":

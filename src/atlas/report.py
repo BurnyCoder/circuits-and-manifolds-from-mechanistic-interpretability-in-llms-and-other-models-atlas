@@ -30,7 +30,7 @@ SCOREBOARD_FILES = [ROOT / "README.md", EXPERIMENTS / "experiments.md"]
 # A finished audit's tables are read at its end revision, so later reruns never rewrite its record.
 AUDITS = [
     {"file": REVIEWS / "independent-audit-2026-11-28.md", "base": vd.AUDIT_BASE, "end": vd.AUDIT_END, "renamed": vd.RENAMED},
-    {"file": REVIEWS / "independent-audit-2-2026-11-29.md", "base": vd.AUDIT2_BASE, "end": None, "renamed": vd.RENAMED_2},
+    {"file": REVIEWS / "independent-audit-2-2026-11-29.md", "base": vd.AUDIT2_BASE, "end": vd.AUDIT2_END, "renamed": vd.RENAMED_2},
 ]
 VERDICT_ICON = {"pass": "✅ pass", "partial": "🟡 partial", "fail": "❌ fail", "n/a": "n/a"}
 
