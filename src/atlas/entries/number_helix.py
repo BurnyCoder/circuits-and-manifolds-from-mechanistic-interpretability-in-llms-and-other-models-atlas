@@ -135,7 +135,11 @@ def run_model(name: str, ctx) -> dict:
     circles = {}
     for i, T in enumerate(PERIODS):
         u, v = W[1 + 2 * i], W[2 + 2 * i]
-        circles[str(T)] = np.stack([Xc @ u / (u @ u), Xc @ v / (v @ v)], 1)
+        # For T = 2, sin(πa) = 0 on every integer, so that column is float noise, lstsq gives it a ~0 direction, and dividing by
+        # v·v blew the plotted coordinate up to ~1e14 (second independent audit, 2026-11-29). The helix therefore has 8
+        # effective dimensions (as in the paper's basis); the fits and R² are unaffected (lstsq drops the noise column).
+        y = Xc @ v / (v @ v) if v @ v > 1e-8 * (u @ u) else np.zeros(len(Xc))
+        circles[str(T)] = np.stack([Xc @ u / (u @ u), y], 1)
     linear_coord = Xc @ W[0] / (W[0] @ W[0])
 
     # 3) Accuracy and activation patching on a+b (a+b < 100). Clean a vs corrupted a' (same b).

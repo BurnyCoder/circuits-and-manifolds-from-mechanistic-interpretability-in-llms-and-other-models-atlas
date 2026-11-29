@@ -259,7 +259,7 @@ unchanged next to them.
 | jlens | The paper's coordinate swap: V = [J_ℓᵀW_U[a], J_ℓᵀW_U[b]], c = V⁺h, h′ = h + α·V(swap(c) − c) with α ∈ {1, 2}, at the same layers and prompts. Success = target answer top-1 (paper: 76/192 at α = 1, 101/192 at α = 2). Random-vector control as in row 2. | Top-1 success ≥ 40% at α = 1 at the best swap layer, and above the random control |
 | block-sparse-featurizers | Fel et al. App. H baseline: absolute-TopK SAE (b = 1 vanilla BSF, signed codes, top-k by \|z\|, no ReLU). Same toy, steps and evaluation (isolated and superposed), with its own data generator so the original rows are unchanged. | BSF ≥ 0.8 and ≥ abs-TopK + 0.2 on both evaluations (as rows 1 and 4) |
 | colour-bicone | Hue agreement measured with a rotation- and reflection-invariant statistic, max over s = ±1 of \|mean exp(i(s·angle − hue))\| on the same clearly coloured samples. The Jammalamadaka coefficient is unstable when hue is near-uniform. Reported for the trained VAE, the random-init VAE and the RGB-PCA baseline. | Trained ≥ 0.8 and ≥ random-init + 0.2 |
-| neuron-basis | Sparsity matched to Goodfire's *active* neurons: they keep 320 routed neurons plus the untouched 512-neuron shared expert, i.e. 832 of 4,608 active per token (18.1%). Here k = round(0.181 × 6,144) = 1,110 per token, with a random-1,110 control. | Loss increase < 25%, KL < 1.0, random ≥ 3× worse (as row 1) |
+| neuron-basis | Sparsity matched to Goodfire's *active* neurons: they keep 320 routed neurons plus the untouched 512-neuron shared expert, i.e. 832 of 4,608 active per token (18.1%). Here k = 1,110 per token, with a random-1,110 control. (Arithmetic corrected by the second audit: 832/4,608 × 6,144 = 1,109.3; the original text said round(0.181 × 6,144), which is 1,112. The pre-stated k = 1,110 is unchanged.) | Loss increase < 25%, KL < 1.0, random ≥ 3× worse (as row 1) |
 
 ## Independent audit #2: amendments, control and metric fixes, reported additions (added 2026-11-29, before running)
 
@@ -316,8 +316,11 @@ changes.** Every verdict or number that changes keeps its old value in the audit
 **Label corrections without a rerun.** Wrong `published` / `criterion` strings in stored rows of entries whose computation
 did not change are corrected in the code. The same strings are patched in `results/<slug>/replication.json` and
 `site/public/data/<slug>.json`, and each patch is listed in the audit report. Entries: grokking, world-model,
-linebreak-manifold, calculator-probes, number-helix, refusal-direction. Rerunning them would only add GPU-nondeterminism
-drift: for example, the number-helix helix R² is 0.4998 against a threshold of 0.5.
+linebreak-manifold, calculator-probes, refusal-direction. Rerunning them would only add GPU-nondeterminism drift: for
+example, linebreak row 3 fails by 0.004.
+*Addendum (2026-11-29, before running number-helix):* number-helix is rerun instead of label-patched. Its site plot of the
+T = 2 circle divided by a near-zero direction, because sin(πa) = 0 on integers, giving coordinates of about 1e14. The fix
+touches only the plotted coordinates. The fits and R² are unchanged by construction (lstsq drops that column).
 
 **Documentation corrections** (what the code did all along; no rerun):
 - induction-heads used 128 × 512 WikiText tokens for the ICL score, not the 32 × 512 in the batch-1 table (changed in
