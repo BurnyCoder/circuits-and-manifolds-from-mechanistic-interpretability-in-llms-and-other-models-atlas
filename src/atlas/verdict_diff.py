@@ -3,11 +3,13 @@
 Local context: rows are matched by claim text (plus an explicit map for renamed claims); a row is listed when its
 verdict, its post-hoc status or its measured value (``ours``) changed. Rows that did not exist at the revision (for
 example the audit's "Audit:" re-analyses) are not listed here; ``report.audit_table`` lists those.
-Global context: the independent audit (reports/reviews/independent-audit-2026-11-28.md) uses this, via
-``atlas.report``, to show every verdict its bug fixes and reclassifications changed, from the stored results rather
-than hand-typed numbers. Needs git; without it the table says so.
+The comparison runs from a base revision to either the working tree or a fixed end revision. A finished audit's
+report uses a fixed end (its merge commit), so later reruns cannot rewrite its record.
+Global context: each independent audit (reports/reviews/independent-audit-*.md) uses this, via ``atlas.report``, to
+show every verdict its bug fixes and reclassifications changed, from the stored results rather than hand-typed
+numbers. Needs git; without it the table says so.
 
-Usage: ``uv run python -m atlas.verdict_diff [REV]`` (default: the last commit before the audit).
+Usage: ``uv run python -m atlas.verdict_diff [BASE [END]]`` (default: the first audit's base, against the working tree).
 """
 
 from __future__ import annotations
@@ -18,13 +20,17 @@ import sys
 
 from .common.env import RESULTS, ROOT
 
-# Merge commit of the repository just before the independent audit started (PR #7, 2026-11-28).
+# Merge commit of the repository just before the first independent audit started (PR #7, 2026-11-28).
 AUDIT_BASE = "cd88a13"
-# Claims renamed by the audit: new text -> text at AUDIT_BASE.
+# Merge commit of the first audit (PR #8): its end, and the base of the second independent audit (2026-11-29).
+AUDIT_END = AUDIT2_BASE = "3614d7d"
+# Claims renamed by the first audit: new text -> text at AUDIT_BASE.
 RENAMED = {
     "Swapping J-space coefficients (NNLS variant; not the paper's gradient-pursuit decomposition) swaps the concept":
         "Swapping J-space coefficients (paper-style sparse NNLS decomposition) swaps the concept",
 }
+# Claims renamed by the second audit: new text -> text at AUDIT2_BASE.
+RENAMED_2: dict[str, str] = {}
 
 
 def _old_rows(path: str, rev: str) -> list[dict]:
@@ -36,33 +42,44 @@ def _old_rows(path: str, rev: str) -> list[dict]:
         return []
 
 
+def rows_at(path, end: str | None) -> list[dict]:
+    """Rows of the replication file ``path`` in the working tree (``end`` None) or at revision ``end``."""
+    if end is None:
+        return json.loads(path.read_text(encoding="utf-8"))
+    return _old_rows(path.relative_to(ROOT).as_posix(), end)
+
+
 def _verdict(row: dict) -> str:
     return row.get("verdict", "n/a") + (" (post-hoc)" if row.get("post_hoc") else "")
 
 
-def changes(rev: str = AUDIT_BASE) -> list[tuple[str, str, dict, dict]]:
-    """(slug, claim, old row, new row) for every row whose verdict, post-hoc status or ``ours`` changed since ``rev``."""
+def changes(rev: str = AUDIT_BASE, end: str | None = None, renamed: dict | None = None) -> list[tuple[str, str, dict, dict]]:
+    """(slug, claim, old row, new row) for every row whose verdict, post-hoc status or ``ours`` changed between ``rev``
+    and ``end`` (the working tree when None). ``renamed`` maps a claim's text at ``end`` to its text at ``rev``
+    (default: the first audit's renames)."""
+    renamed = RENAMED if renamed is None else renamed
     out = []
     for f in sorted(RESULTS.glob("*/replication.json")):
         old = {r["claim"]: r for r in _old_rows(f.relative_to(ROOT).as_posix(), rev)}
-        for row in json.loads(f.read_text(encoding="utf-8")):
-            prev = old.get(RENAMED.get(row["claim"], row["claim"]))
+        for row in rows_at(f, end):
+            prev = old.get(renamed.get(row["claim"], row["claim"]))
             if prev and (_verdict(prev) != _verdict(row) or prev.get("ours") != row.get("ours")):
                 out.append((f.parent.name, row["claim"], prev, row))
     return out
 
 
-def table(rev: str = AUDIT_BASE) -> str:
-    """Markdown table of ``changes(rev)``; verdict changes are in bold."""
+def table(rev: str = AUDIT_BASE, end: str | None = None, renamed: dict | None = None) -> str:
+    """Markdown table of ``changes(rev, end, renamed)``; verdict changes are in bold."""
     try:
-        rows = changes(rev)
+        rows = changes(rev, end, renamed)
     except (OSError, subprocess.SubprocessError):
         return f"(git is not available, so the comparison with `{rev}` could not be generated.)"
 
     def cell(t: object) -> str:  # keep Markdown table cells intact
         return str(t).replace("|", "\\|").replace("\n", " ")
 
-    lines = [f"| Entry | Row | Before the audit (`{rev}`) | After the audit | Verdict |", "|---|---|---|---|---|"]
+    after = "After the audit" if end is None else f"After the audit (`{end}`)"
+    lines = [f"| Entry | Row | Before the audit (`{rev}`) | {after} | Verdict |", "|---|---|---|---|---|"]
     for slug, claim, prev, row in rows:
         v_old, v_new = _verdict(prev), _verdict(row)
         verdict = f"**{v_old} → {v_new}**" if v_old != v_new else f"{v_new} (unchanged)"
@@ -71,4 +88,4 @@ def table(rev: str = AUDIT_BASE) -> str:
 
 
 if __name__ == "__main__":
-    print(table(sys.argv[1] if len(sys.argv) > 1 else AUDIT_BASE))
+    print(table(sys.argv[1] if len(sys.argv) > 1 else AUDIT_BASE, sys.argv[2] if len(sys.argv) > 2 else None))

@@ -16,14 +16,21 @@ import os
 import re
 from pathlib import Path
 
+from . import verdict_diff as vd
 from .common.env import RESULTS, ROOT
-from .verdict_diff import table as verdict_changes  # rows changed since the commit before the audit (needs git)
+from .verdict_diff import table as verdict_changes  # rows changed between two revisions (needs git)
 
 EXPERIMENTS = ROOT / "reports" / "experiments"
+REVIEWS = ROOT / "reports" / "reviews"
 # Files whose `scoreboard` table lists every recomputed entry.
 SCOREBOARD_FILES = [ROOT / "README.md", EXPERIMENTS / "experiments.md"]
-# The independent audit's report: its `audit` table lists every "Audit:" re-analysis row (generated, never hand-typed).
-AUDIT_FILE = ROOT / "reports" / "reviews" / "independent-audit-2026-11-28.md"
+# Each independent audit's report and the revisions its generated tables compare (`audit`: the "Audit:" rows it added;
+# `audit-changes`: the rows it changed). `end` is the audit's merge commit, or None while it is open (working tree).
+# A finished audit's tables are read at its end revision, so later reruns never rewrite its record.
+AUDITS = [
+    {"file": REVIEWS / "independent-audit-2026-11-28.md", "base": vd.AUDIT_BASE, "end": vd.AUDIT_END, "renamed": vd.RENAMED},
+    {"file": REVIEWS / "independent-audit-2-2026-11-29.md", "base": vd.AUDIT2_BASE, "end": None, "renamed": vd.RENAMED_2},
+]
 VERDICT_ICON = {"pass": "✅ pass", "partial": "🟡 partial", "fail": "❌ fail", "n/a": "n/a"}
 
 
@@ -109,15 +116,19 @@ FIDELITY_ICON = {"recomputed": "🟢 recomputed", "replicated": "🔵 open repli
 SITE_URL = "https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/"
 
 
-def audit_table(res: dict[str, dict]) -> str:
-    """Every paper-faithful audit re-analysis row (claim starts with "Audit:"), one per line. Audit rows are post-hoc
-    and never counted."""
+def audit_table(base: str, end: str | None = None) -> str:
+    """The paper-faithful re-analysis rows (claim starts with "Audit:") one audit added: present at ``end`` (working
+    tree when None) and absent at ``base``. Audit rows are post-hoc and never counted."""
     lines = ["| Entry | Audit re-analysis | Published | Ours | Criterion | Verdict |", "|---|---|---|---|---|---|"]
-    for slug, r in res.items():
-        for row in r["replication"]:
-            if row.get("claim", "").startswith("Audit:"):
-                lines.append(f"| {slug} | " + " | ".join(_cell(row.get(k, "")) for k in ("claim", "published", "ours", "criterion"))
-                             + f" | {VERDICT_ICON.get(row.get('verdict', 'n/a'))} |")
+    try:
+        for f in sorted(RESULTS.glob("*/replication.json")):
+            before = {r["claim"] for r in vd._old_rows(f.relative_to(ROOT).as_posix(), base)}
+            for row in vd.rows_at(f, end):
+                if row.get("claim", "").startswith("Audit:") and row["claim"] not in before:
+                    lines.append(f"| {f.parent.name} | " + " | ".join(_cell(row.get(k, "")) for k in ("claim", "published", "ours", "criterion"))
+                                 + f" | {VERDICT_ICON.get(row.get('verdict', 'n/a'))} |")
+    except OSError:  # git missing: say so instead of writing a silently empty table
+        return f"(git is not available, so the audit rows added since `{base}` could not be listed.)"
     return "\n".join(lines)
 
 
@@ -194,8 +205,10 @@ def main() -> None:
         tables = {"scoreboard": scoreboard_table(res, f.parent), "headlines": headline_table(res), "catalogue": catalogue_table()}
         if update_file(f, tables):
             changed.append(f)
-    if update_file(AUDIT_FILE, {"audit": audit_table(res), "audit-changes": verdict_changes()}):
-        changed.append(AUDIT_FILE)
+    for a in AUDITS:
+        tables = {"audit": audit_table(a["base"], a["end"]), "audit-changes": verdict_changes(a["base"], a["end"], a["renamed"])}
+        if update_file(a["file"], tables):
+            changed.append(a["file"])
     for slug, r in res.items():
         f = ensure_experiment_file(slug)
         if update_file(f, {"replication": replication_table(r["replication"]), "summary": summary_table(r["summary"])}):
