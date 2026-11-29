@@ -114,7 +114,7 @@ def summarize(slug: str, g: dict) -> dict:
             keep.add(nid)
         if n.get("feature_type") == "embedding":
             keep.add(nid)
-    for nid in keep:
+    for nid in sorted(keep):  # sorted: set order depends on the per-process hash seed (second audit; p-values varied by run)
         if nid in member_of or nid not in nodes:
             continue
         n = nodes[nid]
@@ -158,11 +158,11 @@ def summarize(slug: str, g: dict) -> dict:
     err = sum(abs(l["weight"]) for l in into_logits if nodes.get(l["source"], {}).get("feature_type") == "mlp reconstruction error")
     tot = sum(abs(l["weight"]) for l in into_logits) or 1.0
     feats = {f"{n['layer']}_{n['feature']}": int(n["layer"]) for n in g["nodes"] if n.get("feature_type") == "cross layer transcoder"}
-    # Prompt tokens each transcoder feature sits on (second independent audit: which shared features are on the concept word).
-    feat_tokens = defaultdict(set)
+    # Prompt positions each transcoder feature sits on (second independent audit: where the shared features act).
+    feat_pos = defaultdict(set)
     for n in g["nodes"]:
         if n.get("feature_type") == "cross layer transcoder":
-            feat_tokens[f"{n['layer']}_{n['feature']}"].add(tokens[n["ctx_idx"]].strip().strip('"').strip())
+            feat_pos[f"{n['layer']}_{n['feature']}"].add(int(n["ctx_idx"]))
     return {
         "slug": slug,
         "title": CASES[slug],
@@ -176,7 +176,7 @@ def summarize(slug: str, g: dict) -> dict:
         "source_set": g.get("_np_meta", {}).get("sourceSetName"),
         "np_url": f"https://www.neuronpedia.org/{MODEL}/graph?slug={slug}",
         "_feats": feats,
-        "_feat_tokens": dict(feat_tokens),
+        "_feat_pos": dict(feat_pos),
     }
 
 
@@ -263,23 +263,38 @@ def compute(ctx) -> None:
     if all(s in by for s in CONTROL_TRIPLET):
         overlap_ctrl = band_jaccard(by, CONTROL_TRIPLET)
         log.info("control-triplet feature overlap (unrelated graphs): %s", overlap_ctrl)
-    # Reported (second independent audit, 2026-11-29): of the middle-band features shared by all three antonym graphs, how many
-    # sit on the adjective itself (small / petit / 小) in every language, rather than on template tokens (quote marks, "The").
-    n_shared_mid = n_shared_mid_adj = None
+    # Reported (second independent audit, 2026-11-29): where the middle-band features shared by all three antonym graphs act.
+    # Counted in order: on the adjective (small / petit / 小) in all three graphs; else on the final position (where the
+    # answer is predicted) in all three; else on the first token in all three; else other (mixed positions).
+    shared_pos = None
     if all(s in by for s in LANGS):
         lo, hi = BANDS["middle (8–17)"]
         shared = set.intersection(*[{f for f, L in by[s]["_feats"].items() if lo <= L <= hi} for s in LANGS])
-        n_shared_mid = len(shared)
-        n_shared_mid_adj = sum(all(by[s]["_feat_tokens"][f] & ADJECTIVES for s in LANGS) for f in shared)
-        log.info("shared middle-band features: %d, on the adjective in all three graphs: %d", n_shared_mid, n_shared_mid_adj)
+        adj_idx = {s: next(i for i, t in enumerate(by[s]["tokens"]) if t.strip().strip('"').strip() in ADJECTIVES) for s in LANGS}
+
+        def where(f: str) -> str:
+            pos = {s: by[s]["_feat_pos"][f] for s in LANGS}
+            if all(adj_idx[s] in pos[s] for s in LANGS):
+                return "adjective"
+            if all(len(by[s]["tokens"]) - 1 in pos[s] for s in LANGS):
+                return "final"
+            if all(1 in pos[s] for s in LANGS):  # position 0 is <bos>
+                return "first"
+            return "other"
+
+        shared_pos = {k: sum(where(f) == k for f in shared) for k in ("adjective", "final", "first", "other")}
+        log.info("shared middle-band features (%d) by position: %s", len(shared), shared_pos)
     for g in graphs:
         g.pop("_feats")
-        g.pop("_feat_tokens")
+        g.pop("_feat_pos")
     n_paths = sum(1 for t in two_hop if t["path"] > 0)
     summary = {
         "n_graphs": len(graphs),
-        "n_shared_middle": n_shared_mid,
-        "n_shared_middle_on_adjective": n_shared_mid_adj,
+        "n_shared_middle": sum(shared_pos.values()) if shared_pos else None,
+        "n_shared_middle_on_adjective": shared_pos["adjective"] if shared_pos else None,
+        "n_shared_middle_final": shared_pos["final"] if shared_pos else None,
+        "n_shared_middle_first": shared_pos["first"] if shared_pos else None,
+        "n_shared_middle_other": shared_pos["other"] if shared_pos else None,
         "two_hop_found": n_paths,
         "two_hop_total": len(two_hop),
         "overlap_early": overlap.get("early (0–7)", -1),
@@ -317,8 +332,10 @@ def compute(ctx) -> None:
             "Multilingual circuits share language-independent features in the middle",
             "20 of 27 features active on all three prompts, 10 of 27 in all three pruned graphs; language-specific features early and late (Claude)",
             f"overlap of the features present in the 3 pruned graphs (Jaccard): early {summary['overlap_early']:.2f}, middle {summary['overlap_middle']:.2f}, "
-            f"late {summary['overlap_late']:.2f}; of the {n_shared_mid} shared middle features, {n_shared_mid_adj} sit on the adjective in all three "
-            "languages, the rest on template tokens (reported)",
+            f"late {summary['overlap_late']:.2f}; the {summary['n_shared_middle']} shared middle features sit on the adjective in all three "
+            f"languages ({summary['n_shared_middle_on_adjective']}), on the final position, where the answer is predicted "
+            f"({summary['n_shared_middle_final']}), on the first token ({summary['n_shared_middle_first']}) or on mixed positions "
+            f"({summary['n_shared_middle_other']}) (reported)",
             "middle-layer overlap higher than both early and late",
             summary["overlap_middle"] > max(summary["overlap_early"], summary["overlap_late"]),
         ),

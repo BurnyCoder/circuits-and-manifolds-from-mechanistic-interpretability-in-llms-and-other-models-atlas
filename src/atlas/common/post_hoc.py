@@ -109,10 +109,9 @@ NOTES: dict[str, dict[str, str]] = {
         "The model's running emotional": "layer chosen as the best on the test stories (optimistic); see the confirmatory row",
     },
     "attribution-graphs": {
-        "Multilingual circuits share": "most shared middle-band features sit on template tokens (quote marks, the first word), "
-        "not on the adjective, so the overlap partly reflects the shared prompt template (row text; second audit)",
-        "Confirmatory: middle-layer overlap": "the control graphs differ in template and task as well as language, and most shared "
-        "middle features sit on template tokens, so this cannot separate language-independent concepts from a shared template",
+        "Confirmatory: middle-layer overlap": "the control graphs differ in template and task as well as language (and the Dallas "
+        "graph is pruned at a different threshold), so the test cannot fully separate language-independent concepts from a "
+        "shared template; the row-2 text shows where the shared features act (second audit)",
         "Confirmatory: the two-hop path": "the test could not discriminate: with 8 labelled groups the Dallas graph's "
         "permutation p cannot fall below about 1/8 (Texas carries its strongest path), the bottleneck path score ties across "
         "groups in the other graphs, and none of the wrong-intermediate labels occurs in any graph",

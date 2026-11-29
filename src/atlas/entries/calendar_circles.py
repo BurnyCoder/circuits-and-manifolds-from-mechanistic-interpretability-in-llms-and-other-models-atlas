@@ -129,6 +129,24 @@ def wrap_ratio(angles: np.ndarray) -> float:
     return float("nan")
 
 
+def max_gap_ratio(angles: np.ndarray) -> float:
+    """Largest gap between angularly neighbouring classes ÷ median of the other gaps: order-free, so it also catches an
+    open arc whose opening is not between the last and first class (second audit, after an independent code review)."""
+    a = np.sort(np.mod(angles, 2 * np.pi))
+    gaps = np.sort(np.diff(np.r_[a, a[0] + 2 * np.pi]))
+    return float(gaps[-1] / np.median(gaps[:-1]))
+
+
+def circularity_verdict(days_ratio: float, months_ratio: float, ordered: list[dict]) -> tuple[bool | None, bool, dict]:
+    """(passed, partial, closes) of the circularity audit row (criterion pre-stated in planned-runs.md, audit #2): days and
+    months each need a smaller wrap ratio than every size-matched ordered non-cyclic set whose angles are monotone
+    (score 1.0); a size with no such set counts as not shown; n/a if neither size has one."""
+    mono = {n: [o for o in ordered if o["n"] == n and o["score"] == 1.0] for n in (7, 12)}
+    closes = {nm: bool(mono[n]) and r < min(o["wrap_ratio"] for o in mono[n]) for nm, n, r in (("days", 7, days_ratio), ("months", 12, months_ratio))}
+    passed = None if not (mono[7] or mono[12]) else closes["days"] and closes["months"]
+    return passed, closes["days"] != closes["months"], closes
+
+
 def circle_stats(X: np.ndarray, y: np.ndarray, g: np.ndarray, n_cls: int) -> dict:
     """Remove template means, PCA, class-mean angles in PC1–PC2, cyclic-order score + permutation p-value."""
     Xc = X.copy()
@@ -178,6 +196,7 @@ def gpt2_part(ctx) -> dict:
     for name in ("days", "months"):
         m = out[name]["means"]
         out[name]["wrap_ratio"] = wrap_ratio(np.arctan2(m[:, 1], m[:, 0]))
+        out[name]["max_gap_ratio"] = max_gap_ratio(np.arctan2(m[:, 1], m[:, 0]))
     ordered = []
     for set_name, words in ORDERED_CONTROLS.items():
         for n in (7, 12):
@@ -185,7 +204,8 @@ def gpt2_part(ctx) -> dict:
                 continue
             X, y, g = activations(fwd, tok, words[:n], 7, ctx.device, bos=True)
             st = circle_stats(X, y, g, n)
-            ordered.append({"set": set_name, "n": n, "score": st["score"], "wrap_ratio": wrap_ratio(np.arctan2(st["means"][:, 1], st["means"][:, 0]))})
+            ang = np.arctan2(st["means"][:, 1], st["means"][:, 0])
+            ordered.append({"set": set_name, "n": n, "score": st["score"], "wrap_ratio": wrap_ratio(ang), "max_gap_ratio": max_gap_ratio(ang)})
             log.info("GPT-2 L7 ordered control %s (n=%d): order %.2f, wrap ratio %.2f", set_name, n, st["score"], ordered[-1]["wrap_ratio"])
     out["ordered_controls"] = ordered
     log.info("GPT-2 L7 wrap ratio: days %.2f, months %.2f", out["days"]["wrap_ratio"], out["months"]["wrap_ratio"])
@@ -349,6 +369,8 @@ def compute(ctx) -> None:
         "q_months_best_score": best_months["score"],
         "q_months_best_layer": best_months["layer"],
         "q_acc": qw["accuracy"],
+        # q_causal_best*: the reported layer of causal_verdict, i.e. the first passing layer if any layer passes, otherwise
+        # the layer with the highest success (no layer passes in the stored runs).
         "q_causal_best": best_q["success"],
         "q_causal_best_layer": best_q["layer"],
         "q_causal_best_rand": best_q["success_random_plane"],
@@ -360,9 +382,11 @@ def compute(ctx) -> None:
     }
     # Size-matched ordered, non-cyclic control sets whose angles are also monotone (the ones the cyclic-order score
     # cannot tell from a circle). Days/months "close into a circle" if their wrap ratio is below all of them.
-    mono = {n: [o for o in g2["ordered_controls"] if o["n"] == n and o["score"] == 1.0] for n in (7, 12)}
-    closes = {nm: bool(mono[n]) and g2[nm]["wrap_ratio"] < min(o["wrap_ratio"] for o in mono[n]) for nm, n in (("days", 7), ("months", 12))}
-    ordered_txt = "; ".join(f"{o['set']} ({o['n']}): order {o['score']:.2f}, wrap ratio {o['wrap_ratio']:.2f}" for o in g2["ordered_controls"])
+    circ_pass, circ_partial, _ = circularity_verdict(g2["days"]["wrap_ratio"], g2["months"]["wrap_ratio"], g2["ordered_controls"])
+    ordered_txt = "; ".join(f"{o['set']} ({o['n']}): order {o['score']:.2f}, wrap ratio "
+                            + ("n/a (not monotone)" if np.isnan(o["wrap_ratio"]) else f"{o['wrap_ratio']:.2f}") for o in g2["ordered_controls"])
+    summary["g2_days_max_gap_ratio"] = g2["days"]["max_gap_ratio"]
+    summary["g2_months_max_gap_ratio"] = g2["months"]["max_gap_ratio"]
     repl = [
         verdict_row(
             "Days and months are arranged in cyclic order (GPT-2 small, layer 7)",
@@ -399,12 +423,15 @@ def compute(ctx) -> None:
             "Audit: the day and month codes close into a circle, unlike ordered non-cyclic word sets",
             "circles for days and months in GPT-2 L7 (Fig. 1)",
             f"wrap gap ÷ median other gap (1 = evenly closed circle): days {g2['days']['wrap_ratio']:.2f}, months {g2['months']['wrap_ratio']:.2f}; "
-            f"ordered non-cyclic sets, same pipeline: {ordered_txt}",
+            f"ordered non-cyclic sets, same pipeline: {ordered_txt}. Order-free largest-gap ratio (reported): days "
+            f"{g2['days']['max_gap_ratio']:.2f}, months {g2['months']['max_gap_ratio']:.2f}"
+            + (" (equal to the wrap ratios: the largest gap is the wrap gap)" if np.allclose(
+                [g2["days"]["max_gap_ratio"], g2["months"]["max_gap_ratio"]], [g2["days"]["wrap_ratio"], g2["months"]["wrap_ratio"]]) else ""),
             "days and months each have a smaller wrap ratio than every size-matched ordered non-cyclic set whose angles are also "
             "in monotone order (a size with no such set counts as not shown); partial if one of the two; n/a if neither size has "
             "such a set (pre-stated 2026-11-29, audit re-analysis)",
-            None if not (mono[7] or mono[12]) else closes["days"] and closes["months"],
-            partial=closes["days"] != closes["months"],
+            circ_pass,
+            partial=circ_partial,
         ),
     ]
     clean = lambda st: {k: st[k] for k in ("points", "labels", "means", "var", "score", "p", "sae") if k in st}  # noqa: E731

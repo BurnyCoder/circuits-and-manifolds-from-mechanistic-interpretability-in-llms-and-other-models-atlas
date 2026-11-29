@@ -18,6 +18,7 @@ from pathlib import Path
 
 from . import verdict_diff as vd
 from .common.env import RESULTS, ROOT
+from .common.post_hoc import RETESTS
 from .verdict_diff import table as verdict_changes  # rows changed between two revisions (needs git)
 
 EXPERIMENTS = ROOT / "reports" / "experiments"
@@ -62,7 +63,7 @@ def scoreboard_table(res: dict[str, dict], from_dir: Path = ROOT) -> str:
     """
     lines = ["| Entry | Models | Pre-stated verdict rows | ✅ pass | 🟡 partial | ❌ fail | Post-hoc rows (not counted) | Runtime (s) | Generated (UTC) |",
              "|---|---|---|---|---|---|---|---|---|"]
-    totals = {"pass": 0, "partial": 0, "fail": 0, "claims": 0, "post_hoc": 0, "retested": 0}
+    totals = {"pass": 0, "partial": 0, "fail": 0, "claims": 0, "post_hoc": 0, "retested": 0, "controlled": 0}
     for slug, r in res.items():
         # Post-hoc rows (analysis chosen after seeing results for that claim) are listed but never counted.
         pre = [row for row in r["replication"] if not row.get("post_hoc")]
@@ -73,9 +74,14 @@ def scoreboard_table(res: dict[str, dict], from_dir: Path = ROOT) -> str:
             totals[k] += v
         totals["claims"] += len(verdicts)
         totals["post_hoc"] += n_post
-        # Counted rows whose claim a counted confirmatory row re-tests (common/post_hoc.py RETESTS): the same claim then
-        # appears twice in the counts (second independent audit, 2026-11-29: the column used to say "claims").
-        totals["retested"] += sum(1 for row in pre if row.get("retest"))
+        # Counted rows linked to a counted confirmatory row (common/post_hoc.py RETESTS; second independent audit): a
+        # "Confirmatory:" row re-tests the same claim, so that claim appears twice in the counts; a "Confirmatory control:"
+        # row is a control of a related claim. The column used to say "claims".
+        for prefix, conf in RETESTS.get(slug, {}).items():
+            src = next((row for row in pre if row.get("claim", "").startswith(prefix)), None)
+            tgt = next((row for row in pre if row.get("claim", "").startswith(conf)), None)
+            if src is not None and tgt is not None:
+                totals["controlled" if conf.startswith("Confirmatory control") else "retested"] += 1
         meta = r["meta"]
         runtime = meta.get("runtime_s")
         link = Path(os.path.relpath(EXPERIMENTS / slug / "experiment.md", from_dir)).as_posix()
@@ -87,8 +93,10 @@ def scoreboard_table(res: dict[str, dict], from_dir: Path = ROOT) -> str:
     lines.append(f"| **Total ({len(res)} entries)** | | **{totals['claims']}** | **{totals['pass']}** | "
                  f"**{totals['partial']}** | **{totals['fail']}** | **{totals['post_hoc']}** | | |")
     lines.append("")
-    lines.append(f"{totals['retested']} of the {totals['claims']} counted rows are claims that a counted confirmatory row re-tests, so "
-                 f"the counts cover {totals['claims'] - totals['retested']} distinct claims (a claim and its re-test both count).")
+    distinct = totals["claims"] - totals["retested"]
+    lines.append(f"{totals['retested']} of the {totals['claims']} counted rows are claims that a counted confirmatory row re-tests, and "
+                 f"{totals['controlled']} more have a counted confirmatory control of a related claim, so the counts cover {distinct} "
+                 f"distinct claims ({distinct - totals['controlled']} if those controls are read as re-tests).")
     return "\n".join(lines)
 
 

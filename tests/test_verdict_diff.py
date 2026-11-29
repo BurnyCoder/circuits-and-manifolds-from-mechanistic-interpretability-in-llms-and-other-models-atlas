@@ -61,3 +61,10 @@ def test_audit_table_lists_only_rows_added_since_base(tmp_path, monkeypatch):
     monkeypatch.setattr(verdict_diff, "_old_rows", lambda path, rev: NEW)  # "Audit: added" existed at the base
     table = report.audit_table("base")
     assert "Audit: second" in table and "Audit: added" not in table
+
+
+def test_only_the_newest_audit_is_open():
+    """A finished audit must name its end revision, or later reruns would rewrite its generated tables."""
+    from atlas import report
+
+    assert all(a["end"] for a in report.AUDITS[:-1])

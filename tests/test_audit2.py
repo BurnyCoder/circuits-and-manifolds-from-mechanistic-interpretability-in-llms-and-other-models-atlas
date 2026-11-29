@@ -9,7 +9,7 @@ import numpy as np
 from atlas.common.geometry import cyclic_order_score
 from atlas.entries.attribution_graphs import two_hop_verdict
 from atlas.entries.block_sparse import TIE, beats
-from atlas.entries.calendar_circles import causal_verdict, wrap_ratio
+from atlas.entries.calendar_circles import causal_verdict, circularity_verdict, max_gap_ratio, wrap_ratio
 
 
 def test_calendar_causal_row_checks_every_layer():
@@ -88,3 +88,24 @@ def test_helix_fit_recovers_a_planted_helix_and_rejects_a_shuffled_one():
     tr, te = np.arange(100) % 5 != 0, np.arange(100) % 5 == 0
     assert fit_r2(Z, B, tr, te)[1] > 0.99
     assert fit_r2(Z, basis(rng.permutation(a)), tr, te)[1] < 0.5
+
+
+def test_max_gap_ratio_catches_an_arc_that_opens_anywhere():
+    """An arc can open between any two classes (days have no natural first item). The wrap ratio only checks the
+    last→first gap; the largest-gap ratio is order-free."""
+    arc = np.linspace(0, np.pi, 7)
+    rotated = arc[[4, 5, 6, 0, 1, 2, 3]]  # same arc, opening between classes 3 and 4
+    assert np.isnan(wrap_ratio(rotated)) or wrap_ratio(rotated) < 2  # the wrap gap misses an arc opening elsewhere
+    assert max_gap_ratio(rotated) > 5 and max_gap_ratio(arc) > 5
+    assert abs(max_gap_ratio(np.linspace(0, 2 * np.pi, 7, endpoint=False)) - 1) < 1e-9
+
+
+def test_circularity_verdict_follows_the_audit_criterion():
+    ordered = [{"n": 7, "score": 1.0, "wrap_ratio": 3.0}, {"n": 7, "score": 0.3, "wrap_ratio": float("nan")},
+               {"n": 12, "score": 0.75, "wrap_ratio": float("nan")}]
+    # days below every monotone 7-set; no monotone 12-set, so months "not shown" -> partial
+    assert circularity_verdict(1.5, 2.1, ordered)[:2] == (False, True)
+    assert circularity_verdict(3.5, 2.1, ordered)[:2] == (False, False)
+    both = ordered + [{"n": 12, "score": 1.0, "wrap_ratio": 4.0}]
+    assert circularity_verdict(1.5, 2.1, both)[:2] == (True, False)
+    assert circularity_verdict(1.5, 2.1, [o for o in ordered if o["score"] < 1])[0] is None  # no monotone set at all: n/a
