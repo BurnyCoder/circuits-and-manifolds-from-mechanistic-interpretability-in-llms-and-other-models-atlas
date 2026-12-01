@@ -56,7 +56,7 @@ export default function EntryPage() {
           <p className="verdict-line">
             Our recomputation, pre-stated claims: <span className="outcome pass">{t.pass} pass</span> ·{' '}
             <span className="outcome partial">{t.partial} partial</span> · <span className="outcome fail">{t.fail} fail</span>
-            {t.postHoc > 0 && <> · {t.postHoc} post-hoc row{t.postHoc > 1 ? 's' : ''} (not counted)</>} — details below.
+            {t.postHoc > 0 && <> · {t.postHoc} post-hoc row{t.postHoc > 1 ? 's' : ''} (not counted)</>}; details below.
           </p>
         )}
       </header>
@@ -88,7 +88,7 @@ export default function EntryPage() {
         <blockquote className="quote">
           “{q.text}”
           <cite>
-            — {qc ? <a href={qc.url} target="_blank" rel="noopener">{qc.authors} ({qc.year}), {qc.title}</a> : q.source}
+            Source: {qc ? <a href={qc.url} target="_blank" rel="noopener">{qc.authors} ({qc.year}), {qc.title}</a> : q.source}
             {q.where ? `, ${q.where}` : ''}
           </cite>
         </blockquote>
@@ -138,7 +138,7 @@ export default function EntryPage() {
                 <a href={r.url} target="_blank" rel="noopener">
                   {r.who}
                 </a>{' '}
-                · <i>{r.model}</i> — {r.note}
+                · <i>{r.model}</i>: {r.note}
               </li>
             ))}
           </ul>
@@ -153,7 +153,7 @@ export default function EntryPage() {
               <li key={c.id} id={`cite-${c.id}`}>
                 {c.authors} ({c.year}). <a href={c.url} target="_blank" rel="noopener">{c.title}</a>
                 {c.venue ? `. ${c.venue}` : ''}
-                {c.where ? ` — ${c.where}` : ''}
+                {c.where ? `: ${c.where}` : ''}
               </li>
             ))}
           </ol>
@@ -166,7 +166,7 @@ export default function EntryPage() {
                 .filter((s) => entryBySlug[s])
                 .map((s) => (
                   <li key={s}>
-                    <Link to={`/entry/${s}`}>{entryBySlug[s].title}</Link> — {entryBySlug[s].summary}
+                    <Link to={`/entry/${s}`}>{entryBySlug[s].title}</Link>: {entryBySlug[s].summary}
                   </li>
                 ))}
             </ul>

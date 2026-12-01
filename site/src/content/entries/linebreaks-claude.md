@@ -7,7 +7,7 @@ models: [Claude 3.5 Haiku]
 fidelity: redrawn
 evidence: causal
 order: 125
-summary: Claude counts characters on a rippled curve, and attention heads rotate that curve onto the line width to sense when a line is full — live simulations of the mechanism.
+summary: Claude counts characters on a rippled curve, and attention heads rotate that curve onto the line width to sense when a line is full. Live simulations of the mechanism.
 viz: linebreaks-claude
 locations:
   - { model: claude-3.5-haiku, part: band, depth: [0, 12], label: "layer-0/1 heads build the character-count manifold (~6-D, rippled) (position illustrative: the paper gives layers 0–1 for counting and no depth for boundary heads)" }
@@ -27,7 +27,7 @@ citations:
     year: 2025
     url: https://arxiv.org/abs/2505.18235
 replications:
-  - who: Sinii & Balagansky (T-Tech) — counting manifold in open LLMs
+  - who: Sinii & Balagansky (T-Tech), counting manifold in open LLMs
     url: https://t-tech-manifolds.hf.space/
     model: GPT-2, Pythia, Gemma, Qwen3, Llama
     outcome: partial
@@ -44,14 +44,14 @@ replications:
 To wrap text at a fixed width, Claude must know how far along the line it is and whether the next word will fit. The
 paper shows how: early attention heads add up the lengths of the tokens since the last newline, producing a character
 count stored on a curve that twists through about six dimensions, read by ten or so "place-cell" features. Then
-"boundary heads" compare this count with the line width — their attention mechanism literally rotates one curve onto the
-other — so the model sees how many characters remain, and a final step compares that with the length of the next word.
+"boundary heads" compare this count with the line width (their attention mechanism literally rotates one curve onto the
+other) so the model sees how many characters remain, and a final step compares that with the length of the next word.
 Inserting odd tokens like "@@" can fool the counting heads, a kind of visual illusion for the model.
 
 ## How it works (technical)
 
 The layer-2 residual means for counts 1–150 put 95% of their variance in 6 principal components; a linear probe after
-layer 1 reaches $R^2$ = 0.985. Cosine-similarity matrices "ring" — a diagonal band plus echoes — which the authors explain
+layer 1 reaches $R^2$ = 0.985. Cosine-similarity matrices "ring" (a diagonal band plus echoes), which the authors explain
 with an optimal-packing argument and a particle simulation (§2.5, Fig. 12: 100 points on a 6-D hypersphere, each
 attracted to its 6 closest neighbours on each side and repelled by all other points, with circle topology). The second
 tab runs a simplified variant of the paper's particle simulation (§2.5, Fig. 12): 60 points, gradient descent on

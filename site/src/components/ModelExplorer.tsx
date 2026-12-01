@@ -261,12 +261,12 @@ export default function ModelExplorer() {
 
   return (
     <section className="panel explorer" aria-label="Model explorer">
-      <h2 style={{ marginBottom: 4 }}>Explore the models — click a glowing part or a tiny circuit</h2>
+      <h2 style={{ marginBottom: 4 }}>Explore the models: click a glowing part or a tiny circuit</h2>
       <p className="viz-note" style={{ marginTop: 0 }}>
         Architecture diagrams of the models in this atlas. Glowing parts host a circuit, manifold, neuron family, feature or
-        direction (colored by category). The tiny pictures on the right are miniature versions of those findings — click one
+        direction (colored by category). The tiny pictures on the right are miniature versions of those findings: click one
         to expand its full interactive visualization below. Closed models are drawn by relative depth (layer counts are not
-        public); the three <b>General</b> views pool models by relative depth — <b>General neural network</b> holds every finding in the atlas.
+        public); the three <b>General</b> views pool models by relative depth: <b>General neural network</b> holds every finding in the atlas.
       </p>
       <div className="tabs model-tabs" role="tablist" aria-label="Choose a model">
         {MODELS.map((x) => (
@@ -340,7 +340,7 @@ export default function ModelExplorer() {
               ) : (
                 <FindingList hits={pins.map((p) => ({ entry: p.entry, loc: { model: modelId, part: 'embed', label: `${p.n} location${p.n > 1 ? 's' : ''} in this model` } }))} expanded={expanded} onExpand={expand} />
               )}
-              {focus && <p className="viz-note">Hovering: {describe(m, focus)} — click to open.</p>}
+              {focus && <p className="viz-note">Hovering: {describe(m, focus)}, click to open.</p>}
             </>
           )}
         </aside>

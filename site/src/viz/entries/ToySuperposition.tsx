@@ -117,7 +117,7 @@ export default function ToySuperposition(_: VizProps) {
       <HowTo>
         Five features (colored, more important = purple end) must share a <b>2-dimensional</b> hidden space. Each arrow is a
         feature's direction W<sub>i</sub>. Slide toward rare features: the model stops dropping the unimportant ones and packs
-        all five into the plane as a pentagon — superposition. It is training live in your browser.
+        all five into the plane as a pentagon: superposition. It is training live in your browser.
       </HowTo>
       <div className="viz-controls">
         <label>

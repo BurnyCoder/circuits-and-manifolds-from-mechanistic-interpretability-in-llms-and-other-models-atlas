@@ -7,7 +7,7 @@ models: [4-layer transformer (trained here)]
 fidelity: recomputed
 evidence: correlational
 order: 130
-summary: A transformer trained on a simple hidden Markov process lets a linear readout recover the Bayes-optimal beliefs — a fractal in a triangle — though our pre-stated control test failed because an untrained network already decodes most of them.
+summary: A transformer trained on a simple hidden Markov process lets a linear readout recover the Bayes-optimal beliefs (a fractal in a triangle), though our pre-stated control test failed because an untrained network already decodes most of them.
 viz: belief-fractal
 data: belief-fractal.json
 locations:
@@ -32,7 +32,7 @@ replications:
 ## In plain words
 
 Imagine a machine with three hidden moods that emits letters A, B, C, each mood favouring one letter. You only see the
-letters. The best possible guess about the hidden mood after a sequence is a set of probabilities — a point inside a
+letters. The best possible guess about the hidden mood after a sequence is a set of probabilities: a point inside a
 triangle (one corner per mood). As you consider all possible letter histories, these "belief" points form a beautiful
 **fractal**. Shai et al. trained a transformer only to predict the next letter and found the same fractal, linearly, in
 its activations: the network computes the Bayes-optimal belief even though nobody asked it to.

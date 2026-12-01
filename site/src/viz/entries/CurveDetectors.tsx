@@ -98,7 +98,7 @@ export default function CurveDetectors({ data }: VizProps) {
             We show InceptionV1 synthetic curves (arcs) at every orientation and read each curve neuron in layer mixed3b.
             Each colored petal is one neuron's response by orientation (at its best radius), normalized to its peak and
             colored by its preferred orientation. Together the ten petals cover nearly the full 360° (with gaps, as the article
-            notes). Dashed gray: 10 of the 20 random other mixed3b control neurons — mostly round, i.e. not orientation-tuned.
+            notes). Dashed gray: 10 of the 20 random other mixed3b control neurons, mostly round, i.e. not orientation-tuned.
           </HowTo>
           <div className="two-col">
             <Polar
@@ -118,7 +118,7 @@ export default function CurveDetectors({ data }: VizProps) {
           </div>
           <Kpis
             items={[
-              ['median orientation selectivity — curve neurons', d.summary.sel_curve_median.toFixed(2)],
+              ['median orientation selectivity, curve neurons', d.summary.sel_curve_median.toFixed(2)],
               ['… random control neurons', d.summary.sel_control_median.toFixed(2)],
               ['largest gap between preferred orientations', `${d.summary.max_orient_gap.toFixed(0)}°`],
               ['neurons preferring curves > 1.5× over lines', `${d.summary.n_curve_gt_line}/10`],

@@ -94,10 +94,10 @@ const CASES: Record<string, Case> = {
     ],
     interventions: [
       { label: 'none', result: '95' },
-      { label: 'ask how it added', result: 'describes the school carrying algorithm — not what the circuit does' },
+      { label: 'ask how it added', result: 'describes the school carrying algorithm, not what the circuit does' },
       { label: 'swap the "_6+_9" lookup for "_9+_9" in another context', result: '1995 becomes 1998' },
     ],
-    finding: 'Two parallel paths — a rough magnitude estimate and an exact ones digit from a lookup table — combine; the model’s verbal explanation does not match.',
+    finding: 'Two parallel paths (a rough magnitude estimate and an exact ones digit from a lookup table) combine; the model’s verbal explanation does not match.',
   },
   multilingual: {
     title: 'Multilingual concepts',
@@ -192,7 +192,7 @@ const CASES: Record<string, Case> = {
       { label: 'cos(23423)', result: 'made up: no computation, a guess presented as work' },
       { label: 'change the hint', result: 'the "derived" intermediate result changes to fit the new hint (motivated reasoning)' },
     ],
-    finding: 'Three regimes — faithful, fabricated and motivated reasoning — are distinguishable in the graphs.',
+    finding: 'Three regimes (faithful, fabricated and motivated reasoning) are distinguishable in the graphs.',
   },
   hidden: {
     title: 'A hidden goal',
@@ -229,7 +229,7 @@ export default function BiologyClaude(_: VizProps) {
     <div>
       <HowTo>
         Redrawn summaries of the attribution graphs Anthropic published for Claude 3.5 Haiku (labels paraphrased; grey =
-        input tokens, purple = groups of features, green = output). Pick a case study and try the interventions they ran —
+        input tokens, purple = groups of features, green = output). Pick a case study and try the interventions they ran:
         the outcomes are the published results. For real, explorable graphs on an open model see the Gemma-2-2B entry.
       </HowTo>
       <div className="tabs">

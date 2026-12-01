@@ -7,7 +7,7 @@ models: [Claude Sonnet 4.5, Claude Haiku 4.5, Claude Opus 4.5]
 fidelity: redrawn
 evidence: causal
 order: 505
-summary: A small, verbalizable set of concepts in Claude's middle layers works like a global workspace — reportable, steerable and used for silent multi-step reasoning.
+summary: A small, verbalizable set of concepts in Claude's middle layers works like a global workspace (reportable, steerable and used for silent multi-step reasoning).
 viz: workspace-claude
 locations:
   - { model: claude-sonnet-4.5, part: band, depth: [38, 92], label: J-space workspace band (~25 concepts at a time) }
@@ -26,7 +26,7 @@ citations:
     year: 2026
     url: https://www.anthropic.com/research/global-workspace
   - id: jpp
-    title: "Circuits Updates — October 2026: the J++ lens"
+    title: "Circuits Updates, October 2026: the J++ lens"
     authors: Ayonrinde, Lindsey
     year: 2026
     url: https://transformer-circuits.pub/2026/october-update/index.html
@@ -57,7 +57,7 @@ replications:
 
 Psychologists describe a "global workspace": a small stage of things you are currently aware of and can talk about,
 while lots of processing happens backstage. Anthropic found something analogous in Claude. A lens that reads what each
-layer "would say" exposes a band of middle layers holding a couple of dozen concepts at once — the ones the model can
+layer "would say" exposes a band of middle layers holding a couple of dozen concepts at once: the ones the model can
 report, hold on purpose, reason with silently (21, then 42, before answering 49), and pass along. Swapping one concept
 there (France → China) changes its answers about capital, language and continent together (one example; 76/192 top-1
 across categories); wiping it out

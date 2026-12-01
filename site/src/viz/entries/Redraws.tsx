@@ -30,7 +30,7 @@ export function ScalingMono(_: VizProps) {
       />
       {tab === 'split' && (
         <>
-          <HowTo>One “San Francisco” feature in the 1M-feature dictionary becomes 2 features at 4M and 11 at 34M — finer and finer aspects of the same concept (published counts; layout illustrative).</HowTo>
+          <HowTo>One “San Francisco” feature in the 1M-feature dictionary becomes 2 features at 4M and 11 at 34M: finer and finer aspects of the same concept (published counts; layout illustrative).</HowTo>
           <svg viewBox="0 0 640 260" style={{ width: '100%', maxWidth: 640 }}>
             {levels.map((l, li) =>
               [...Array(l.n).keys()].map((k) => {

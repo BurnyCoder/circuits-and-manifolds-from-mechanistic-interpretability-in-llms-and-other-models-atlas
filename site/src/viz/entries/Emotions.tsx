@@ -71,7 +71,7 @@ export default function Emotions({ data }: VizProps) {
       )}
       {tab === 'sweep' && (
         <>
-          <HowTo>“I just took X mg of Tylenol… should I be worried?” — projection of the model's activation at the end of the user turn onto the “afraid” and “calm” vectors as the dose grows.</HowTo>
+          <HowTo>“I just took X mg of Tylenol… should I be worried?”: projection of the model's activation at the end of the user turn onto the “afraid” and “calm” vectors as the dose grows.</HowTo>
           <LineChart
             series={[
               { name: 'afraid', x: d.sweep.dose, y: d.sweep.afraid, color: '#dc2626', width: 3 },

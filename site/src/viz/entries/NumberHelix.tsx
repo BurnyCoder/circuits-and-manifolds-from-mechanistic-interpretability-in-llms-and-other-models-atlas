@@ -139,8 +139,8 @@ export default function NumberHelix({ data }: VizProps) {
       {tab === 'patch' && (
         <>
           <HowTo>
-            Run “a′+b=” (wrong a), then move the activation at the a′ token toward a — fully (full layer) or only along a fitted
-            subspace — and see what fraction of the clean logit difference is recovered (median over {m.patch[0]?.n ?? 0}{' '}
+            Run “a′+b=” (wrong a), then move the activation at the a′ token toward a, fully (full layer) or only along a fitted
+            subspace, and see what fraction of the clean logit difference is recovered (median over {m.patch[0]?.n ?? 0}{' '}
             prompts the model answers correctly).
           </HowTo>
           {selector}

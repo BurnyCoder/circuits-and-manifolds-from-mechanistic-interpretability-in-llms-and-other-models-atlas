@@ -7,7 +7,7 @@ models: [Othello-GPT]
 fidelity: recomputed
 evidence: mixed
 order: 40
-summary: A transformer trained only on Othello move lists builds an internal, editable map of the board — linear once you say "mine" and "theirs" instead of black and white.
+summary: A transformer trained only on Othello move lists builds an internal, editable map of the board, linear once you say "mine" and "theirs" instead of black and white.
 viz: othello
 data: othello-gpt.json
 locations:
@@ -46,7 +46,7 @@ replications:
     model: Othello-GPT (TransformerLens checkpoint)
     outcome: ours
     note: Legal-move rate, linear probes at every layer with three controls, and probe-direction interventions on new synthetic games from our own engine.
-  - who: Nanda, Lee & Wattenberg — linear (not just nonlinear) board representation
+  - who: Nanda, Lee & Wattenberg, linear (not just nonlinear) board representation
     url: https://arxiv.org/abs/2309.00941
     model: Othello-GPT
     outcome: replicated
@@ -58,7 +58,7 @@ replications:
 Othello-GPT never sees a board. It reads move sequences ("C4, E3, F6, …") and learns to predict a legal next move.
 To do that well it seems to rebuild the board internally: a simple linear readout of its activations recovers which
 squares are occupied and by whom. The twist found by Nanda et al.: the model doesn't think in "black" and "white" but in
-**"mine" and "theirs"** — relative to whose turn it is. With that labeling the board becomes linearly readable, and you
+**"mine" and "theirs"**: relative to whose turn it is. With that labeling the board becomes linearly readable, and you
 can even *edit* it: push one square's activation from "theirs" to "mine" and the model changes which moves it
 considers legal, as if the board had changed.
 

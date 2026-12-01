@@ -1,5 +1,5 @@
 // SAE manifolds: regime map (manifold × k) and, for a chosen manifold and k, the manifold's points colored by which
-// SAE atom fires most — capture (few atoms), shattering (many local patches) or dilution.
+// SAE atom fires most: capture (few atoms), shattering (many local patches) or dilution.
 import * as d3 from 'd3'
 import { useState } from 'react'
 import type { VizProps } from '../registry'

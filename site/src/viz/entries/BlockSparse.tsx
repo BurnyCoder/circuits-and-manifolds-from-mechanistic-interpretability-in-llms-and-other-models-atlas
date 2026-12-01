@@ -21,7 +21,7 @@ export default function BlockSparse({ data }: VizProps) {
         Left: toy concepts that each live on a sphere in their own 3-D subspace. A block-sparse featurizer (latents grouped into
         blocks of 4, whole blocks switched on or off) keeps each concept in one block; a standard TopK SAE with the same budget
         splits it across single directions. Right: InceptionV1's responses to curves at every orientation, projected on two
-        principal components — a ring colored by orientation.
+        principal components: a ring colored by orientation.
       </HowTo>
       <div className="two-col">
         <div>

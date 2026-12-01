@@ -7,7 +7,7 @@ models: [attn-only-2l, GPT-2 small, Pythia-160M]
 fidelity: recomputed
 evidence: mixed
 order: 10
-summary: Two attention heads team up to continue repeated patterns — [A][B] … [A] → [B] — and they appear in a sudden phase change early in training.
+summary: Two attention heads team up to continue repeated patterns ([A][B] … [A] → [B]), and they appear in a sudden phase change early in training.
 viz: induction
 data: induction-heads.json
 locations:
@@ -60,7 +60,7 @@ model is much more confident that "Potter" follows the next "Harry". An **induct
 does this lookup: when it sees token **A**, it searches the context for an earlier **A**, looks at the token that came
 right after it (**B**), and boosts **B** as the next prediction.
 
-It cannot do this alone. A second head in an *earlier* layer — a **previous-token head** — first writes "the token
+It cannot do this alone. A second head in an *earlier* layer (a **previous-token head**) first writes "the token
 before me was A" into every position. The induction head then matches its current token against those notes. This
 two-step trick is why induction needs at least two layers.
 
@@ -80,7 +80,7 @@ the output. Olsson et al. define induction heads behaviourally: on a repeated ra
 score repeats 25 tokens four times; we repeat them twice), a head is an induction head if it attends from each token in the repeat to the token *after* that token's first occurrence
 (prefix matching) and increases that token's logit (copying).
 
-**What we measured.** On repeated random tokens ({{a2_loss_first}} nats loss on the first half — worse than uniform
+**What we measured.** On repeated random tokens ({{a2_loss_first}} nats loss on the first half, worse than uniform
 guessing over the 48k-token vocabulary, 10.8 nats, because a trained model confidently expects real text),
 the 2-layer attention-only model predicts the repeat almost perfectly ({{a2_loss_second}} nats). Its previous-token
 head is {{a2_prev_head}} (score {{a2_prev_score}}), and the induction head(s) {{a2_ind_heads}} reach a score of
@@ -92,7 +92,7 @@ nats on average over every same-size set (the review asked for all sets instead 
 
 **Phase change.** Across Pythia-160M checkpoints, the strongest induction score rises from {{pythia_init_ind}} at
 initialization to {{pythia_final_ind}}, with the largest single jump between {{pythia_jump_lo_B}}B and
-{{pythia_jump_hi_B}}B training tokens — early in a 300B-token run. This is consistent with the abrupt early formation
+{{pythia_jump_hi_B}}B training tokens, early in a 300B-token run. This is consistent with the abrupt early formation
 Olsson et al. report (their Argument 1): about 1–3B tokens in their small models, 2.5–5B in larger ones.
 
 ## Limitations

@@ -15,7 +15,7 @@ locations:
   - { model: modadd-1l, part: embed, label: numbers placed on circles at a few key frequencies }
   - { model: modadd-1l, part: attn, layer: 0, label: attention combines the a and b waves }
   - { model: modadd-1l, part: mlp, layer: 0, label: periodic neurons compute cos/sin(w(a+b)) }
-  - { model: modadd-1l, part: unembed, label: reads cos(w(a+b-c)) — constructive interference at the answer }
+  - { model: modadd-1l, part: unembed, label: reads cos(w(a+b-c)) (constructive interference at the answer) }
 tags: [grokking, Fourier features, progress measures, weight decay, circles]
 related: [number-helix, calendar-circles, geometric-calculator]
 citations:
@@ -47,16 +47,16 @@ replications:
     model: 1-layer transformer, p = 113, 3 seeds + no-weight-decay control
     outcome: ours
     note: Trained from scratch with the paper's hyper-parameters; Fourier analysis, neuron periodicity and a causal frequency ablation.
-  - who: "Grokking, Visualized — 22 preregistered runs (Burian 2026)"
+  - who: "Grokking, Visualized: 22 preregistered runs (Burian 2026)"
     url: https://burnycoder.github.io/visualizing-grokking-modular-addition-in-transformer/
     model: same 1-layer transformer; 11 seeds + no-weight-decay, random-label and fixed-split controls (Hugging Face BurnyCoder/grokking-modular-addition-runs)
     outcome: partial
-    note: "Preregistered: 4 of 5 tests supported — grokking needs weight decay, restricted loss falls before test loss, excluded loss rises, Fourier sparsity is learned (11/11 seeds each); the strict key-frequency ablation test is not supported (6/11). Seed 0 starts from the paper's initial weights and ends with the paper's key frequencies. Includes a 22-chapter explorable explanation and a scrubbable dashboard."
+    note: "4 of 5 preregistered tests supported: grokking needs weight decay, restricted loss falls before test loss, excluded loss rises, Fourier sparsity is learned (11/11 seeds each); the strict key-frequency ablation test is not supported (6/11). Seed 0 starts from the paper's initial weights and ends with the paper's key frequencies. Includes a 22-chapter explorable explanation and a scrubbable dashboard."
 ---
 
 ## In plain words
 
-Train a small network on a clock-arithmetic table — "what is (a + b) mod 113?" — showing it only 30% of the answers.
+Train a small network on a clock-arithmetic table ("what is (a + b) mod 113?") showing it only 30% of the answers.
 First it simply memorizes the training examples: training accuracy hits 100% while test accuracy stays near chance.
 Thousands of steps later, with nothing changed, test accuracy suddenly jumps to 100%. This delayed generalization is
 called **grokking** (Power et al. 2022).
@@ -85,7 +85,7 @@ performance while ablating the others slightly *improves* loss.
 - Seed 0 reaches ≥ 99% train accuracy at epoch {{train99_epoch_s0}} but ≥ 95% test accuracy only at epoch
   {{test95_epoch_s0}} (accuracies are logged every 100 epochs); the worst seed ends at {{final_test_acc_min|pct}} test
   accuracy.
-- Key frequencies per seed: {{key_freqs_all}} — different seeds pick different circles, as expected; at most
+- Key frequencies per seed: {{key_freqs_all}}; different seeds pick different circles, as expected; at most
   {{n_freq_90_max}} of the 56 frequencies carry 90% of the squared norm of the embedding's non-constant Fourier
   components (the constant term is < 4e-5 of it, negligible).
 - {{frac_periodic_s0|pct}} of seed-0 neurons have one dominant frequency (> 85% of variance).

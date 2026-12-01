@@ -42,12 +42,12 @@ replications:
     model: Qwen3-1.7B (GPT-2 small control)
     outcome: ours
     note: Probes by layer with a shuffled-label control, per-count mean geometry, cosine ringing, and newline-prediction AUC.
-  - who: Sinii & Balagansky (T-Tech) — "Chasing the Counting Manifold in Open LLMs"
+  - who: Sinii & Balagansky (T-Tech), "Chasing the Counting Manifold in Open LLMs"
     url: https://t-tech-manifolds.hf.space/
     model: probes on 7 models (Llama-3.1-8B, Gemma-2-9B, Qwen3-8B, Pythia-160M/410M, Gemma-3-4B, GPT-2); Qwen3 0.6B–8B on newline accuracy only
     outcome: partial
     note: Linear decodability (R² up to 0.87; GPT-2 only 0.36), compactness (PC1–6 hold 96.6–98.7% in the stronger models, 81.7% for GPT-2) and a helix with period ≈ 155 replicate (the source writes "T=154.7 tokens" while its index counts characters since the last newline, so the unit is ambiguous), all at a fixed 150-character width; Anthropic's very-early-layer peak does not; no ablations or QK-twisting analysis.
-  - who: statescope — counting pathway in a hybrid model
+  - who: statescope, counting pathway in a hybrid model
     url: https://github.com/mconcat/statescope
     model: Qwen3.5-0.8B (GatedDeltaNet hybrid)
     outcome: partial
@@ -57,7 +57,7 @@ replications:
 ## In plain words
 
 When text is hard-wrapped at, say, 80 characters, a model predicting the next token must notice when the line is
-almost full and emit a newline. Anthropic found that Claude 3.5 Haiku keeps a running **character count** — not on a
+almost full and emit a newline. Anthropic found that Claude 3.5 Haiku keeps a running **character count**, not on a
 straight number line, but on a curve that twists through about six dimensions, with sparse "place-cell"-like features
 tiling it. Special attention heads then rotate this curve so it lines up with the line width and the model can see
 how much room is left. Claude is closed, so here we look for the same counting manifold in open models.
@@ -66,7 +66,7 @@ how much room is left. Claude is closed, so here we look for the same counting m
 
 Gurnee et al. average Haiku's layer-2 residual stream for each count (1–150): the top 6 principal components hold 95% of
 the variance, the curve is helix-like, and the cosine-similarity matrix of the means "rings" (a diagonal band plus
-echoes) — the signature of a rippled curve that trades dimension for distinguishability. A linear probe after layer 1
+echoes), the signature of a rippled curve that trades dimension for distinguishability. A linear probe after layer 1
 reaches $R^2$ = 0.985.
 
 **What we measured** (Qwen3-1.7B, {{q_tokens}} tokens of WikiText wrapped at 40–150 characters):

@@ -46,7 +46,7 @@ replications:
 ## In plain words
 
 Standard sparse autoencoders assume each concept is one direction that is either on or off. Fel et al. argue that most
-visual concepts are small subspaces instead — "where on the hand" or "which orientation" is a position inside the
+visual concepts are small subspaces instead: "where on the hand" or "which orientation" is a position inside the
 concept, not a separate concept. A block-sparse featurizer groups latents into blocks and switches whole blocks on or
 off, so one block can hold a whole little manifold. Fel et al. report that in InceptionV1 a single block covers every
 curve orientation, the same family of curve detectors described by the Distill Circuits thread; our controls below

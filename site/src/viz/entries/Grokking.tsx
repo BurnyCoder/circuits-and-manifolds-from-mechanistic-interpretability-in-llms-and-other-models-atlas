@@ -292,8 +292,8 @@ function Progress() {
         items={[
           [`restricted loss −90% at step`, String(p.t_restricted_drop ?? 'never')],
           [`test loss −90% at step`, String(p.t_test_drop ?? 'never')],
-          [`excluded loss at t2 ÷ at t1`, p.h2_ratio == null ? '—' : `${d3.format('.3~s')(p.h2_ratio)}×`],
-          ['phases t1 / t2 / t3', `${p.t1} / ${p.t2 ?? '—'} / ${p.t3 ?? '—'}`],
+          [`excluded loss at t2 ÷ at t1`, p.h2_ratio == null ? 'n/a' : `${d3.format('.3~s')(p.h2_ratio)}×`],
+          ['phases t1 / t2 / t3', `${p.t1} / ${p.t2 ?? 'n/a'} / ${p.t3 ?? 'n/a'}`],
         ]}
       />
       <div className="table-wrap">
@@ -319,12 +319,12 @@ function Progress() {
                 <tr key={x.id} onClick={() => setSel(x.id)} style={{ cursor: 'pointer', fontWeight: x.id === r.id ? 700 : 400 }}>
                   <td>{x.id}</td>
                   <td>{q.t1}</td>
-                  <td>{q.t2 ?? '—'}</td>
-                  <td>{q.t3 ?? '—'}</td>
+                  <td>{q.t2 ?? 'n/a'}</td>
+                  <td>{q.t3 ?? 'n/a'}</td>
                   <td>{q.t_restricted_drop ?? 'never'}</td>
                   <td>{q.t_test_drop ?? 'never'}</td>
-                  <td>{q.t_restricted_drop != null && q.t_test_drop != null ? q.t_test_drop - q.t_restricted_drop : '—'}</td>
-                  <td>{q.h2_ratio == null ? '—' : `${d3.format('.3~s')(q.h2_ratio)}×`}</td>
+                  <td>{q.t_restricted_drop != null && q.t_test_drop != null ? q.t_test_drop - q.t_restricted_drop : 'n/a'}</td>
+                  <td>{q.h2_ratio == null ? 'n/a' : `${d3.format('.3~s')(q.h2_ratio)}×`}</td>
                   <td>{q.h1 ? '✅' : '❌'}</td>
                   <td>{q.h2 ? '✅' : '❌'}</td>
                 </tr>
@@ -409,8 +409,8 @@ function Runs() {
               <tr key={r.id}>
                 <td style={{ color: GROUP_COLOR[r.group] }}>{r.id}</td>
                 <td>{r.diffuse ? <i>none (diffuse spectrum)</i> : r.key_freqs.join(', ')}</td>
-                <td>{r.frac_neurons_085 == null ? '—' : `${(r.frac_neurons_085 * 100).toFixed(0)}%`}</td>
-                <td>{r.train99 ?? '—'}</td>
+                <td>{r.frac_neurons_085 == null ? 'n/a' : `${(r.frac_neurons_085 * 100).toFixed(0)}%`}</td>
+                <td>{r.train99 ?? 'n/a'}</td>
                 <td>{r.test95 ?? 'never'}</td>
                 <td>{(r.final_test_acc * 100).toFixed(1)}%</td>
               </tr>

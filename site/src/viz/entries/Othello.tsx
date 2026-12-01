@@ -216,7 +216,7 @@ export default function Othello({ data }: VizProps) {
           </div>
           <Kpis
             items={[
-              ['mean errors vs edited board — intervention', d.summary.err_int.toFixed(2)],
+              ['mean errors vs edited board, intervention', d.summary.err_int.toFixed(2)],
               ['… no intervention', d.summary.err_null.toFixed(2)],
               ['… random direction (same size)', d.summary.err_rand.toFixed(2)],
               ['test cases', d.summary.n_int],

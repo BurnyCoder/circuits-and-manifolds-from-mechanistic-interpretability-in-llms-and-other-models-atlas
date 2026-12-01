@@ -40,8 +40,8 @@ replications:
     url: https://github.com/BurnyCoder/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/blob/main/src/atlas/entries/number_helix.py
     model: Pythia 160M → 2.8B
     outcome: ours
-    note: First test of the helix below 6B parameters that we know of — embedding spectra, cross-validated helix fits with shuffled controls, and activation patching against PCA-9 and random 9-D subspaces.
-  - who: Neuronpedia — The Circuits Research Landscape (attribution graphs)
+    note: "First test of the helix below 6B parameters that we know of: embedding spectra, cross-validated helix fits with shuffled controls, and activation patching against PCA-9 and random 9-D subspaces."
+  - who: Neuronpedia, The Circuits Research Landscape (attribution graphs)
     url: https://www.neuronpedia.org/graph/info
     model: attribution graphs (model not stated)
     outcome: partial
@@ -53,7 +53,7 @@ replications:
 How does a language model represent "37"? Kantamneni & Tegmark found that, inside GPT-J and other 6–8B models, a number
 is stored like a point on a **spiral staircase**: one coordinate grows steadily with the number (the staircase going
 up) while other coordinates go around circles that repeat every 2, 5, 10 and 100 numbers (the ones digit, whether it is
-even, and so on). To add, the model rotates these circles like the hands of a clock — the "Clock" algorithm. We test
+even, and so on). To add, the model rotates these circles like the hands of a clock, the "Clock" algorithm. We test
 whether small models already have this spiral.
 
 ## How it works (technical)

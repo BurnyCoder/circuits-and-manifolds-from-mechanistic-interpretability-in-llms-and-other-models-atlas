@@ -47,12 +47,12 @@ replications:
     model: Qwen3-1.7B (dense SwiGLU)
     outcome: ours
     note: Loss/KL-vs-k curve, random and drop-top controls, band ablation, quadrant census and attribution.
-  - who: ericzhou12 — neuron-quadrant-interventions
+  - who: ericzhou12, neuron-quadrant-interventions
     url: https://github.com/ericzhou12/neuron-quadrant-interventions
     model: Qwen3-1.7B, Qwen3-0.6B
     outcome: partial
     note: Same knee shape but ~6× the damage of the MoE result (KL ≈ 0.80 at 92% ablated, different selection rule; compared with the MoE's 92.2% of routed neurons, which keeps the shared expert); zeroing all of Q3 breaks the model.
-  - who: alexandertsai — quantized-interpretable-neurons
+  - who: alexandertsai, quantized-interpretable-neurons
     url: https://github.com/alexandertsai/quantized-interpretable-neurons
     model: Qwen3.6-35B-A3B (the paper's model)
     outcome: partial
@@ -63,7 +63,7 @@ replications:
 
 Goodfire argue that individual neurons are much more interpretable than the "superposition" story suggests. One key
 measurement: for each token, keep only the few hundred neurons with the largest activations in each layer and set the
-other ~92% to zero — the model's predictions hardly change. So each token is processed by a small, sparse set of
+other ~92% to zero; the model's predictions hardly change. So each token is processed by a small, sparse set of
 neurons, which makes describing what they do feasible. We repeat this on an open model, Qwen3-1.7B.
 
 ## How it works (technical)

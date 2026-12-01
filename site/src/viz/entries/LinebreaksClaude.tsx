@@ -1,4 +1,4 @@
-// Linebreaks in Claude 3.5 Haiku (Gurnee et al. 2025) — three live simulations of the published mechanism (not model
+// Linebreaks in Claude 3.5 Haiku (Gurnee et al. 2025): three live simulations of the published mechanism (not model
 // data): (1) place-cell-like count features with dilating receptive fields, (2) a simplified variant of the paper's
 // particle simulation of why the count manifold ripples (§2.5, Fig. 12 of arXiv 2601.04480). The paper uses 100 points
 // on a 6-D hypersphere, attracted to their 6 closest neighbours on each side and repelled by all other points, with
@@ -165,7 +165,7 @@ export default function LinebreaksClaude(_: VizProps) {
         <>
           <HowTo>
             A boundary head compares “characters so far” (query) with “line width” (key). Its QK matrix rotates the count manifold so
-            that count i lines up with width i + ε — the head fires as the line approaches its end. Drag ε (schematic: counts as angles
+            that count i lines up with width i + ε: the head fires as the line approaches its end. Drag ε (schematic: counts as angles
             on a circle).
           </HowTo>
           <div className="viz-controls">

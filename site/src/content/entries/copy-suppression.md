@@ -7,7 +7,7 @@ models: [GPT-2 small]
 fidelity: recomputed
 evidence: causal
 order: 25
-summary: A late attention head looks back at words the model is about to repeat and pushes them down — a built-in "don't just copy" brake. It replicates in GPT-2, though the head also pushes down close variants of the copied word.
+summary: A late attention head looks back at words the model is about to repeat and pushes them down, a built-in "don't just copy" brake. It replicates in GPT-2, though the head also pushes down close variants of the copied word.
 viz: copy-suppression
 data: copy-suppression.json
 locations:
