@@ -8,10 +8,10 @@ Recomputes Engels, Michaud, Liao, Gurnee, Tegmark, "Not All Language Model Featu
   permutation null (exact p = 2n/n! for a perfect order; audit 2026-11-29) and compare against sets of random words.
   The cyclic-order score is 1.0 for any monotone angular order, open arcs included, so the second audit (2026-11-29)
   adds a circularity row: the wrap gap (last class back to the first) vs ordered, non-cyclic word sets.
-- SAE view (GPT-2 small, layer 7, SAELens ``gpt2-small-res-jb`` — the Bloom 2024 SAEs the paper uses): reconstructing
+- SAE view (GPT-2 small, layer 7, SAELens ``gpt2-small-res-jb``, the Bloom 2024 SAEs the paper uses): reconstructing
   day-token activations from the SAE latents that fire most on days gives the circle; we also show which days each
   latent responds to (in practice most top latents are specific to one day/month or active on all of them; few span
-  neighbouring days — audit 2026-11-29), the "capture vs. dilution" question of Bhalla et al. 2026.
+  neighbouring days; audit 2026-11-29), the "capture vs. dilution" question of Bhalla et al. 2026.
 - Causal test (Qwen3-1.7B, day arithmetic it solves, "If today is Monday, then two days later it is"): patching
   the 2-D circle component at the day token to another day's position is tested for shifting the model's answer by the
   same amount (it does so in a minority of prompts; paper §5 uses circular probes on Mistral/Llama); control: the same

@@ -6,7 +6,7 @@ manifolds (circle, sphere, torus, Möbius strip, Swiss roll, helix, disk, segmen
 embedded by a random orthonormal map into d = 128; each sample is the sum of L0 = 4 randomly chosen manifolds at random
 points, plus tiny noise; a TopK SAE with 512 unit-norm atoms is trained for a sweep of k. They describe three regimes:
 capture (a manifold gets about as many atoms as its embedding dimension), shattering (many atoms, each covering a small
-patch — local "place cells"), and dilution (many atoms whose responses are spread out/shared).
+patch, local "place cells"), and dilution (many atoms whose responses are spread out/shared).
 Metrics follow the paper's App. E, on in-distribution (superposed) evaluation inputs: for manifold i, the rows where it
 is active and its true contribution M_i there.
 - Restricted R² (the paper's subspace-capture score): greedily pick k_i decoder directions that explain the most residual

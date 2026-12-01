@@ -1,4 +1,4 @@
-# Secrets — never commit (NEURONPEDIA_API_KEY, RUNPOD_API_KEY, HF_TOKEN live here)
+# Secrets: never commit (NEURONPEDIA_API_KEY, RUNPOD_API_KEY, HF_TOKEN live here)
 .env
 .env.*
 !.env.example

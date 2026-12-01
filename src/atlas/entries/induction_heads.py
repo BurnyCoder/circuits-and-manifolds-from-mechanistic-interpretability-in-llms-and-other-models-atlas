@@ -95,7 +95,7 @@ def attn_only_2l(ctx) -> dict:
         "ablate induction heads": _ablation_loss(model, tok, [(1, h) for h in ind_heads], L),
         "ablate prev-token head": _ablation_loss(model, tok, [(0, prev_head)], L),
     }
-    # Control: ablate every set of non-induction layer-1 heads of the same size (up to 20 sets; review m4 — was one
+    # Control: ablate every set of non-induction layer-1 heads of the same size (up to 20 sets; review m4: was one
     # random draw). Per sequence, the mean loss over sets is the control; the set with the largest increase is reported.
     others = [h for h in range(model.cfg.n_heads) if h not in ind_heads]
     sets = list(itertools.islice(itertools.combinations(others, min(len(ind_heads), len(others))), 20))
@@ -194,7 +194,7 @@ def pythia_phase_change(ctx) -> dict:
         )
         # Olsson et al.: ICL score = loss at the 500th token minus loss at the 50th token (averaged over contexts).
         # With far fewer contexts than the paper, single positions are noisy, so we average 11-token windows centred
-        # on tokens 50 and 500 (indices 494..504 and 44..54 predict tokens 496..506 / 46..56) — a documented deviation.
+        # on tokens 50 and 500 (indices 494..504 and 44..54 predict tokens 496..506 / 46..56), a documented deviation.
         icl = (nll[:, 494:505].mean(-1) - nll[:, 44:55].mean(-1)).mean().item()
         rows.append(
             {

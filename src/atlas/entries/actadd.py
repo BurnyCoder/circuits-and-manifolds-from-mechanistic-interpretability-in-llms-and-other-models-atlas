@@ -55,7 +55,7 @@ def steering_vector(model, plus: str, minus: str, layer: int) -> torch.Tensor:
 
 @torch.no_grad()
 def generate(model, prompt: str, vec: torch.Tensor | None, coef: float, layer: int, n: int, seed: int) -> list[str]:
-    """n sampled completions (temperature 1, top-p 0.3, frequency penalty 1 — the paper's sampling settings).
+    """n sampled completions (temperature 1, top-p 0.3, frequency penalty 1, the paper's sampling settings).
 
     All n samples run as one batch with the KV cache. The hook adds coef·vec to the first n_pos residual positions on
     the prompt pass only (ActAdd's "add to the first positions"); later steps read those steered positions from the

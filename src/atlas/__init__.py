@@ -1,4 +1,4 @@
-"""Atlas of Circuits & Manifolds — data pipeline.
+"""Atlas of Circuits & Manifolds: data pipeline.
 
 Global context: each module in ``atlas.entries`` recomputes one mechanistic-interpretability finding on an open
 model (or trains a tiny model) and exports a compact JSON file for the website (``site/public/data/<slug>.json``)

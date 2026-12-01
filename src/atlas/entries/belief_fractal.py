@@ -1,9 +1,9 @@
-"""Transformers linearly represent belief-state geometry — a fractal in the residual stream (trained here).
+"""Transformers linearly represent belief-state geometry: a fractal in the residual stream (trained here).
 
 Replicates Shai, Marzen, Teixeira, Gietelink Oldenziel, Riechers 2024, "Transformers represent belief state geometry in
 their residual stream" (https://arxiv.org/abs/2405.15943): a small transformer trained to predict tokens from the
 Mess3 hidden Markov process (3 hidden states, 3 tokens; x = 0.05, α = 0.85, as in the paper) linearly embeds the
-Bayes-optimal belief over hidden states — points on a 2-simplex that form a fractal — in its final residual stream.
+Bayes-optimal belief over hidden states (points on a 2-simplex that form a fractal) in its final residual stream.
 Mess3 transition matrices T^(t)[i, j] = P(emit t, go to j | state i) follow Marzen & Crutchfield (2017) as used by the
 paper: with β = (1 − α)/2 and y = 1 − 2x, the emitted token is "aligned" with the next state with weight α.
 Beliefs update as η ← η T^(t) / (η T^(t) 1). We regress residual activations onto beliefs with linear least squares

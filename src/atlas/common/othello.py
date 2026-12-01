@@ -4,7 +4,7 @@ Local context: the board is an 8x8 array, 1 = black, -1 = white, 0 = empty; init
 follow ``OthelloBoardState`` in github.com/likenneth/othello_world (data/othello.py): black on (3,4) and (4,3), white on
 (3,3) and (4,4). A player with no legal move passes (passes are not tokens). Square index = row*8 + col.
 Tokenization (TransformerLens ``othello-gpt``): the 60 non-center squares in row-major order get tokens 1..60
-(token 0 is unused/pass), i.e. squares 27, 28, 35, 36 are skipped — as in Neel Nanda's Othello-GPT utilities.
+(token 0 is unused/pass), i.e. squares 27, 28, 35, 36 are skipped, as in Neel Nanda's Othello-GPT utilities.
 """
 
 from __future__ import annotations
@@ -56,7 +56,7 @@ def play(board: np.ndarray, sq: int, color: int) -> np.ndarray:
 
 
 def random_game(rng: np.random.Generator):
-    """Uniformly random legal game. Returns (moves, boards_after, movers, next_legal) — one entry per move."""
+    """Uniformly random legal game. Returns (moves, boards_after, movers, next_legal): one entry per move."""
     board, color = initial_board(), 1
     moves, boards, movers, next_legal = [], [], [], []
     while True:

@@ -83,12 +83,12 @@ tags: [interpretability, mechanistic-interpretability, circuits-and-manifolds-at
 
 {body}
 
-Part of the **Atlas of Circuits & Manifolds** — code: {REPO_URL} · interactive entry: {SITE_URL}{slug}
+Part of the **Atlas of Circuits & Manifolds**. Code: {REPO_URL} · interactive entry: {SITE_URL}{slug}
 
 ## Files
 
 {chr(10).join(f"- `{f}`" for f in files)}
-- `config.json` — architecture and training settings
+- `config.json`: architecture and training settings
 
 ## Configuration
 
