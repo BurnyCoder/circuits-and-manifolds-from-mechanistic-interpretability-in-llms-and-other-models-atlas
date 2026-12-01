@@ -6,7 +6,7 @@ Code [`src/atlas/entries/greater_than.py`](../../../src/atlas/entries/greater_th
 ## Question
 
 Does GPT-2 small compute "a year greater than YY" with the circuit of Hanna, Liu, Variengien 2023
-([arXiv 2305.00586](https://arxiv.org/abs/2305.00586)) — attention heads 5.1, 5.5, 6.9, 7.10, 8.8, 8.11, 9.1 moving the
+([arXiv 2305.00586](https://arxiv.org/abs/2305.00586)): attention heads 5.1, 5.5, 6.9, 7.10, 8.8, 8.11, 9.1 moving the
 start year to the END token and MLPs 8–11 (9–11 directly, 8 mostly through them) producing the "greater than" distribution?
 
 ## Setup
@@ -37,7 +37,7 @@ GPT-2 small does greater-than reliably. Our PD is higher than the paper's 81.7%.
 that we renormalise p(y) over the 100 year tokens while the paper's code does not, and rejected it: with the full
 softmax PD is unchanged (`pd_raw`), because almost all probability already sits on the year tokens (`year_mass`). Our
 single century and 12 nouns (vs centuries 11–17 and 120 nouns) remain a plausible, untested explanation. Patching the 7
-circuit heads alone reverses PD; patching MLPs 8–11 alone also removes most of it — both stages are needed, as the paper
+circuit heads alone reverses PD; patching MLPs 8–11 alone also removes most of it; both stages are needed, as the paper
 argues. Seven random heads leave PD essentially unchanged. Keeping only circuit heads clean preserves most of the full
 PD, but this test keeps **all** MLPs clean (pre-stated, see Deviations), which is more lenient than Hanna et al.'s path
 patching, so the faithfulness number is inflated relative to the paper's.

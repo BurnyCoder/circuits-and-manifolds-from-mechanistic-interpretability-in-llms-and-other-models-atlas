@@ -67,7 +67,7 @@ the cited source or result key; ≤ 15-word quotes only.
 | A4 | M | `report.py` headline, site Scoreboard | Headline = row 0 only: ✅ for attribution-graphs, jlens, linebreak, stories, sae-features although the re-test of the same claim was weaker or the row was post-hoc | `results/*/replication.json` | Every verdict cell shows the confirmatory re-test of the same claim (`retest`, from `post_hoc.RETESTS`) and audit notes (`note`, `post_hoc.NOTES`); same on the site (`VerdictCell.tsx`) |
 | A5 | M | block-sparse rows 1, 2, 4; world-model row 2 | Counted passes that later controls or audit rows undercut, with no marker | block-sparse null "cannot fail" by its own code comment, random-init control fails; world-model untrained encoder equally isometric | `note` on both rows (verdicts kept) |
 | A6 | M | calendar-circles `cyclic_order_pvalue` | Monte Carlo p without +1 correction; months printed "p = 0.0000" | Phipson & Smyth 2010 ([arXiv 1603.05766](https://arxiv.org/abs/1603.05766)) | Exact p = 2n/n! for a perfect order (days 0.0028, months 5.0e-8), otherwise `perm_pvalue`; tests added |
-| A7 | m | ioi confirmatory CI | Numerator CI ÷ point denominator | — | Paired bootstrap of the ratio of means; test added |
+| A7 | m | ioi confirmatory CI | Numerator CI ÷ point denominator | n/a | Paired bootstrap of the ratio of means; test added |
 | A8 | m | refusal rows 2–3 | Addition-side control checks one-sided; criterion says "< 15 points change" | `planned-runs.md` | `abs()`; verdicts unchanged |
 | A9 | m | number-helix row 2 | Printed "helix 0.50" next to 🟡 partial (stored 0.4998 < 0.5) | `results/number-helix/metrics.json` | Four decimals in the row text ("0.4998"; three decimals still printed "0.500"), and the page reads the exact string from `helix_cv_r2_str` |
 | A10 | m | world-model row 2 CI; sae-manifolds confirmatory bootstrap | Deviated from the pre-registration's wording (200 resamples over rollouts vs 2,000 over bins; crossed vs "seeds, then instances") | code vs `planned-runs.md` | Documented as deviations: rollouts are the more independent unit, and a crossed (pigeonhole) bootstrap ([Owen 2007](https://doi.org/10.1214/07-AOAS122)) suits the shared instances; no rerun |
@@ -77,9 +77,9 @@ the cited source or result key; ≤ 15-word quotes only.
 | A14 | M | calculator-probes row 1 | ❌ | Long periods act as a magnitude code (already in the amendment) | `note` |
 | A15 | M | attribution-graphs confirmatory row 3 | Prose: "a randomly labelled group carries a path at least as strong" | Dallas graph: 8 groups → p cannot fall below ~1/8, and Texas carries the strongest of the 8 paths; the min-based path score ties across groups; none of the 9 wrong labels occurs in any graph | `note` + prose: the test could not discriminate; needs interventions |
 | A16 | M | neuron-basis row 3 | ❌ "gate-open pattern weaker than reported" | Goodfire's Q1 39–50% + Q2 43–57% are the top-100 RelP cells; their top-8,000 set is ≈ 52–57% gate-open, like our 55.7% (top 1% ≈ 8,800 cells) | Prose: no evidence of a weaker pattern (verdict kept) |
-| A17 | m | ActAdd, SAE features | Wilson CIs on 24/48 completions from 3 prompts treated as independent | — | Labelled in row text, pages and protocol |
-| A18 | m | emotions, block-sparse, calculator | Coarse permutation nulls (20, 50, 200) | — | Disclosed in protocol threats |
-| A19 | m | 8 rows | Best-of-layers selection without correction | — | Disclosed in protocol threats and per entry |
+| A17 | m | ActAdd, SAE features | Wilson CIs on 24/48 completions from 3 prompts treated as independent | n/a | Labelled in row text, pages and protocol |
+| A18 | m | emotions, block-sparse, calculator | Coarse permutation nulls (20, 50, 200) | n/a | Disclosed in protocol threats |
+| A19 | m | 8 rows | Best-of-layers selection without correction | n/a | Disclosed in protocol threats and per entry |
 
 ### Method fidelity (deviations from the source paper)
 

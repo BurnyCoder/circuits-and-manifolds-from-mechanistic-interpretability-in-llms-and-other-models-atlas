@@ -1,4 +1,4 @@
-# Plan — Atlas of Circuits & Manifolds in Neural Networks (approved 2026-11-27)
+# Plan: Atlas of Circuits & Manifolds in Neural Networks (approved 2026-11-27)
 
 > **As built (note added by the independent audit, 2026-11-29).** This is the original plan, kept unchanged below.
 > Several specs were superseded during the work, and the code, `reports/planned-runs.md` and the entry pages describe
@@ -14,8 +14,8 @@
 
 ## Context
 The user wants a public, interactive, heavily-cited website ("atlas") of the most interesting mechanistic-
-interpretability findings — circuits, manifolds / neural geometry, neurons, SAE features, steering vectors,
-attribution graphs — each clickable/expandable into a colorful, explained, interactive visualization, with "an
+interpretability findings (circuits, manifolds / neural geometry, neurons, SAE features, steering vectors,
+attribution graphs), each clickable/expandable into a colorful, explained, interactive visualization, with "an
 interactive LLM and other models" showing where circuits live. Everything sourced, quoted where possible.
 
 User decisions (2026-11-27):
@@ -61,7 +61,7 @@ circuit roles overlaid (IOI classes, L10H7, greater-than heads/MLPs). Hover a he
 using it. Tabs: 1L modular-addition model, Othello-GPT, InceptionV1, Qwen3-1.7B (linebreak/J-lens/neurons/emotions
 layers), FLUX VAE, mountain-car world model, and closed models (Claude 3.5 Haiku / Sonnet 4.5) as black-box cards.
 
-**Atlas grid**: filterable cards — category (Circuit / Manifold / Neuron / SAE feature / Steering / Attribution graph /
+**Atlas grid**: filterable cards: category (Circuit / Manifold / Neuron / SAE feature / Steering / Attribution graph /
 Lens), model, evidence (causal / correlational), fidelity badge (🟢 Recomputed here / 🔵 Open replication by others /
 🟠 Redrawn/simulated), and **collection** (Anthropic Transformer Circuits thread, Goodfire Neural Geometry series,
 Distill Circuits thread, Tegmark-lab geometry, …). Click → entry page.
@@ -86,7 +86,7 @@ links · related entries. Other pages: Replications scoreboard, Methods glossary
 | Number helix | Pythia 160M→2.8B (single tokens 0–99; verify) | helix T=[2,5,10,100] per layer, per-period circles, patching helix vs circle vs PCA vs polynomial | shuffled-order helix; 80/20 split |
 | Linebreak counting manifold | Qwen3-1.7B (+ GPT-2 small control) | per-count mean residual PCA curve, probe R² by layer, cosine "ringing" heatmap | shuffled counts; T-Tech numbers |
 | Belief-state fractal | 4L model trained here on Mess3 | residual→simplex fractal across training | random init; next-token regression |
-| Toy superposition | live in browser (JS) | sparsity slider → phase change, polytopes, Dᵢ | — |
+| Toy superposition | live in browser (JS) | sparsity slider → phase change, polytopes, Dᵢ | n/a |
 | Colour bicone | FLUX VAE (400 HSV solid colours) | top-3 PCs → HSL bicone in true colours | random-image PCA |
 | SAE features | GPT-2 res-jb via SAELens (+ Neuronpedia embeds/API) | top activations on public text, logit effects, splitting across widths, steering by coefficient | random directions |
 | ActAdd steering | GPT-2-XL | contrast-pair vectors, completions vs coefficient | zero / norm-matched random |
@@ -101,7 +101,7 @@ Goodfire **Neural Geometry series** (one entry per post; blog = redraw, arXiv CC
 |---|---|---|
 | The World Inside NNs (Geiger et al.) | mountain-car world model trained here (MountainCar-v0, 100 rollouts; conv enc 128²→64-d LN latent, 16-d action emb, GRU-64, residual conv decoder); position/velocity probes, spline through 100 position-bin means, manifold vs straight-chord interpolation with decoded frames, arc-length isometry | r=0.996 vs 0.06 (2605.05115 App. B); random-init encoder control |
 | Steering Along Manifolds (Wurgaft et al. 2605.05115) | Qwen3-1.7B weekdays/months (check task accuracy first): periodic cubic spline through centroids in 64-d PCA, linear vs manifold steering, Hellinger behaviour path, isometry r, E_BC | weekdays r .99/.89, E_BC 0.34 vs 0.93; "Spokes, not a Ring" 2610.37796 counterpoint |
-| A Geometric Calculator (Feucht et al. 2605.01148) | Fourier probes over periods 1–150 on "{a}+{b}=" across small models (Pythia; novel — no small-model evidence exists) + mod-2/5/10 clock simulation | 28 L18 neurons: zero → weekdays 91.8→40.8% |
+| A Geometric Calculator (Feucht et al. 2605.01148) | Fourier probes over periods 1–150 on "{a}+{b}=" across small models (Pythia; novel; no small-model evidence exists) + mod-2/5/10 clock simulation | 28 L18 neurons: zero → weekdays 91.8→40.8% |
 | Can SAEs Capture Neural Geometry? (Bhalla et al. 2604.28119) | full synthetic benchmark: 8 manifold types × variants in d=128, TopK SAE 512 atoms, k sweep; restricted R², support size, receptive-field spread, Ising-coupling grouping → capture/shatter/dilution regimes; interactive manifold × k picker | capture peaks k≈4 |
 | Meandering on Manifolds (Bigelow et al. 2605.12412) | SimpleStories (verify license) on Qwen2.5-1.5B-Instruct (Llama-3.1-8B-Instruct 4-bit if gated access): per-sentence 0–10 emotion ratings, layer-sweep ridge probes, valence–arousal trajectories | behaviour vs human valence–arousal r=.93 |
 | Block-Sparse Featurizers (Fel et al. 2606.25234) | toy model (d=128, M=128, L₀=4) BSF vs TopK SAE per-block R²; InceptionV1 curve block (shared with curve entry); DINOv2 patch tokens (ungated stand-in for gated DINOv3) as stretch | BSF 0.93–0.97 vs TopK 0.53 |
@@ -122,7 +122,7 @@ emotion steering demos use sycophancy/optimism/blissful, not "evil".
 | Goodfire calculator (Llama-8B) / phylogeny (Evo 2) / world-inside (rhyme manifold) | simulations + published numbers | Marbut day-of-week CLT circle |
 
 ### C. Stretch (after A+B are live), priority order
-Assistant axis (small Qwen3 recompute — none exists), J-space emergence across Pythia checkpoints, introspection
+Assistant axis (small Qwen3 recompute; none exists), J-space emergence across Pythia checkpoints, introspection
 (honest mixed-evidence card), NLAs, attention sinks / massive activations, space & time probes, geometry of truth,
 successor heads, function vectors, docstring circuit, high-low frequency detectors, multimodal neurons, entropy /
 universal neurons, Park hierarchical geometry, SAE "crystals", weight-sparse transformers, emergent misalignment
@@ -133,11 +133,11 @@ Scripts are debugged locally on small models first; pod time is pure compute. Jo
 once, on one 24–48 GB GPU (community/spot; check live price before launch; ~$0.4–0.8/h → ~25–50 h possible; plan
 ~15–20 h). Priority order (lowest dropped first if price is higher):
 1. **Llama-3.1-8B** (if gated access, else Qwen3-8B/Mistral-7B): geometric calculator (Fourier probes, 28-neuron
-   keep/zero/flip ablations), manifold steering (weekdays/months), Engels circular-probe interventions — 4–6 h.
-2. **Pythia-6.9B / GPT-J-6B**: number helix at paper scale (helix 7.21 vs PCA 6.13 logit diff on GPT-J) — 3–4 h.
+   keep/zero/flip ablations), manifold steering (weekdays/months), Engels circular-probe interventions: 4–6 h.
+2. **Pythia-6.9B / GPT-J-6B**: number helix at paper scale (helix 7.21 vs PCA 6.13 logit diff on GPT-J): 3–4 h.
 3. **Qwen3-8B**: emotion stories via vLLM (~40k) + extraction/steering; J-lens selectivity/swaps (pre-fitted lens);
-   linebreak manifold at 8B (vs T-Tech) — 5–8 h.
-4. **OLMoE-1B-7B**: MoE neuron sparsification (global top-k across routed experts) — 1–3 h.
+   linebreak manifold at 8B (vs T-Tech): 5–8 h.
+4. **OLMoE-1B-7B**: MoE neuron sparsification (global top-k across routed experts): 1–3 h.
 5. Qwen2.5-7B-Instruct persona vectors; Gemma-2-2B circuit-tracer fallback only if the Neuronpedia API can't cover a case.
 Spend controls: `src/atlas/runpod/` (runpod SDK) launches a pod, syncs code, runs the job list, pulls `results/`,
 **terminates in `finally`**, appends rate × uptime to `reports/runpod-spend.md`, refuses to launch if logged + estimated

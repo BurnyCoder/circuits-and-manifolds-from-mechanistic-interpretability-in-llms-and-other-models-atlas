@@ -1,4 +1,4 @@
-# Experiments — summary of all recomputed entries
+# Experiments: summary of all recomputed entries
 
 Each recomputed atlas entry is an experiment: 🟢 *recomputed* entries and the 🔵 open replications we ran ourselves
 (linebreak, emotions, J-lens; attribution graphs re-analyse public Neuronpedia graphs). We re-run a published

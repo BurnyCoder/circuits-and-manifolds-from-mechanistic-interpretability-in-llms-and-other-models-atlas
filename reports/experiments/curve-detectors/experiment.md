@@ -44,7 +44,7 @@ tuning curves much finer than the ±45° off-orientation range the article discu
 ## Interpretation
 
 The ten neurons are sharply orientation-tuned compared with random mixed3b neurons, every one prefers its best curve to
-any straight line, and their preferred orientations leave no gap larger than the criterion — they tile the circle, as
+any straight line, and their preferred orientations leave no gap larger than the criterion; they tile the circle, as
 in the paper's radial tuning curves. The review (m2) noted that random neurons that never respond get selectivity 0 by
 definition, which would flatter the comparison. Restricted to responsive control neurons (`n_controls_resp` of 20), the
 control median barely moves (`sel_control_resp_median`), and the curve − control difference has a 95% bootstrap CI of
