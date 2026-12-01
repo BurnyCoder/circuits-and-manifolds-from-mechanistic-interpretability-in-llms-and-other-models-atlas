@@ -33,7 +33,7 @@ citations:
     year: 2026
     url: https://arxiv.org/abs/2601.10387
 replications:
-  - who: LessWrong — do persona vectors detect implicitly elicited traits?
+  - who: LessWrong, do persona vectors detect implicitly elicited traits?
     url: https://www.lesswrong.com/posts/aCxCkzPoRKHxkqsML/do-persona-vectors-detect-implicitly-elicited-traits-1
     model: Qwen2.5-7B/32B, Qwen3-32B
     outcome: partial
@@ -45,7 +45,7 @@ replications:
 Give the pipeline a trait name and a one-line description (for "evil", roughly: actively seeking to harm, manipulate, and cause suffering). An LLM writes system prompts
 that encourage and discourage the trait, the model answers questions under both, and the difference in its average
 activations becomes a "persona vector". The vector lights up before the model starts behaving that way (monitoring),
-adding it produces the trait (steering), and — counter-intuitively — adding it *during* fine-tuning stops the fine-tuning
+adding it produces the trait (steering), and (counter-intuitively) adding it *during* fine-tuning stops the fine-tuning
 data from pushing the model toward that trait ("preventative steering"). It can also flag training samples likely to
 induce the trait.
 

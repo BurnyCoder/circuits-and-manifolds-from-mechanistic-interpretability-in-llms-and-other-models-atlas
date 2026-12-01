@@ -33,7 +33,7 @@ citations:
     year: 2025
     url: https://arxiv.org/abs/2502.00873
 replications:
-  - who: This atlas — Fourier probes in small models
+  - who: This atlas (Fourier probes in small models)
     url: https://github.com/BurnyCoder/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/blob/main/src/atlas/entries/calculator_probes.py
     model: Pythia-410M / 1.4B / 2.8B
     outcome: ours
@@ -43,8 +43,8 @@ replications:
 ## In plain words
 
 How would you compute "six months after August"? Feucht et al. found Llama-3.1-8B does something surprisingly
-calculator-like. It converts August to the number 8, adds 6 using the same machinery it uses for ordinary addition —
-numbers stored on little circles that repeat every 2, 5 and 10 (like the ones digit and odd/even) — and turns 14 back
+calculator-like. It converts August to the number 8, adds 6 using the same machinery it uses for ordinary addition
+(numbers stored on little circles that repeat every 2, 5 and 10, like the ones digit and odd/even), and turns 14 back
 into a month (February). A small set of 28 neurons in layer 18 does the adding for months, weekdays, hours and plain
 numbers alike.
 

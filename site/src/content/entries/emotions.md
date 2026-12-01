@@ -38,26 +38,26 @@ replications:
     model: Qwen3-1.7B (writes its own stories)
     outcome: ours
     note: 71 emotions with human norms, neutral-PC projection, shuffled-label control, dose sweep (confirmatory version with 8 phrasings and a sugar control) and a preference-steering test with a random-vector control.
-  - who: Hong — replication on Llama-3.1-8B-Instruct
+  - who: Hong (replication on Llama-3.1-8B-Instruct)
     url: https://jyhong.gitlab.io/post/emotion-vector-part1/
     model: Llama-3.1-8B-Instruct (full 205k-story corpus)
     outcome: partial
     note: 10 of 11 checks pass (steering-vs-correlation r = 0.956); the implicit-emotion test fails and Elo effects are far smaller.
-  - who: Hollowell — emotion probes in Gemma-2-27B
+  - who: Hollowell (emotion probes in Gemma-2-27B)
     url: https://huggingface.co/papers/2609.22208
     model: Gemma-2-27B base
     outcome: partial
     note: PC1 26.7% with valence r = 0.72; arousal r = 0.67 but not counted as replicated; observational only.
-  - who: Jain et al. — emotion vectors and risky behaviour
+  - who: Jain et al. (emotion vectors and risky behaviour)
     url: https://lesswrong.com/posts/PYcqf9DBMGjTyJSjg/model-s-emotions-noticeably-change-when-they-take-risky-1
     model: Gemma-3 4B/27B, GPT-OSS-120B, GLM
     outcome: partial
-    note: Steering "excited" cuts reward hacking by ~40 points, but steering "calm" often increased hacking — the opposite of Anthropic's result.
+    note: Steering "excited" cuts reward hacking by ~40 points, but steering "calm" often increased hacking, the opposite of Anthropic's result.
 ---
 
 ## In plain words
 
-Anthropic found that Claude represents emotion concepts — fear, calm, joy, desperation — as directions in its activations.
+Anthropic found that Claude represents emotion concepts (fear, calm, joy, desperation) as directions in its activations.
 These "functional emotions" are organised like human ones (the biggest axis is pleasant vs unpleasant, the second is calm
 vs excited), they light up when a situation calls for them (a dangerous medicine dose raises "afraid"), and adding them
 changes behaviour. That does not mean the model feels anything. Here we rebuild a small version on an open model.

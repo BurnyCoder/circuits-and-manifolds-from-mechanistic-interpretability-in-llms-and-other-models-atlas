@@ -7,7 +7,7 @@ models: [toy ReLU autoencoder (in your browser)]
 fidelity: recomputed
 evidence: mixed
 order: 5
-summary: When features are rare, a network packs more of them than it has dimensions — as a pentagon of directions. Train it yourself, live.
+summary: When features are rare, a network packs more of them than it has dimensions, as a pentagon of directions. Train it yourself, live.
 viz: toy-superposition
 tags: [superposition, polytopes, sparsity, phase change]
 related: [belief-fractal, sae-manifolds]
@@ -24,7 +24,7 @@ citations:
     year: 2022
     url: https://github.com/anthropics/toy-models-of-superposition
 replications:
-  - who: zroe1 — replication of Toy Models of Superposition
+  - who: zroe1, replication of Toy Models of Superposition
     url: https://github.com/zroe1/toy-models-of-superposition
     model: toy ReLU models
     outcome: partial
@@ -38,7 +38,7 @@ test: squeeze 5 features into 2 numbers and ask the network to reconstruct them.
 present together), the network keeps only the two most important ones, each on its own axis. If they are rare, it
 discovers a trick: it stores **all five** at once, spread out like the points of a pentagon, and accepts a little
 interference when two happen to appear together. That trick is called *superposition*, and it is why single neurons in
-real models often respond to several unrelated things — the motivation for sparse autoencoders.
+real models often respond to several unrelated things, the motivation for sparse autoencoders.
 
 ## How it works (technical)
 
@@ -49,7 +49,7 @@ $D_i = \lVert W_i\rVert^2 / \sum_j (\hat W_i \cdot W_j)^2$: 1 for a dedicated di
 pentagon, 0 for an ignored feature; as sparsity increases the model moves through these states in sharp phase
 transitions, and the optimal configurations match uniform polytopes.
 
-This entry trains the model in your browser (Adam, 4,000 steps of 256 samples) every time you move a slider — the
+This entry trains the model in your browser (Adam, 4,000 steps of 256 samples) every time you move a slider; the
 numbers in the panel are computed live, not precomputed. It is a live demonstration, not a scored replication: it has
 no pre-stated criterion and does not appear in the replication scoreboard.
 

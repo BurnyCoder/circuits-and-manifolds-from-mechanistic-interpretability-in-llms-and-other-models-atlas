@@ -1,6 +1,6 @@
 """Attribution graphs on an open model: the "Biology of an LLM" case studies, re-rendered from public Gemma-2-2B graphs.
 
-Method: Ameisen et al. 2025, "Circuit Tracing" (https://transformer-circuits.pub/2025/attribution-graphs/methods.html) —
+Method: Ameisen et al. 2025, "Circuit Tracing" (https://transformer-circuits.pub/2025/attribution-graphs/methods.html):
 replace MLPs by transcoder features, freeze attention, and draw the graph of direct effects between features, token
 embeddings, error nodes and output logits on one prompt. Case studies (Claude 3.5 Haiku): Lindsey et al. 2025, "On the
 Biology of a Large Language Model" (https://transformer-circuits.pub/2025/attribution-graphs/biology.html).

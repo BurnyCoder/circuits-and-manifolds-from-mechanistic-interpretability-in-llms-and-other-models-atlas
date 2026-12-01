@@ -1,4 +1,4 @@
-"""Numbers live on a generalized helix (Kantamneni & Tegmark 2025) — tested across the Pythia family (160M → 2.8B).
+"""Numbers live on a generalized helix (Kantamneni & Tegmark 2025), tested across the Pythia family (160M → 2.8B).
 
 Paper: "Language Models Use Trigonometry to Do Addition" (https://arxiv.org/abs/2502.00873). In GPT-J 6B, Pythia-6.9B
 and Llama-3.1-8B, the residual stream at a number token a is well described by
@@ -6,7 +6,7 @@ and Llama-3.1-8B, the residual stream at a number token a is well described by
 fitted by linear regression after projecting activations to 100 PCA dims; activation patching along the fitted helix
 recovers most of the effect of patching the whole layer (a+b: logit difference 7.21 vs 8.34 full; 9-D PCA 6.13; the
 helix trails PCA on three other tasks, Table 1).
-No replication below 6B was found in our literature review — this entry tests the five smaller Pythia models
+No replication below 6B was found in our literature review; this entry tests the five smaller Pythia models
 (https://github.com/EleutherAI/pythia), whose GPT-NeoX tokenizer has single tokens for 0–99 like GPT-J's.
 Per model we report: Fourier spectrum of the number-token embeddings over 0–99 (Zhou et al. 2024 found periods 2, 2.5, 5,
 10; Kantamneni & Tegmark §4.1 instead transform the layer-0 output over a = 0…360 and read the high-frequency peaks; §4.2

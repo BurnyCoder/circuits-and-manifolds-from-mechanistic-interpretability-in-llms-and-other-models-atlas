@@ -3,7 +3,7 @@
 Paper: "Structuring Sparsity: Block-Sparse Featurizers Capture Visual Concept Manifolds" (https://arxiv.org/abs/2606.25234,
 CC BY 4.0; Goodfire post https://www.goodfire.com/research/bsf-vision; MIT code github.com/goodfire-ai/block-sparse-featurizer).
 A block-sparse featurizer (BSF) groups latents into blocks of size b and keeps the top-k blocks by L2 norm:
-z = Π_k(xW + b), x̂ = Σ_g z_g D_g — so a concept can be a small subspace (position *within* the concept = direction
+z = Π_k(xW + b), x̂ = Σ_g z_g D_g, so a concept can be a small subspace (position *within* the concept = direction
 inside the block). No ReLU inside blocks (it would restrict a block to a cone).
 1) Toy (paper's setup, scaled down): M concept manifolds, each points on a sphere in its own random 3-D subspace of
    d = 128; each sample sums L0 = 4 of them. Compare a vanilla BSF (G = 2M blocks of b = 4, top-4 blocks) to a TopK SAE

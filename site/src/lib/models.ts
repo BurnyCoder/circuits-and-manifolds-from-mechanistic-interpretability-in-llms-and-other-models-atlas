@@ -23,7 +23,7 @@ export interface ModelSpec {
   heads?: number
   attnOnly?: boolean
   dModel?: number
-  /** Closed models: layer count unknown — the explorer draws a relative-depth axis (0–100%). */
+  /** Closed models: layer count unknown: the explorer draws a relative-depth axis (0–100%). */
   relativeDepth?: boolean
   /** CNN / pipeline stages. */
   stages?: CnnLayer[]
@@ -45,7 +45,7 @@ export const MODELS: ModelSpec[] = [
     relativeDepth: true,
     aggregate: ['llm', 'transformer', 'vision', 'other'],
     blurb:
-      'Every finding in the atlas — circuits, manifolds, neurons, features, steering directions, lenses — from every model (language models, vision CNNs, autoencoders, world models, DNA models) placed on one generic network from input to output by relative depth. Toy and synthetic findings without a layer sit in the middle, marked as such.',
+      'Every finding in the atlas (circuits, manifolds, neurons, features, steering directions, lenses) from every model (language models, vision CNNs, autoencoders, world models, DNA models) placed on one generic network from input to output by relative depth. Toy and synthetic findings without a layer sit in the middle, marked as such.',
     source: 'https://distill.pub/2020/circuits/zoom-in/',
   },
   {

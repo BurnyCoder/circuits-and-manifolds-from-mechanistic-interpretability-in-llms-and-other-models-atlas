@@ -68,7 +68,7 @@ replications:
     model: GPT-2 small
     outcome: ours
     note: Logit difference, direct logit attribution, activation noising, all 128 class knockouts, faithfulness and a random-head control on our own templates.
-  - who: McDougall et al. — copy suppression explains the negative name movers
+  - who: McDougall et al., copy suppression explains the negative name movers
     url: https://arxiv.org/abs/2310.04625
     model: GPT-2 small
     outcome: replicated
@@ -83,7 +83,7 @@ attention heads that make it happen, and the algorithm is surprisingly human-rea
 
 1. **Find the duplicate.** Some heads notice that "John" appears twice (duplicate-token and induction heads, helped by
    previous-token heads).
-2. **Inhibit it.** *S-inhibition* heads carry the message "John is repeated — don't say John" to the final position.
+2. **Inhibit it.** *S-inhibition* heads carry the message "John is repeated: don't say John" to the final position.
 3. **Copy the other name.** *Name mover* heads attend from the last token to the names, are told to ignore John, and
    copy **Mary** into the output.
 

@@ -8,7 +8,7 @@ Local context:
   serves status and ``results.tar.gz`` on port 8000 through RunPod's HTTP proxy (https://{pod_id}-8000.proxy.runpod.net,
   https://docs.runpod.io/pods/configuration/expose-ports). We download the results, unpack them into the repo, terminate.
 - GPU choice: the cheapest available type with ≥ ``--min-vram`` GB among a short list (prices from the RunPod API).
-SDK: runpod-python (https://github.com/runpod/runpod-python) — create_pod / get_pod / get_gpu / terminate_pod.
+SDK: runpod-python (https://github.com/runpod/runpod-python): create_pod / get_pod / get_gpu / terminate_pod.
 Global context: the paper-scale tier of the plan (6–8B models that do not fit the 8 GB laptop GPU).
 
 Usage: ``uv run python -m atlas.runpod.launch --entries number_helix --set helix_models=EleutherAI/gpt-j-6b --max-hours 2``

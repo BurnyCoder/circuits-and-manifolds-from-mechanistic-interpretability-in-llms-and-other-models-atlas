@@ -13,7 +13,7 @@ KL <= 0.1 filter and requires induce > baseline (paper: induce >= 0); the refusa
 Qwen: 'I', 'As'); ablation hooks the embedding and every block OUTPUT, so inside a block the MLP can read the direction
 re-added by attention (the paper projects it out of every block input, attention output and MLP output). The audit
 row repeats the ablation with the paper's hook placement (`Hooks.ablate_arditi`) and reports the KL filter value.
-Safety: completions to harmful prompts are never stored or logged — only refusal flags; the site shows harmless
+Safety: completions to harmful prompts are never stored or logged, only refusal flags; the site shows harmless
 examples only.
 """
 

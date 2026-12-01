@@ -37,7 +37,7 @@ citations:
     year: 2026
     url: https://huggingface.co/neuronpedia/jacobian-lens
   - id: nostalgebraist2020
-    title: interpreting GPT — the logit lens
+    title: "interpreting GPT: the logit lens"
     authors: nostalgebraist
     year: 2020
     venue: LessWrong
@@ -48,7 +48,7 @@ replications:
     model: Qwen3-1.7B + Neuronpedia's pre-fitted lens
     outcome: ours
     note: Slice grids vs the logit lens, intermediate-token ranks, and coordinate swaps with a random-direction control.
-  - who: Viswanath — "Models are blind outside the J-space. NLAs aren't."
+  - who: Viswanath, "Models are blind outside the J-space. NLAs aren't."
     url: https://www.lesswrong.com/posts/LhDJdccLszLEAqgZ9/models-are-blind-outside-the-j-space-nlas-aren-t
     model: Llama-3.3-70B
     outcome: partial
@@ -58,7 +58,7 @@ replications:
     model: Qwen2.5-1.5B/7B, Gemma-2-2B/9B
     outcome: partial
     note: Early detection and the France → China broadcast reproduce; ablation selectivity does not reproduce up to 9B.
-  - who: Bandularatne — failed GPT-2 replication
+  - who: Bandularatne, failed GPT-2 replication
     url: https://www.lesswrong.com/posts/tgn3pD2gLpZvepkWk/j-lens-a-failed-replication-on-gpt-2
     model: GPT-2 small / medium
     outcome: failed
@@ -69,8 +69,8 @@ replications:
 
 The "logit lens" asks every layer: if the model had to answer right now, what would it say? Anthropic's Jacobian lens
 does this more faithfully by accounting for how later layers transform each layer's state. Applied to Claude it reveals
-a middle "workspace" where the model holds concepts it never writes down — for "(4+17)·2+7" it holds 21, then 42, before
-saying 49 — and editing those concepts changes the answer. We use a lens fitted for the open Qwen3-1.7B.
+a middle "workspace" where the model holds concepts it never writes down (for "(4+17)·2+7" it holds 21, then 42, before
+saying 49) and editing those concepts changes the answer. We use a lens fitted for the open Qwen3-1.7B.
 
 ## How it works (technical)
 

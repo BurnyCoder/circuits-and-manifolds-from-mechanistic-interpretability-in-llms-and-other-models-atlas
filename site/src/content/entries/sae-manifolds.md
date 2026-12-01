@@ -43,10 +43,10 @@ replications:
 ## In plain words
 
 Sparse autoencoders (SAEs) break a model's activations into many single directions ("features"). But many concepts are
-curved — days of the week on a circle, colors on a cone. What does an SAE do with a circle? Goodfire built a clean test:
+curved: days of the week on a circle, colors on a cone. What does an SAE do with a circle? Goodfire built a clean test:
 hide circles, spheres, tori and Möbius strips in a 128-dimensional space, mix several at once, train SAEs, and look. They
 find three outcomes: **capture** (a manifold gets about as many atoms as its embedding dimension, e.g. 2 for a circle), **shattering** (many atoms,
-each covering a little patch — like place cells), and **dilution** (many broad, overlapping atoms). Here we rebuild the
+each covering a little patch, like place cells), and **dilution** (many broad, overlapping atoms). Here we rebuild the
 synthetic benchmark.
 
 ## How it works (technical)
@@ -91,4 +91,4 @@ present:
 - The confirmatory bootstrap resamples seeds and instances as crossed factors (the same 48 instances in every seed;
   a pigeonhole bootstrap, [Owen 2007](https://doi.org/10.1214/07-AOAS122)), not "seeds, then instances within seeds" as the pre-registration worded it.
 - One SAE type (TopK). The paper's LLM experiments (Llama-3.1-8B, five SAE families) are not
-  reproduced — see the calendar-circles entry for how GPT-2's SAE latents tile the day circle.
+  reproduced; see the calendar-circles entry for how GPT-2's SAE latents tile the day circle.

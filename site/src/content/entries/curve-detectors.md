@@ -7,7 +7,7 @@ models: [InceptionV1]
 fidelity: recomputed
 evidence: correlational
 order: 50
-summary: Ten neurons in an image classifier each detect curves of one orientation — together they cover nearly the whole circle, like a compass rose (with a few gaps, as the article notes).
+summary: Ten neurons in an image classifier each detect curves of one orientation; together they cover nearly the whole circle, like a compass rose (with a few gaps, as the article notes).
 viz: curve-detectors
 data: curve-detectors.json
 locations:
@@ -51,7 +51,7 @@ replications:
 ## In plain words
 
 Inside InceptionV1, a 2014 image classifier, the layer called mixed3b contains a family of about ten neurons that each
-fire for a curve bending in one particular direction — one for curves opening upward, one for curves opening to the
+fire for a curve bending in one particular direction: one for curves opening upward, one for curves opening to the
 right, and so on. Nobody programmed them; they emerged from training on photos. Cammarata et al. checked this from many
 angles: feature visualization, dataset examples, and carefully drawn synthetic curves. Here we redo the synthetic test:
 draw arcs at every orientation and watch which neuron lights up.

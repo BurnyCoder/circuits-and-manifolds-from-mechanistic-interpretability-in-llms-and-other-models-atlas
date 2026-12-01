@@ -7,10 +7,10 @@ models: [Claude 3 Sonnet]
 fidelity: redrawn
 evidence: causal
 order: 215
-summary: Millions of interpretable features in a production model — from the Golden Gate Bridge to code vulnerabilities and deception — and clamping one changes who the model thinks it is.
+summary: Millions of interpretable features in a production model (from the Golden Gate Bridge to code vulnerabilities and deception) and clamping one changes who the model thinks it is.
 viz: scaling-mono
 locations:
-  - { model: claude-sonnet-4.5, part: band, depth: [45, 55], label: "Claude 3 Sonnet middle-layer SAEs (1M / 4M / 34M features) — drawn on the Claude diagram" }
+  - { model: claude-sonnet-4.5, part: band, depth: [45, 55], label: "Claude 3 Sonnet middle-layer SAEs (1M / 4M / 34M features): drawn on the Claude diagram" }
 tags: [sparse autoencoders, feature splitting, safety features, steering]
 related: [sae-features, toy-superposition, sae-manifolds]
 citations:
@@ -31,12 +31,12 @@ citations:
     year: 2024
     url: https://www.anthropic.com/research/mapping-mind-language-model
 replications:
-  - who: Louapre — "The Eiffel Tower Llama"
+  - who: Louapre, "The Eiffel Tower Llama"
     url: https://huggingface.co/spaces/dlouapre/eiffel-tower-llama
     model: Llama-3.1-8B-Instruct
     outcome: partial
     note: Clamping an SAE feature reproduces the obsession effect in a narrow coefficient range; a system prompt still does better.
-  - who: This atlas — Golden Gate GPT-2
+  - who: This atlas, Golden Gate GPT-2
     url: https://github.com/BurnyCoder/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/blob/main/src/atlas/entries/sae_features.py
     model: GPT-2 small
     outcome: ours
@@ -46,7 +46,7 @@ replications:
 ## In plain words
 
 Anthropic trained sparse autoencoders with up to 34 million features on Claude 3 Sonnet and found features for almost
-everything: famous landmarks, people, programming errors, sycophancy, deception, dangerous topics — often responding to
+everything: famous landmarks, people, programming errors, sycophancy, deception, dangerous topics, often responding to
 the concept across languages and even images. Features also "split": one San Francisco feature in a small dictionary
 becomes many finer ones in bigger dictionaries. In the paper, clamping a single feature to ten times its normal maximum
 made Claude describe itself as the Golden Gate Bridge; a public demo with that feature turned up ("Golden Gate Claude")

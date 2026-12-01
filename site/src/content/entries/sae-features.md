@@ -7,7 +7,7 @@ models: [GPT-2 small]
 fidelity: recomputed
 evidence: causal
 order: 210
-summary: A sparse autoencoder splits GPT-2's activations into readable features, and turning one up steers the text. The top explanation-search hit for "Golden Gate Bridge" in GPT-2 is a generic bridge feature — it steers toward bridges, not toward the Golden Gate.
+summary: A sparse autoencoder splits GPT-2's activations into readable features, and turning one up steers the text. The top explanation-search hit for "Golden Gate Bridge" in GPT-2 is a generic bridge feature; it steers toward bridges, not toward the Golden Gate.
 viz: sae-features
 data: sae-features.json
 locations:
@@ -44,7 +44,7 @@ replications:
     model: GPT-2 small + gpt2-small-res-jb (layer 8)
     outcome: ours
     note: Feature selection by Neuronpedia explanation search (activation-based specificity as a fallback), top contexts, logit effects, and steering sweeps with norm-matched random directions.
-  - who: Louapre — "The Eiffel Tower Llama"
+  - who: Louapre, "The Eiffel Tower Llama"
     url: https://huggingface.co/spaces/dlouapre/eiffel-tower-llama
     model: Llama-3.1-8B-Instruct + 131k-latent SAE
     outcome: partial

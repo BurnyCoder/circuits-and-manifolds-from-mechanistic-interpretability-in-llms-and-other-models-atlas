@@ -7,7 +7,7 @@ models: [Gemma-2-2B]
 fidelity: replicated
 evidence: mixed
 order: 200
-summary: Feature-level causal graphs of single predictions — multi-hop facts, shared multilingual concepts, a rhyme lookup — on an open model. Our pre-stated re-check finds multilingual middle-layer sharing well above unrelated graphs; the two-hop specificity test fails, but it could not discriminate (a p-value floor and tied path scores), so the question needs interventions.
+summary: Feature-level causal graphs of single predictions (multi-hop facts, shared multilingual concepts, a rhyme lookup) on an open model. Our pre-stated re-check finds multilingual middle-layer sharing well above unrelated graphs; the two-hop specificity test fails, but it could not discriminate (a p-value floor and tied path scores), so the question needs interventions.
 viz: attribution-graph
 data: attribution-graphs.json
 locations:
@@ -48,12 +48,12 @@ replications:
     model: Gemma-2-2B (public Neuronpedia graphs, read-only)
     outcome: ours
     note: Re-renders nine featured graphs (at supernode level for the four with human supernodes, Dallas and the English, French and Chinese antonym graphs; the other five cut to their top-30 features with Neuronpedia auto-interp labels) and checks the two-hop path and multilingual-overlap claims quantitatively, with a label-permutation null and an unrelated-graph control in pre-stated confirmatory tests.
-  - who: Neuronpedia / circuit-tracer authors — featured Gemma-2-2B graphs
+  - who: Neuronpedia / circuit-tracer authors (featured Gemma-2-2B graphs)
     url: https://www.neuronpedia.org/graph/info
     model: Gemma-2-2B + GemmaScope transcoders
     outcome: partial
     note: Two-hop recall (with a Dallas → Austin shortcut) and language-agnostic multilingual circuits replicate on Gemma-2-2B. Rhyme features are found but match the rhyme imperfectly, and planning was not tested. Addition is not tested on Gemma-2-2B; the write-up's Limitations section notes that attribution graphs of addition (the Claude 3.5 Haiku analysis) show lookup-table features rather than the helix, possibly an artifact of transcoders "shattering" geometric structure.
-  - who: Jacopin — planning on open models
+  - who: Jacopin (planning on open models)
     url: https://arxiv.org/abs/2609.18440
     model: seven model × transcoder cells (four open models, 0.6–2.6B; six cross-layer transcoders)
     outcome: partial
@@ -64,8 +64,8 @@ replications:
 
 An attribution graph is a wiring diagram of *one* prediction. Ask "Fact: the capital of the state containing Dallas
 is" and the graph shows which internal concepts fire on which words and how they pass evidence forward until the model
-says "Austin". Anthropic used this to study Claude 3.5 Haiku and found readable intermediate steps — "Dallas" lights up
-"Texas", "capital" lights up "say a capital", and the two combine — alongside a direct Dallas → Austin shortcut. With
+says "Austin". Anthropic used this to study Claude 3.5 Haiku and found readable intermediate steps: "Dallas" lights up
+"Texas", "capital" lights up "say a capital", and the two combine, alongside a direct Dallas → Austin shortcut. With
 the open-source circuit-tracer library the same analysis runs on open models; here we explore public graphs of
 Gemma-2-2B.
 
@@ -96,7 +96,7 @@ graphs have none, so we cut them to their top-30 features and use Neuronpedia's 
   template features, and a same-template, different-concept control would be needed to tell. Their "20 of 27 features shared" counts features active on all three prompts; they add that
   only 10/27 appear in the pruned attribution graphs for all three, and our measure (presence in the pruned graphs)
   corresponds to that 10/27 figure.
-- Error nodes supply a median {{error_share_median|pct}} of the direct input to the output logits — the part of the
+- Error nodes supply a median {{error_share_median|pct}} of the direct input to the output logits: the part of the
   computation the replacement model does not explain.
 
 **Confirmatory tests** (pre-stated 2026-11-28 after the methods review flagged the two rows above as post-hoc):

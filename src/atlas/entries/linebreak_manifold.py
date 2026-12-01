@@ -1,4 +1,4 @@
-"""The character-count manifold behind line breaking — recomputed on Qwen3-1.7B (GPT-2 small as a weak-model control).
+"""The character-count manifold behind line breaking: recomputed on Qwen3-1.7B (GPT-2 small as a weak-model control).
 
 Original (closed model): Gurnee, Ameisen, Kauvar, Tarng, Pearce, Olah, Batson 2025, "When Models Manipulate Manifolds:
 The Geometry of a Counting Task" (https://transformer-circuits.pub/2025/linebreaks/index.html; arXiv 2601.04480). In
@@ -36,7 +36,7 @@ ALPHAS = [1e0, 1e1, 1e2, 1e3, 1e4, 1e5]  # ridge grid, chosen per layer on held-
 def wrapped_docs(n_docs: int, seed: int, fresh: bool = False) -> list[tuple[str, int]]:
     """WikiText-103 paragraphs (≥ 600 chars) hard-wrapped with textwrap at a random width from WIDTHS.
 
-    fresh=True: paragraphs *not* drawn by the main run (same n_docs, same seed), sampled with seed + 1 — the confirmatory
+    fresh=True: paragraphs *not* drawn by the main run (same n_docs, same seed), sampled with seed + 1, the confirmatory
     data of the review follow-ups (reports/planned-runs.md, 2026-11-28)."""
     from datasets import load_dataset
 

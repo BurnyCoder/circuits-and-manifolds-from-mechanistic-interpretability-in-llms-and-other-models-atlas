@@ -30,7 +30,7 @@ citations:
     year: 2022
     url: https://gtdb.ecogenomic.org/
 replications:
-  - who: Green & Yukich — "(Re)Finding A Phylogenetic Manifold In Evo2"
+  - who: Green & Yukich, "(Re)Finding A Phylogenetic Manifold In Evo2"
     url: https://website-co6.pages.dev/writings/evo2/
     model: Evo 2 7B, layer 24, 2,458 species
     outcome: partial
@@ -40,7 +40,7 @@ replications:
 ## In plain words
 
 Evo 2 is a language model trained on DNA. Goodfire fed it chunks of genomes from more than 2,400 bacterial species and
-asked whether its internal representations know how species are related. They do — but not with straight-line distances.
+asked whether its internal representations know how species are related. They do, but not with straight-line distances.
 Species sit on a curved surface, and the distance measured *along* that surface tracks the evolutionary tree, much like
 the distance between two cities measured along the Earth's surface rather than through it.
 
@@ -49,7 +49,7 @@ the distance between two cities measured along the Earth's surface rather than t
 Embeddings at layer 24 of 32 are averaged over the last 2 kbp of random 4-kbp genome regions. A k-nearest-neighbour graph (K = 27, angular
 distance) gives geodesic distances that correlate roughly linearly with phylogenetic branch-length distance (GTDB, 120
 marker genes); Mycoplasmatales are the outlier. A learned flat ~10-dimensional "phylogeny subspace" predicts distances
-with r = 0.98 on training clades and ≈ 0.9 on held-out clades, capturing ~70% of variance — "flat structure +
+with r = 0.98 on training clades and ≈ 0.9 on held-out clades, capturing ~70% of variance, "flat structure +
 ripples". The analysis is correlational (no interventions). The visualization is a simulation of the geodesic-vs-straight
 idea on a toy tree.
 

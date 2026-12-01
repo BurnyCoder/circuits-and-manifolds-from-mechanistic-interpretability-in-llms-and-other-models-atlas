@@ -63,7 +63,7 @@ def ridge_r2(X_tr, y_tr, X_te, y_te, alpha: float | list[float] = 1.0, groups=No
 
     If ``alpha`` is a list, it is chosen by held-out R² on an inner validation split of the *training* rows (every 5th
     group if ``groups`` is given, e.g. document ids, so tokens of one document never sit on both sides; else every 5th
-    row), then the model is refit on all training rows — the same idea as sklearn's RidgeCV
+    row), then the model is refit on all training rows, the same idea as sklearn's RidgeCV
     (https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.RidgeCV.html). The test set is never used
     for the choice.
     """

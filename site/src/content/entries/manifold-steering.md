@@ -7,7 +7,7 @@ models: [Qwen3-1.7B]
 fidelity: recomputed
 evidence: causal
 order: 630
-summary: To change Llama's answer from Monday to Thursday, walk along the curved weekday manifold — the outputs pass through Tuesday and Wednesday. In Qwen3-1.7B, steering along the manifold also stays closer to natural outputs than a straight line (about 40% lower distance), but the smooth curve is no better than straight segments through the same day centroids except at one layer.
+summary: To change Llama's answer from Monday to Thursday, walk along the curved weekday manifold; the outputs pass through Tuesday and Wednesday. In Qwen3-1.7B, steering along the manifold also stays closer to natural outputs than a straight line (about 40% lower distance), but the smooth curve is no better than straight segments through the same day centroids except at one layer.
 viz: manifold-steering
 data: manifold-steering.json
 locations:
@@ -37,7 +37,7 @@ replications:
     model: Qwen3-1.7B
     outcome: ours
     note: Periodic spline through the 7 answer centroids (in their 6-D span; layers 22–26), along-manifold vs chord paths for all day pairs 2–3 apart, behaviour-manifold energy. Both original rows are post-hoc (layers chosen after failing runs at 12–20); a pre-stated confirmatory test against a piecewise-linear path through the same centroids is partial (after the E_BC fix the spline beats it only at layer 22).
-  - who: Gupta, Fruengel & Heimersheim — "Spokes, not a Ring"
+  - who: Gupta, Fruengel & Heimersheim, "Spokes, not a Ring"
     url: https://arxiv.org/abs/2610.37796
     model: Llama-3.1-8B, Mistral-7B, GPT-2 XL
     outcome: partial

@@ -3,7 +3,7 @@
 Local context: on a sequence ``[BOS, t_1..t_L, t_1..t_L]`` (random tokens repeated once), position ``i`` in the
 second half sees its own token earlier at ``i - L`` (duplicate-token offset) and the token that *followed* it at
 ``i - L + 1`` (induction offset). A head's score is its mean attention weight along that diagonal of the pattern,
-averaged over the second half and the batch — the standard behavioural definition of Olsson et al. (2022,
+averaged over the second half and the batch, the standard behavioural definition of Olsson et al. (2022,
 https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html#definition-of-induction-heads)
 as implemented in ARENA's induction-head exercises (https://arena-chapter1-transformer-interp.streamlit.app/).
 Global context: these scores color the GPT-2 Model Map and identify heads in the induction entry.

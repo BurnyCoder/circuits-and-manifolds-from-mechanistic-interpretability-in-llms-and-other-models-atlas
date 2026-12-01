@@ -7,7 +7,7 @@ models: [mountain-car world model (trained here)]
 fidelity: recomputed
 evidence: mixed
 order: 600
-summary: Goodfire report that a video-predicting network places every frame on a curve indexed by the car's position — walk along it and the car moves; cut across and it teleports. In our rerun an untrained encoder shows the same curve.
+summary: Goodfire report that a video-predicting network places every frame on a curve indexed by the car's position; walk along it and the car moves; cut across and it teleports. In our rerun an untrained encoder shows the same curve.
 viz: world-model
 data: world-model.json
 locations:

@@ -102,7 +102,7 @@ def compute(ctx) -> None:
     rand_sets = [[divmod(int(i), 12) for i in rng.choice(144, len(HEADS), replace=False)] for _ in range(10 if ctx.quick else 30)]
     # Faithfulness: patch every attention head NOT in the circuit (all positions); keep all MLPs clean. MLPs 0–7 are not
     # patched because at the YY position they are part of the token's embedding pathway (patching them deletes the
-    # start year itself, the circuit's input) — found in the quick smoke test, see reports/experiments/learnings.md.
+    # start year itself, the circuit's input), found in the quick smoke test, see reports/experiments/learnings.md.
     others = [(l, h) for l in range(12) for h in range(12) if (l, h) not in HEADS]
     # Accumulators (process prompts in chunks: full logits for ~1,200 prompts would not fit in 8 GB).
     pd_clean, pd_corrupt, pd_circuit_only = [], [], []

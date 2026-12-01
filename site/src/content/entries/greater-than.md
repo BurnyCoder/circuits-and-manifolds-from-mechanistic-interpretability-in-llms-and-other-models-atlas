@@ -7,7 +7,7 @@ models: [GPT-2 small]
 fidelity: recomputed
 evidence: causal
 order: 27
-summary: '"The war lasted from 1732 to 17…" — attention heads move the start year to the end, and MLPs 9–11 (fed by MLP 8) turn it into "a year after 32".'
+summary: '"The war lasted from 1732 to 17…": attention heads move the start year to the end, and MLPs 9–11 (fed by MLP 8) turn it into "a year after 32".'
 viz: greater-than
 data: greater-than.json
 locations:
@@ -47,7 +47,7 @@ replications:
     model: GPT-2 small
     outcome: ours
     note: Probability difference, year × year heatmaps for all 32 on/off patching combinations, circuit-only faithfulness and a random-head control.
-  - who: Goodfire — replicating circuit tracing for a simple mechanism
+  - who: Goodfire (replicating circuit tracing for a simple mechanism)
     url: https://www.goodfire.com/research/replicating-circuit-tracing-for-a-simple-mechanism
     model: GPT-2 small + cross-layer transcoder
     outcome: partial
@@ -87,7 +87,7 @@ data (one century, 12 nouns vs centuries 11–17 and 120 nouns; not tested).
 ## Limitations
 
 - We use activation patching of whole components rather than the paper's edge-level path patching.
-- Our circuit-only test leaves all MLPs clean (patching early MLPs at the year token deletes the year itself — see
+- Our circuit-only test leaves all MLPs clean (patching early MLPs at the year token deletes the year itself; see
   `reports/experiments/learnings.md`), so it measures the sufficiency of the seven heads given the MLPs, not of the
   full head+MLP circuit in isolation.
 - Only the 18th century and our noun list; the paper used several centuries.

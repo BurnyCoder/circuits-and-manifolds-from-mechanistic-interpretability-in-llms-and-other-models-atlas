@@ -51,7 +51,7 @@ replications:
 
 Reading a story changes how you feel about it, sentence by sentence. Bigelow et al. tracked the same thing inside a
 language model: after each sentence they ask the model how happy, sad, angry… the story feels, and they find that the
-model's internal activations carry this running reading — the story traces a path through an "emotion space" whose
+model's internal activations carry this running reading; the story traces a path through an "emotion space" whose
 layout matches how humans place emotions by pleasantness and intensity.
 
 ## How it works (technical)

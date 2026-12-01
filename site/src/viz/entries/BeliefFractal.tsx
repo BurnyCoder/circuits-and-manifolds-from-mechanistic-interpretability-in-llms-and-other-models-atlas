@@ -32,7 +32,7 @@ export default function BeliefFractal({ data }: VizProps) {
     <div>
       <HowTo>
         Mess3 is a tiny hidden Markov process with 3 hidden states. After each token, the ideal (Bayesian) observer holds a
-        belief over the states — a point in a triangle. Over all histories these beliefs form a <b>fractal</b> (left). A
+        belief over the states: a point in a triangle. Over all histories these beliefs form a <b>fractal</b> (left). A
         4-layer transformer trained only to predict the next token ends up with the same fractal, linearly, in its residual
         stream (right; same colors = same true belief). Drag through training.
       </HowTo>

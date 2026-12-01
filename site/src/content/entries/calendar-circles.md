@@ -50,12 +50,12 @@ replications:
     model: GPT-2 small (raw + SAE) and Qwen3-1.7B (layer sweep + causal patch)
     outcome: ours
     note: Cyclic-order permutation tests against random-word controls, SAE-latent reconstruction, and circle-plane patching with a random-plane control.
-  - who: Marbut — day-of-week circle in Gemma-2-2B transcoder features
+  - who: Marbut (day-of-week circle in Gemma-2-2B transcoder features)
     url: https://www.lesswrong.com/posts/vwdHTmorDPFB8vFQq/clt-features-sharpen-the-cyclical-day-of-week-manifold-in
     model: Gemma-2-2B + cross-layer transcoder (layer 20)
     outcome: replicated
     note: Circle appears in activation, behaviour and transcoder space; the "cleaner in CLT space" advantage mostly vanishes after mean-centering.
-  - who: "Gupta, Fruengel & Heimersheim — Spokes, not a Ring: Revisiting the Weekday Manifold in Language Models"
+  - who: 'Gupta, Fruengel & Heimersheim, "Spokes, not a Ring: Revisiting the Weekday Manifold in Language Models"'
     url: https://arxiv.org/abs/2610.37796
     model: Llama-3.1-8B, Mistral-7B, GPT-2 XL
     outcome: partial
@@ -73,8 +73,8 @@ changes the answer accordingly, in a minority of prompts and only in a test whos
 
 ## How it works (technical)
 
-Engels et al. define *irreducible multi-dimensional features* — representations that cannot be split into independent
-1-D pieces — and find them by clustering sparse-autoencoder decoder directions; reconstructing activations from one
+Engels et al. define *irreducible multi-dimensional features* (representations that cannot be split into independent
+1-D pieces) and find them by clustering sparse-autoencoder decoder directions; reconstructing activations from one
 cluster and projecting on its top principal components reveals circles for days, months and years (GPT-2 small layer 7,
 Mistral 7B). Interventions with circular probes on the top-5 PCs shift Mistral 7B and Llama 3 8B's answers in
 modular day/month arithmetic.

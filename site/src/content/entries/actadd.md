@@ -7,7 +7,7 @@ models: [GPT-2-XL]
 fidelity: recomputed
 evidence: causal
 order: 410
-summary: Subtract the activations of "I do not talk about weddings" from "I talk about weddings constantly", add the difference while the model writes — and it talks about weddings.
+summary: Subtract the activations of "I do not talk about weddings" from "I talk about weddings constantly", add the difference while the model writes, and it talks about weddings.
 viz: actadd
 data: actadd.json
 locations:

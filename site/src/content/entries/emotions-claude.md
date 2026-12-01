@@ -7,7 +7,7 @@ models: [Claude Sonnet 4.5]
 fidelity: redrawn
 evidence: causal
 order: 425
-summary: 171 emotion vectors in Claude organise like human emotions — and steering "desperate" or "calm" moves blackmail and reward-hacking rates up and down.
+summary: 171 emotion vectors in Claude organise like human emotions, and steering "desperate" or "calm" moves blackmail and reward-hacking rates up and down.
 viz: emotions-claude
 locations:
   - { model: claude-sonnet-4.5, part: band, depth: [60, 72], label: emotion vectors at ~2/3 depth }
@@ -36,7 +36,7 @@ replications:
     model: Qwen3-1.7B
     outcome: ours
     note: Valence/arousal geometry, dose sweep and preference steering on an open model (see the open entry).
-  - who: Hong — Llama-3.1-8B-Instruct
+  - who: Hong (Llama-3.1-8B-Instruct)
     url: https://jyhong.gitlab.io/post/emotion-vector-part1/
     model: Llama-3.1-8B-Instruct
     outcome: partial
@@ -45,7 +45,7 @@ replications:
     url: https://lesswrong.com/posts/PYcqf9DBMGjTyJSjg/model-s-emotions-noticeably-change-when-they-take-risky-1
     model: Gemma-3, GPT-OSS-120B, GLM
     outcome: partial
-    note: Steering toward "calm" often increased reward hacking — opposite to the paper.
+    note: Steering toward "calm" often increased reward hacking, opposite to the paper.
 ---
 
 ## In plain words

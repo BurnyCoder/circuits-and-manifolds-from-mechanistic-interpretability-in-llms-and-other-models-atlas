@@ -16,7 +16,7 @@ Nanda et al. 2023 ([arXiv 2301.05217](https://arxiv.org/abs/2301.05217)), across
 | Model | 1 layer, d_model 128, 4 heads × 32, 512 ReLU MLP neurons, no LayerNorm, untied embed/unembed | paper §3 / official repo |
 | Data | all 113² pairs, 30% train (seeded split), token "=" appended | paper |
 | Optimiser | AdamW lr 1e-3, weight decay 1.0, betas (0.9, 0.98), 10-step linear warmup, full batch, 40,000 epochs | paper App. (lr, weight decay, full batch, epochs); betas and warmup from the official code ([neelnanda-io/Grokking](https://github.com/neelnanda-io/Grokking) `transformers.py`: `betas=(0.9, 0.98)`, `LambdaLR` with `min(step/10, 1)`), not the paper |
-| Seeds | 0, 1, 2 (weight decay 1) + seed 0 with weight decay 0 (control) | — |
+| Seeds | 0, 1, 2 (weight decay 1) + seed 0 with weight decay 0 (control) | n/a |
 
 **Analyses.** Train/test curves (logged every 100 epochs); Fourier norms of W_E over training and the number of
 frequencies carrying 90% of the squared norm of W_E's non-constant Fourier components (`n_freq_90`; the constant term

@@ -1,4 +1,4 @@
-// IOI entry: (1) clickable circuit diagram — knock out head classes and read the real logit difference from the
+// IOI entry: (1) clickable circuit diagram: knock out head classes and read the real logit difference from the
 // precomputed 2^7 combinations, (2) per-head importance maps (direct logit attribution, activation noising),
 // (3) name-mover attention on an example sentence.
 import { median } from 'd3'

@@ -1,6 +1,6 @@
 """Cross-seed grokking statistics from the companion project "Grokking, Visualized" (22 runs, MIT license).
 
-Source: https://github.com/BurnyCoder/visualizing-grokking-modular-addition-in-transformer — models and per-run analysis
+Source: https://github.com/BurnyCoder/visualizing-grokking-modular-addition-in-transformer: models and per-run analysis
 on Hugging Face (``BurnyCoder/grokking-modular-addition-runs``): 11 seeds with weight decay 1 (``wd1_s*``), 5 without
 weight decay (``wd0_s*``), 3 random-label controls (``rand_s*``) and 3 runs with the paper's split but different inits
 (``split0_init*``), all trained with Nanda et al.'s (2023) settings. We download only the small per-run files

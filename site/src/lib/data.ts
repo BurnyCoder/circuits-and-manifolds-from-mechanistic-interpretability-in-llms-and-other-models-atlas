@@ -20,7 +20,7 @@ export function loadData(file: string): Promise<EntryData> {
 /**
  * React hook: {data, error} for a data file (undefined file -> nothing loaded).
  * The state remembers which file it belongs to: when the file changes (navigating from one entry page to another), the
- * previous entry's data is never returned for the new file — otherwise the new visualization renders once with the old
+ * previous entry's data is never returned for the new file; otherwise the new visualization renders once with the old
  * entry's payload and crashes.
  */
 export function useData(file?: string): { data?: EntryData; error?: string } {

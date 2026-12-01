@@ -130,8 +130,8 @@ export default function Linebreak({ data }: VizProps) {
           />
           <Kpis
             items={[
-              ['newline prediction AUC — Qwen3-1.7B', d.qwen.newline_auc.toFixed(3)],
-              ['— GPT-2 small', d.gpt2.newline_auc.toFixed(3)],
+              ['newline prediction AUC, Qwen3-1.7B', d.qwen.newline_auc.toFixed(3)],
+              ['newline prediction AUC, GPT-2 small', d.gpt2.newline_auc.toFixed(3)],
             ]}
           />
         </>

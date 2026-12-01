@@ -3,7 +3,7 @@
 What we tried, what went wrong, why, and how it was fixed. Newest last. Per-entry details live in
 `reports/experiments/<slug>/learnings.md`.
 
-## 2026-11-27 — environment
+## 2026-11-27: environment
 
 - **TransformerLens 4.x removed `HookedTransformer`.** circuit-tracer 0.5.5 pins `transformer-lens<4`, SAELens 6.56 needs
   `>=3`; we pinned TL 3.9.0, which also works with transformers 5.24. Source: the libraries' PyPI metadata and the TL
@@ -12,7 +12,7 @@ What we tried, what went wrong, why, and how it was fixed. Newest last. Per-entr
 - **C: drive almost full** → all Hugging Face / torch / uv caches on `D:\AI\circuits-atlas\` via `.env`; uv needs
   `UV_LINK_MODE=copy` across drives.
 
-## 2026-11-27 — quick smoke tests (`--quick`), before full runs
+## 2026-11-27: quick smoke tests (`--quick`), before full runs
 
 - **Induction / ICL score noise.** With 8 contexts, the single-position ICL score (loss at token 500 − token 50,
   Olsson et al.) gave an implausible −0.05 nats for the final Pythia-160M checkpoint vs −1.13 at step 2,000. Per-token
@@ -21,13 +21,13 @@ What we tried, what went wrong, why, and how it was fixed. Newest last. Per-entr
 - **Greater-than faithfulness method bug.** Our first "circuit-only" test patched all non-circuit heads *and MLPs 0–7*
   with activations from the "1701" prompt and got PD −53% (vs +90% clean). Cause: at the YY token, early MLPs are part of
   the token's embedding pathway (cf. the "effective embedding" W_E + MLP0 of McDougall et al. 2023), so patching them
-  deletes the start year — the circuit's input — rather than testing the circuit. Fix: circuit-only = patch the 137
+  deletes the start year (the circuit's input) rather than testing the circuit. Fix: circuit-only = patch the 137
   non-circuit heads, leave MLPs clean. The pass criterion (≥ 60% of full PD) is unchanged and was recorded in
   `planned-runs.md` before the full run.
 - **Browser quirk.** `useEffect(() => window.scrollTo(0, 0))` crashed React ("destroy is not a function") in the
   desktop app's Chromium, where `scrollTo` returns a Promise; effects must return nothing or a cleanup function.
 
-## 2026-11-27 — batch 3–5 smoke tests and site QA
+## 2026-11-27: batch 3–5 smoke tests and site QA
 
 - **Small Pythia models cannot add.** In the few-shot `a+b=` prompt, Pythia-410m solved 1 of 59 prompts (e.g.
   23+45 → "53"). The NeoX tokenizer was checked and has single tokens for 0–99, so this is a capability limit, not a
@@ -96,7 +96,7 @@ What we tried, what went wrong, why, and how it was fixed. Newest last. Per-entr
   reference is recomputed per sequence, parameters are frozen for gradient × activation, the cleanup is exception-safe,
   and each remaining entry runs in its own process.
 
-## 2026-11-28 — adversarial methods review and fact-check
+## 2026-11-28: adversarial methods review and fact-check
 
 The full audit is in [`../reviews/methods-review.md`](../reviews/methods-review.md) and
 [`../reviews/fact-check.md`](../reviews/fact-check.md). What we learned:
@@ -131,7 +131,7 @@ The full audit is in [`../reviews/methods-review.md`](../reviews/methods-review.
 - **Promise only the statistics you compute.** The README promised 95% bootstrap CIs everywhere; three entries had
   them. Wilson intervals (`common.stats.wilson_ci`) are now added to rate-based rows as entries are rerun.
 
-## 2026-11-28 — review follow-ups: confirmatory tests, controls and CIs
+## 2026-11-28: review follow-ups: confirmatory tests, controls and CIs
 
 18 new tests and 9 control fixes were written into [`../planned-runs.md`](../planned-runs.md) and pushed (commit
 `3090314`) before any of their numbers existed; code in `b4059db`; smoke tests of all 21 entries, then full runs from a

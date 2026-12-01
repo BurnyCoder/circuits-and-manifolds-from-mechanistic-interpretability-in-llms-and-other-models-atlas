@@ -7,7 +7,7 @@ models: [FLUX VAE]
 fidelity: recomputed
 evidence: correlational
 order: 140
-summary: Inside the FLUX image model's autoencoder, every solid color lands on a 3-D double cone — lightness up the middle, hue around, saturation outward.
+summary: Inside the FLUX image model's autoencoder, every solid color lands on a 3-D double cone (lightness up the middle, hue around, saturation outward).
 viz: colour-bicone
 data: colour-bicone.json
 locations:
@@ -48,7 +48,7 @@ replications:
 
 Image generators like FLUX first compress pictures into a smaller "latent" code with an autoencoder. Pach et al. asked
 where color lives in that code. Feed in plain one-color images and look at the codes: they all fall into a tiny 3-D
-corner of the 16-dimensional space, arranged much like the textbook **HSL color solid** — black at one tip, white at
+corner of the 16-dimensional space, arranged much like the textbook **HSL color solid**: black at one tip, white at
 the other, grays along the axis, and the rainbow of hues around the middle, most saturated at the widest point. Knowing
 this, you can recolor generated images by moving latents in closed form.
 

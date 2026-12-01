@@ -7,7 +7,7 @@ models: [Qwen2.5-1.5B-Instruct]
 fidelity: recomputed
 evidence: causal
 order: 400
-summary: Whether a chat model refuses is controlled by a single direction in its activations — remove it and refusals stop; add it and harmless requests get refused.
+summary: Whether a chat model refuses is controlled by a single direction in its activations; remove it and refusals stop; add it and harmless requests get refused.
 viz: refusal
 data: refusal-direction.json
 locations:
@@ -39,7 +39,7 @@ replications:
 Chat models are trained to refuse harmful requests. Arditi et al. found that this behaviour hinges on one direction in
 the model's internal activations: the average difference between how the model represents harmful and harmless
 instructions. Erase that direction and the model stops refusing; add it and the model refuses even ordinary harmless
-requests (examples from our run are in the visualization). It is a striking demonstration that a safety behaviour can be both simple to read and simple to remove — one
+requests (examples from our run are in the visualization). It is a striking demonstration that a safety behaviour can be both simple to read and simple to remove, one
 reason safety work cannot rely on refusal training alone.
 
 ## How it works (technical)

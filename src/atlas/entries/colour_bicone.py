@@ -3,7 +3,7 @@
 Recomputes the discovery step of Pach, Bader, Bouniot, Belongie, Akata 2026, "The Latent Color Subspace: Emergent
 Order in High-Dimensional Chaos" (https://arxiv.org/abs/2603.12261, ICML 2026, CC BY 4.0; code
 https://github.com/ExplainableML/LCS): encode solid-color images with the FLUX VAE, average each image's latent over
-space, center and run PCA — the first three components explain essentially all variance; PC1 tracks lightness, the
+space, center and run PCA; the first three components explain essentially all variance; PC1 tracks lightness, the
 angle in the PC2–PC3 plane tracks hue and the radius tracks saturation (an HSL-like bicone, paper Fig. 2).
 Weights: ``diffusers/FLUX.1-vae`` (the FLUX.1 autoencoder in diffusers format, published ungated by the Hugging Face
 diffusers team; config latent_channels 16, scaling 0.3611, shift 0.1159 = the FLUX.1 VAE). The paper used FLUX.1-dev's
