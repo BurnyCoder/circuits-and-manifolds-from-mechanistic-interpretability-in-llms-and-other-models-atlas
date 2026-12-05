@@ -41,7 +41,7 @@ from its `reports/tables/hypotheses.json` and shown on the site, not re-tested.
 | A handful of key frequencies and single-frequency neurons in every seed | 5 key frequencies; 84.6% of neurons single-frequency | key frequencies per seed: 3–6; median 81.6% of neurons > 85% FVE | 3–7 key frequencies in every seed and median single-frequency fraction > 60% | ✅ pass (post-hoc: descriptive row: no pre-stated criterion; companion results known in advance) |
 | Controls: no weight decay / random labels don't generalize | no grokking without regularization; nothing to learn with random labels | wd = 0: best final test acc 21.5% over 5 runs; random labels: 0.9% over 3 | every wd = 0 run < 50% and every random-label run < 5% test accuracy | ✅ pass (post-hoc: descriptive row: no pre-stated criterion; companion results known in advance) |
 | Restricted loss falls before test loss (progress measure; companion H1, cross-check) | restricted loss drops during circuit formation, before test loss (§5.2, Fig. 7); companion: 11/11 seeds | 11/11 seeds; restricted loss reaches 10% of its t1 value 700–2100 steps before test loss; 11/11 seeds match the companion's per-seed steps exactly | earlier in ≥ 10 of 11 seeds | ✅ pass (post-hoc: not blind: the companion's 11/11 verdict was known before the criterion was written) |
-| Excluded loss rises during circuit formation (progress measure; companion H2, cross-check) | excluded loss rises while train and test loss barely move (§5.2, Fig. 7); companion: 11/11 seeds | 11/11 seeds; excluded loss at t2 is 12.6× to 7.89e+05× its value at t1 | > 10× in ≥ 10 of 11 seeds | ✅ pass (post-hoc: not blind: the companion's 11/11 verdict was known before the criterion was written) |
+| Excluded loss rises during circuit formation (progress measure; companion H2, cross-check) | excluded loss rises while train and test loss barely move (§5.2, Fig. 7); companion: 11/11 seeds | 11/11 seeds; excluded loss at t2 is 12.6× to 7.89e+05× its value at t1 | > 10× in ≥ 10 of 11 seeds | ✅ pass (post-hoc: not blind: the companion's 11/11 verdict was known before the criterion was written) · ⚠ the ratio is ill-conditioned: the excluded loss at t1 is below 1.5e-4 in 7 of 11 seeds (ratios up to 7.9e5×); the seed with the largest t1 value (0.81) has ratio 12.6. The rise itself is large: 5.5–14.5 nats at t2 in every seed, above uniform guessing (ln 113 = 4.73) |
 <!-- /table:replication -->
 
 ## Interpretation
@@ -51,7 +51,8 @@ they are flagged post-hoc and not counted. They show that every weight-decay-1 s
 memorisation time, each with 3–6 key frequencies and mostly single-frequency neurons; no weight-decay-0 run generalises
 and random labels stay at chance (1/113 ≈ 0.9%).
 
-The progress measures (rows 4–5, pre-stated) behave as Nanda et al. describe in every seed: the Fourier circuit
+The progress measures (rows 4–5; written before running but post-hoc, because the companion's 11/11 verdicts were
+known) behave as Nanda et al. describe in every seed: the Fourier circuit
 (restricted loss) is in place hundreds to thousands of steps before the test loss collapses, and the training data's
 reliance on the key frequencies (excluded loss) grows by at least an order of magnitude during the "flat"
 circuit-formation phase. Our independent code gives exactly the companion's per-seed step counts. That is a code-level

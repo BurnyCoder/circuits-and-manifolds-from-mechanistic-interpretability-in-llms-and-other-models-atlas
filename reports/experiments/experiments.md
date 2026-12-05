@@ -28,7 +28,7 @@ from `results/<slug>/replication.json`. Do not edit it by hand.
 | [calculator-probes](calculator-probes/experiment.md) | EleutherAI/pythia-410m, EleutherAI/pythia-1.4b, EleutherAI/pythia-2.8b | 2 | 0 | 1 | 1 | 1 | 867 | 2026-11-28 06:30 UTC |
 | [calendar-circles](calendar-circles/experiment.md) | gpt2, Qwen/Qwen3-1.7B | 2 | 2 | 0 | 0 | 2 | 577 | 2026-11-29 19:15 UTC |
 | [colour-bicone](colour-bicone/experiment.md) | diffusers/FLUX.1-vae (VAE) | 3 | 3 | 0 | 0 | 1 | 16 | 2026-11-29 17:54 UTC |
-| [copy-suppression](copy-suppression/experiment.md) | gpt2 | 4 | 3 | 1 | 0 | 1 | 6 | 2026-11-29 17:27 UTC |
+| [copy-suppression](copy-suppression/experiment.md) | gpt2 | 4 | 3 | 1 | 0 | 2 | 246 | 2026-12-05 12:45 UTC |
 | [curve-detectors](curve-detectors/experiment.md) | InceptionV1 (Lucid weights via Lucent) | 3 | 3 | 0 | 0 | 0 | 263 | 2026-11-29 17:34 UTC |
 | [emotions](emotions/experiment.md) | Qwen/Qwen3-1.7B | 5 | 2 | 1 | 2 | 0 | 2711 | 2026-11-29 18:57 UTC |
 | [greater-than](greater-than/experiment.md) | gpt2 | 3 | 3 | 0 | 0 | 1 | 56 | 2026-11-29 17:27 UTC |
@@ -47,7 +47,7 @@ from `results/<slug>/replication.json`. Do not edit it by hand.
 | [sae-manifolds](sae-manifolds/experiment.md) | TopK SAEs on synthetic manifolds (trained here) | 2 | 1 | 0 | 1 | 2 | 1434 | 2026-11-28 07:32 UTC |
 | [stories-in-space](stories-in-space/experiment.md) | Qwen/Qwen2.5-1.5B-Instruct, SimpleStories | 3 | 1 | 1 | 1 | 1 | 767 | 2026-11-28 07:55 UTC |
 | [world-model](world-model/experiment.md) | mountain-car world model (trained here) | 2 | 1 | 0 | 1 | 1 | 1113 | 2026-11-28 06:15 UTC |
-| **Total (26 entries)** | | **76** | **50** | **12** | **14** | **31** | | |
+| **Total (26 entries)** | | **76** | **50** | **12** | **14** | **32** | | |
 
 9 of the 76 counted rows are claims that a counted confirmatory row re-tests, and 2 more have a counted confirmatory control of a related claim, so the counts cover 67 distinct claims (65 if those controls are read as re-tests).
 <!-- /table:scoreboard -->
@@ -92,7 +92,8 @@ from `results/<slug>/replication.json`. Do not edit it by hand.
   features, J-lens swaps, copy suppression and calendar circles). About a third of all rows carry a CI.
 - **Post-hoc row:** a check whose metric, layer, selection rule or criterion was fixed after its results were seen, or
   that never had a pre-stated criterion. Shown, not counted.
-- **Confirmatory row:** a new test of a claim, written down and pushed before it ran, usually because the earlier row was
+- **Confirmatory row:** a new test of a claim, written down and pushed before it ran (exception: the J-lens test was
+  committed before its run but pushed after it), usually because the earlier row was
   post-hoc, had a weak control or passed by a hair. Counted.
 - **Wilson interval:** a 95% confidence interval for a rate (k of n) that stays within 0–100% and behaves well for small
   n. **Bootstrap CI:** resample the independent units (prompts, documents, stories, seeds) many times and take the

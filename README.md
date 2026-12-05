@@ -15,7 +15,7 @@ ran (audits found exceptions; those rows are flagged post-hoc and not counted).
   of these findings. It explains each one in plain language and in technical detail, shows where it lives inside the
   model, and lets you play with an interactive visualization. We also redo the experiments ourselves on public models
   and say honestly when a finding did not hold up.
-- **For experts.** Each 🟢 entry re-tests a paper's central claims on open models (GPT-2, Pythia, Qwen3/Qwen2.5,
+- **For experts.** Each 🟢 entry except the in-browser toy-superposition demo re-tests a paper's central claims on open models (GPT-2, Pythia, Qwen3/Qwen2.5,
   TransformerLens toy models, Othello-GPT, InceptionV1, FLUX VAE, models trained here). The tests use matched controls
   (random heads/directions, shuffled labels, random-init models). About a third of all rows report a 95% CI (Wilson for
   rates, bootstrap for means and R²); many other rate, mean and R² rows still report point values only.
@@ -52,13 +52,19 @@ single-lab. The atlas puts circuits *and* geometry in one place. It labels fidel
    (every finding from every model on one input → output network), "General LLM" and "General transformer" views show
    where in relative depth each kind of mechanism tends to live.
 2. Pre-registered-style replication checks of many classic results on open models, with controls, in one codebase
-   where `python -m atlas.run --entries all` regenerates every number, with post-hoc analyses flagged rather than
+   where `python -m atlas.run --entries all` regenerates every recomputed result file (then `python -m atlas.report`
+   rebuilds the tables; redraw pages use numbers typed from their papers), with post-hoc analyses flagged rather than
    counted, and with confirmatory re-tests (stronger controls, fresh data, more seeds) pre-registered after an
    adversarial review. Several of those re-tests turned earlier passes into negative or inconclusive results.
-3. Small-model tests that the literature lacks. Examples: Fourier/helix probes for addition across Pythia sizes,
-   counting manifolds in Qwen3-1.7B, and emotion-vector geometry and steering in a 1.7B model. We also ran a
-   pre-registered re-test of Goodfire-style neuron sparsification on Qwen3-1.7B, where a community replication
-   (ericzhou12, KL ≈ 0.80) already exists.
+3. Small-model tests we did not find in the literature, each narrower than its topic. Examples: a Pythia size sweep
+   of Fourier/helix probes for addition (cross-size sinusoidal number probes exist for other families, e.g.
+   [Kadlčík et al. 2025](https://arxiv.org/abs/2506.08966)); probe and PCA geometry of line-break counting in
+   Qwen3-1.7B itself (T-Tech probe smaller models); and the Sofroniew et al. emotion pipeline run on Qwen3-1.7B
+   (emotion vectors and steering in small open models already exist: [Jeong 2026](https://arxiv.org/abs/2604.04064),
+   9 models of 124M–3B; [Venkatesh 2026](https://arxiv.org/abs/2605.05653), valence patching and steering). We also
+   ran a pre-registered re-test of Goodfire-style neuron sparsification on Qwen3-1.7B, where a community replication
+   ([ericzhou12](https://github.com/ericzhou12/neuron-quadrant-interventions), KL ≈ 0.80) already exists with a
+   different rule (keep neurons by distance from the mean activation and fill the rest with the mean).
 
 | Model Explorer: every finding on one general neural network | IOI: toggle head classes, real recomputed logit differences |
 |---|---|
@@ -80,20 +86,20 @@ per-entry reports for every claim):
 | block-sparse-featurizers | Blocks capture multi-dimensional concepts that single-direction SAEs fragment | per-block R²: BSF 0.93–0.97 vs TopK SAE ≈ 0.53 (toy, Fel et al. 2026) | median per-concept R²: BSF 1.00 vs TopK SAE 0.64 (32 sphere concepts in 3-D subspaces of d = 128) | ✅ pass · confirmatory re-test: ✅ pass · ⚠ undermined by the audit row: with the paper's absolute-TopK baseline (signed codes) the SAE matches the BSF on this toy, so the pass depended on our weaker ReLU-TopK baseline |
 | calculator-probes | Addition results are encoded on base-10 circles (T = 2, 5, 10, …) | Fourier probes reliably recover T ∈ {2, 5, 10, 20, 50, 100} in Llama-3.1-8B (Feucht et al.; App. G.1: significant R² for T ≤ 20, a strong but more diffuse signal at 50 and 100) | pythia-2.8b layer 21: top-8 periods 150, 149, 148, 147, 146, 145, 144, 143 (0 of the base-10 set); R²(T=10) 0.20 vs neighbours -0.01 | ❌ fail · confirmatory re-test: 🟡 partial · ⚠ long periods vary smoothly over the range of a+b (2–198), so a monotone magnitude code fits them and they win a global ranking (amendment 2026-11-27); this fail says little about base-10 peaks; see the confirmatory row |
 | calendar-circles | Days and months are arranged in cyclic order (GPT-2 small, layer 7) | circles for days, months, years in GPT-2 L7 (Fig. 1) | days order 1.00 (p = 0.0028); months 1.00 (p = 5e-08); random-word control significant in 2.5% of 40 sets (93-word pool); class-mean variance in 2 PCs: days 0.68, months 0.42 vs random-set 95th pct 0.47 (7 words), 0.33 (12 words) | ✅ pass · ⚠ the cyclic-order score is 1.0 for any monotone angular order, open arcs included (PCA of an ordered, non-cyclic code gives such an arc), so this pass shows ordered angles, not a closed circle; see the circularity audit row |
-| colour-bicone | Solid colors occupy a 3-D subspace of the FLUX VAE latent | first three PCs explain essentially 100% of variance (Pach et al. 2026, §3.2) | top-3 PCs explain 96.14% over 400 colors (random-noise images: 60.1%) | ✅ pass |
+| colour-bicone | Solid colors occupy a 3-D subspace of the FLUX VAE latent | first three PCs "account for 100% of the variance" (Pach et al. 2026, §3.2) | top-3 PCs explain 96.14% over 400 colors (random-noise images: 60.1%) | ✅ pass |
 | copy-suppression | L10H7's OV circuit suppresses the token it attends to | 84.70% of tokens: diagonal among 10 most negative; 98.86% in bottom 5% (§3.1, all tokens) | 66.6% in top-10 most negative; 94.0% in bottom 5% (same ranking as the paper, 5000 token ids 300–5,299, effective embedding + mean position); other L10–11 heads: median 0.0% | ✅ pass · ⚠ the '> 5× the median other head' half is vacuous: the other heads' median is 0%, so it only requires > 0.5% |
-| curve-detectors | Curve neurons are tuned to one orientation | each curve detector responds to curves in a narrow orientation band (radial tuning curves) | median orientation selectivity 0.95 vs 0.10 for 20 random mixed3b neurons (difference 95% CI [0.75, 0.90]); 0.11 over the 18 responsive controls; controls scored with the better of the 360° and 180° (axial) harmonics, reported: 0.15 | ✅ pass |
+| curve-detectors | Curve neurons are tuned to one orientation | each curve detector has a Gaussian-like bump around one preferred orientation (Joint Tuning Curves) | median orientation selectivity 0.95 vs 0.10 for 20 random mixed3b neurons (difference 95% CI [0.75, 0.90]); 0.11 over the 18 responsive controls; controls scored with the better of the 360° and 180° (axial) harmonics, reported: 0.15 | ✅ pass |
 | emotions | The main axis of emotion space is valence | PC1 26% of variance; r = 0.81 with human valence (Claude Sonnet 4.5) | PC1 48% of variance; \|r\| = 0.94 [0.92, 0.96] with human valence (shuffled-label 95th pct 0.12); 71 emotions, 1651 stories | ✅ pass |
 | greater-than | GPT-2 small predicts years greater than the start year | probability difference 81.7% | PD = 90.2% [89.7, 90.7] over 1164 prompts (CI over prompts; resampling the 97 start years instead: [88.6, 91.6]) | ✅ pass |
 | grokking | Generalization comes long after memorization (grokking) | train acc reaches ~100% early (Fig. 2); memorization phase ends ~1.4k epochs (§5.2); test generalizes after ~10k (§3); wd = 1, 30% split | seed 0: train≥99% @ 200, test≥95% @ 7200; seed 1: train≥99% @ 200, test≥95% @ 6100; seed 2: train≥99% @ 200, test≥95% @ 13500 | ✅ pass |
 | grokking-runs | Grokking replicates across seeds (companion project's 11 runs) | grokking with wd = 1 on a 30% split (Nanda et al. 2023: one mainline run analysed; grokking shown for 5 seeds, Fig. 2) | 11/11 seeds reach > 99% test accuracy; test-95% step ÷ train-99% step: median 57.2× (min 32.2×) | ✅ pass (post-hoc: descriptive row: no pre-stated criterion; companion results known in advance) |
-| induction-heads | A 2-layer attention-only model forms induction heads in layer 1 | Induction heads need ≥2 layers (Elhage et al. 2021); score defined by Olsson et al. 2022 | max layer-1 induction score 0.65 vs 0.031 at random init | ✅ pass |
+| induction-heads | A 2-layer attention-only model forms induction heads in layer 1 | Induction heads need ≥2 layers (Elhage et al. 2021); prefix-matching score of Olsson et al. 2022 (their definition also requires copying, not tested here) | max layer-1 induction score 0.65 vs 0.031 at random init | ✅ pass |
 | ioi | GPT-2 small prefers the indirect object over the subject | mean logit diff 3.56; IO > S in 99.3% of prompts | 3.54 [3.37, 3.70] on 320 prompts; IO > S in 99.4% (CI over prompts, conditional on the 8 templates; template means 3.14–4.14) | ✅ pass |
-| jlens | The J-lens surfaces unspoken intermediate steps better than the logit lens | J-lens beats logit / tuned lens; intermediates (21, 42) become readable in middle layers (Claude) | best rank of the intermediate token at the last position: median 7 (J-lens) vs 9 (logit lens); top-10 for 3/3 vs 2/3 | ✅ pass (post-hoc: arithmetic case removed from the metric after its ranks had been seen) · confirmatory re-test: 🟡 partial |
+| jlens | The J-lens surfaces unspoken intermediate steps better than the logit lens | J-lens more reliable than the logit lens, especially in early layers (the tuned lens is less useful than either); intermediates (21, 42) become readable in middle layers (Claude) | best rank of the intermediate token at the last position: median 7 (J-lens) vs 9 (logit lens); top-10 for 3/3 vs 2/3 | ✅ pass (post-hoc: arithmetic case removed from the metric after its ranks had been seen) · confirmatory re-test: 🟡 partial |
 | linebreak-manifold | Character count since the last newline is linearly decodable | Haiku: probe R² 0.985 after layer 1; open models (T-Tech): Qwen3-8B 0.852 at L5, Gemma-2-9B 0.868 | Qwen3-1.7B: best held-out R² 0.747 at layer 6 (shuffled labels -0.005); GPT-2 small 0.759 | ✅ pass · confirmatory re-test: 🟡 partial · ⚠ layer chosen as the best on the test documents (optimistic); see the confirmatory row |
 | manifold-steering | Steering along the manifold stays on the behaviour manifold | weekdays, Llama-3.1-8B: E_BC 0.34 (manifold) vs 0.93 (linear) | Qwen3-1.7B layer 24: E_BC 0.029 [0.025, 0.034] (manifold) vs 0.049 [0.044, 0.056] (linear) over 112 paths from 28 source prompts (95% CIs over source prompts) | ✅ pass (post-hoc: layers 22–26 chosen after failing full-mode runs at layers 12–20) · confirmatory re-test: 🟡 partial |
 | neuron-basis | Most neuron activations can be zeroed per token with little damage | keep 320/4,096 (92.2% ablated): loss 1.886 → 1.940 (+2.9%), KL 0.140 (Qwen3.6-35B-A3B MoE); open Qwen3-1.7B replication: KL ≈ 0.80 | keep 480/6,144 (92.2% ablated): loss 3.030 → 4.112 (+35.7% [+34.1, +37.2], 95% CI over 48 sequences), KL 1.609; random-480 → 14.532 | 🟡 partial |
-| number-helix | Number embeddings are periodic with periods 2, 5, 10 | Fourier peaks at T = 2, 5, 10 in GPT-J (Kantamneni & Tegmark Fig. 2); 2, 2.5, 5, 10 (Zhou et al. 2024) | pythia-2.8b: strongest embedding periods 100, 50, 33.3, 2 | ❌ fail · ⚠ the pre-stated top-4 counts low-frequency periods (100, 50, 33), which the paper treats with caution (§4.2), and uses raw embeddings over 0-99 instead of the layer-0 output; see the audit re-analysis row |
+| number-helix | Number embeddings are periodic with periods 2, 5, 10 | token embeddings: periods 2, 2.5, 5, 10 (Zhou et al. 2024, §4.1); Kantamneni & Tegmark's Fig. 2 (T = 2, 5, 10) is GPT-J's layer-0 output, not its embeddings (audit row) | pythia-2.8b: strongest embedding periods 100, 50, 33.3, 2 | ❌ fail · ⚠ the pre-stated top-4 counts low-frequency periods (100, 50, 33), which the paper treats with caution (§4.2), and uses raw embeddings over 0-99 instead of the layer-0 output; see the audit re-analysis row |
 | othello-gpt | Othello-GPT predicts legal moves | illegal top-1 rate 0.01% (Li et al.) | 0.07% illegal top-1 moves on 500 held-out synthetic games | ✅ pass |
 | refusal-direction | Ablating one direction removes refusal | directional ablation sharply lowers refusal on harmful prompts in 13 chat models (Arditi et al. Fig. 1) | refusal on 64 harmful test prompts: 86% [75, 92] → 0% [0, 6] (random direction: 84% [74, 91]; Wilson 95% CIs) | ✅ pass · ⚠ the selected direction would fail the paper's selection filter: ablating it shifts the harmless prompts' next-token distribution by KL ≈ 1.4–1.5 nats (the paper keeps only directions with KL ≤ 0.1; audit row), so refusal is removed with much larger side effects than in the paper |
 | sae-features | Adding an SAE feature's direction steers generation toward its concept (a bridge feature; Golden Gate analogue) | clamping the Golden Gate Bridge feature makes Claude 3 Sonnet obsessed with the bridge (Templeton et al. 2024) | GPT-2 small layer 8, feature #17608: completions mentioning the bridge 0% [0, 7] → 77% [63, 87] at α = 40 (random direction 0% [0, 7]); 'Golden Gate' or 'San Francisco' named in 0% [0, 7] (n = 48 per cell from 3 prompts; Wilson 95% CIs assume independent completions, so they are too narrow) | ✅ pass (post-hoc: feature-selection rule changed twice after smoke tests that showed steering outcomes) · ⚠ the on-topic count includes generic 'bridge' mentions; no completion names the Golden Gate or San Francisco |
@@ -115,7 +121,7 @@ table gives the number of distinct claims):
 | [calculator-probes](reports/experiments/calculator-probes/experiment.md) | EleutherAI/pythia-410m, EleutherAI/pythia-1.4b, EleutherAI/pythia-2.8b | 2 | 0 | 1 | 1 | 1 | 867 | 2026-11-28 06:30 UTC |
 | [calendar-circles](reports/experiments/calendar-circles/experiment.md) | gpt2, Qwen/Qwen3-1.7B | 2 | 2 | 0 | 0 | 2 | 577 | 2026-11-29 19:15 UTC |
 | [colour-bicone](reports/experiments/colour-bicone/experiment.md) | diffusers/FLUX.1-vae (VAE) | 3 | 3 | 0 | 0 | 1 | 16 | 2026-11-29 17:54 UTC |
-| [copy-suppression](reports/experiments/copy-suppression/experiment.md) | gpt2 | 4 | 3 | 1 | 0 | 1 | 6 | 2026-11-29 17:27 UTC |
+| [copy-suppression](reports/experiments/copy-suppression/experiment.md) | gpt2 | 4 | 3 | 1 | 0 | 2 | 246 | 2026-12-05 12:45 UTC |
 | [curve-detectors](reports/experiments/curve-detectors/experiment.md) | InceptionV1 (Lucid weights via Lucent) | 3 | 3 | 0 | 0 | 0 | 263 | 2026-11-29 17:34 UTC |
 | [emotions](reports/experiments/emotions/experiment.md) | Qwen/Qwen3-1.7B | 5 | 2 | 1 | 2 | 0 | 2711 | 2026-11-29 18:57 UTC |
 | [greater-than](reports/experiments/greater-than/experiment.md) | gpt2 | 3 | 3 | 0 | 0 | 1 | 56 | 2026-11-29 17:27 UTC |
@@ -134,7 +140,7 @@ table gives the number of distinct claims):
 | [sae-manifolds](reports/experiments/sae-manifolds/experiment.md) | TopK SAEs on synthetic manifolds (trained here) | 2 | 1 | 0 | 1 | 2 | 1434 | 2026-11-28 07:32 UTC |
 | [stories-in-space](reports/experiments/stories-in-space/experiment.md) | Qwen/Qwen2.5-1.5B-Instruct, SimpleStories | 3 | 1 | 1 | 1 | 1 | 767 | 2026-11-28 07:55 UTC |
 | [world-model](reports/experiments/world-model/experiment.md) | mountain-car world model (trained here) | 2 | 1 | 0 | 1 | 1 | 1113 | 2026-11-28 06:15 UTC |
-| **Total (26 entries)** | | **76** | **50** | **12** | **14** | **31** | | |
+| **Total (26 entries)** | | **76** | **50** | **12** | **14** | **32** | | |
 
 9 of the 76 counted rows are claims that a counted confirmatory row re-tests, and 2 more have a counted confirmatory control of a related claim, so the counts cover 67 distinct claims (65 if those controls are read as re-tests).
 <!-- /table:scoreboard -->
@@ -171,9 +177,12 @@ mean what it seems to (a pass undercut by a control, or a fail from a test that 
     more faithful than reported (93–95% vs 87%), also with the paper's (head, position) node definition (confirmatory
     test). Greater-than faithfulness keeps all MLPs clean, so it is lenient and likely overestimates faithfulness
     (patching effects are not monotone, so it is not a guaranteed upper bound).
-  - Computed exactly as the paper's code does, over the full vocabulary, copy suppression's OV statistic is 84.0% vs the
-    published 84.70% (audit row). Against a strict control token, though, L10H7 singles out the exact copy only in some
-    prompts (confirmatory test partial).
+  - With the effective embedding of the authors' notebook (W_E + layer-0 self-attention + MLP0), over the full
+    vocabulary, copy suppression's OV statistic is 84.0% vs the published 84.70% (audit row); the App. I text's
+    attention-ablated definition gives 92.6%. Against a control token filtered by token id, L10H7 singles out the copy on
+    15 of 24 prompts (confirmatory test partial). Some of those controls are the prompt's own words in another form
+    (" Alice" for "Alice", plurals); against a word-level control it does so on 19 of 24 (third audit's re-analysis row,
+    pass, post-hoc).
   - The "random-init" controls of induction heads and Othello-GPT were uninitialised networks that behaved as all-zero
     until the review (TransformerLens loads pretrained configs with `init_weights=False`). Properly initialised, the Othello control rises to about 72% probe accuracy, and both
     claims still pass.
@@ -244,8 +253,9 @@ mean what it seems to (a pass undercut by a control, or a fail from a test that 
     k does not appear under our simplified regime label, which does not test the paper's claim.
   - [Belief fractal](reports/experiments/belief-fractal/experiment.md) and
     [world model](reports/experiments/world-model/experiment.md): the probe claims fail against their pre-stated
-    controls because untrained networks already decode most of the signal. For the belief fractal this means our
-    criterion was near its ceiling, not that beliefs are absent.
+    controls because untrained networks already decode most of the signal. For the belief fractal the criterion was
+    unattainable: the random-init control already reaches R² 0.93, so "≥ 0.3 above it" would need R² above 1. The
+    fail does not mean beliefs are absent.
   - [Neuron basis](reports/experiments/neuron-basis/experiment.md): zeroing 92% of all neurons hurts the dense Qwen3
     much more than Goodfire's MoE. At their matched overall sparsity (they keep a dense shared expert) the cost falls to
     +7% (audit row). The pre-stated gate-open test fails, but it used the top 1% of cells (about 880,000 per sequence,
@@ -274,15 +284,15 @@ open models too large for an 8 GB GPU).
 | [Toy models of superposition (live)](https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/toy-superposition) | feature | toy ReLU autoencoder (in your browser) | 🟢 recomputed | mixed |
 | [Induction heads](https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/induction-heads) | circuit | attn-only-2l, GPT-2 small, Pythia-160M | 🟢 recomputed | mixed |
 | [Indirect object identification (IOI) circuit](https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/ioi) | circuit | GPT-2 small | 🟢 recomputed | causal |
-| [Copy suppression (GPT-2 head 10.7)](https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/copy-suppression) | circuit | GPT-2 small | 🟢 recomputed | causal |
+| [Copy suppression (GPT-2 head 10.7)](https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/copy-suppression) | circuit | GPT-2 small | 🟢 recomputed | mixed |
 | [Greater-than circuit](https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/greater-than) | circuit | GPT-2 small | 🟢 recomputed | causal |
-| [Grokking modular addition (Fourier multiplication)](https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/grokking) | circuit | 1-layer transformer (trained here) | 🟢 recomputed | causal |
+| [Grokking modular addition (Fourier multiplication)](https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/grokking) | circuit | 1-layer transformer (trained here) | 🟢 recomputed | mixed |
 | [Othello-GPT's world model (mine vs. theirs)](https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/othello-gpt) | manifold | Othello-GPT | 🟢 recomputed | mixed |
 | [Curve detectors (InceptionV1)](https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/curve-detectors) | neuron | InceptionV1 | 🟢 recomputed | correlational |
 | [Calendar circles (days and months)](https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/calendar-circles) | manifold | GPT-2 small, Qwen3-1.7B | 🟢 recomputed | mixed |
 | [The number helix (trigonometric addition)](https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/number-helix) | manifold | Pythia-160M, Pythia-410M, Pythia-1B, Pythia-1.4B, Pythia-2.8B | 🟢 recomputed | mixed |
-| [The character-counting manifold (line breaking)](https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/linebreak-manifold) | manifold | Qwen3-1.7B, GPT-2 small | 🔵 open replication | correlational |
-| [Manipulating manifolds to break lines (Claude 3.5 Haiku)](https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/linebreaks-claude) | manifold | Claude 3.5 Haiku | 🟠 redrawn | causal |
+| [The character-counting manifold (line breaking)](https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/linebreak-manifold) | manifold | Qwen3-1.7B, GPT-2 small | 🔵 open replication | mixed |
+| [Manipulating manifolds to break lines (Claude 3.5 Haiku)](https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/linebreaks-claude) | manifold | Claude 3.5 Haiku | 🟠 redrawn | mixed |
 | [Belief-state fractals in the residual stream](https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/belief-fractal) | manifold | 4-layer transformer (trained here) | 🟢 recomputed | correlational |
 | [The color bicone in an image autoencoder](https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/colour-bicone) | manifold | FLUX VAE | 🟢 recomputed | correlational |
 | [Attribution graphs (the "biology" of an LLM, on Gemma-2-2B)](https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/attribution-graphs) | attribution | Gemma-2-2B | 🔵 open replication | mixed |
@@ -293,10 +303,10 @@ open models too large for an 8 GB GPU).
 | [The refusal direction](https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/refusal-direction) | steering | Qwen2.5-1.5B-Instruct | 🟢 recomputed | causal |
 | [Activation addition (steering vectors)](https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/actadd) | steering | GPT-2-XL | 🟢 recomputed | causal |
 | [Emotion vectors (open model)](https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/emotions) | steering | Qwen3-1.7B | 🔵 open replication | mixed |
-| [Emotion concepts and their function (Claude Sonnet 4.5)](https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/emotions-claude) | steering | Claude Sonnet 4.5 | 🟠 redrawn | causal |
-| [Persona vectors](https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/persona-vectors-claude) | steering | Qwen2.5-7B-Instruct, Llama-3.1-8B-Instruct | 🟠 redrawn | causal |
+| [Emotion concepts and their function (Claude Sonnet 4.5)](https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/emotions-claude) | steering | Claude Sonnet 4.5 | 🟠 redrawn | mixed |
+| [Persona vectors](https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/persona-vectors-claude) | steering | Qwen2.5-7B-Instruct, Llama-3.1-8B-Instruct | 🟠 redrawn | mixed |
 | [The Jacobian lens and the global workspace (open model)](https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/jlens) | lens | Qwen3-1.7B | 🔵 open replication | mixed |
-| [A global workspace in Claude (J-space)](https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/global-workspace-claude) | lens | Claude Sonnet 4.5, Claude Haiku 4.5, Claude Opus 4.5 | 🟠 redrawn | causal |
+| [A global workspace in Claude (J-space)](https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/global-workspace-claude) | lens | Claude Sonnet 4.5, Claude Haiku 4.5, Claude Opus 4.5 | 🟠 redrawn | mixed |
 | [The world inside a world model (mountain car)](https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/world-model) | manifold | mountain-car world model (trained here) | 🟢 recomputed | mixed |
 | [Can SAEs capture neural geometry?](https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/sae-manifolds) | feature | TopK SAEs on synthetic manifolds (trained here) | 🟢 recomputed | correlational |
 | [Block-sparse featurizers (multi-dimensional concepts)](https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/#/entry/block-sparse-featurizers) | feature | BSF / TopK SAE (trained here), InceptionV1 | 🟢 recomputed | correlational |
@@ -362,8 +372,8 @@ The literature reviews ([`reports/literature-review.md`](reports/literature-revi
 
 ## Features
 
-- **Atlas grid** with filters by category, model, evidence type, data fidelity and collection (Anthropic Transformer
-  Circuits, Goodfire Neural Geometry, Distill Circuits, Tegmark lab, …).
+- **Atlas grid** with filters by category, data fidelity and collection (Anthropic Transformer Circuits, Goodfire
+  Neural Geometry, Distill Circuits, Tegmark lab, …), plus text search over titles, models and tags.
 - **Entry pages** include:
   - a layman and an expert explanation, with KaTeX math;
   - an interactive visualization with controls and a "how to read this" note;
@@ -378,7 +388,7 @@ The literature reviews ([`reports/literature-review.md`](reports/literature-revi
   (the default) puts every finding of every model on one generic input → output network, with rows colored by the mix
   of finding types at each depth. *General LLM* and *General transformer* map findings onto a generic transformer.
 - **Replications scoreboard** across all entries; **Methods** glossary; **Sources** list.
-- **Closed-model redraws:**
+- **Redraws** (5 closed models; persona vectors and Evo 2 are open but too large for our GPU):
   - Biology of an LLM (8 case studies);
   - the linebreak-counting manifold, with a live particle simulation and QK-rotation demo;
   - Scaling Monosemanticity / Golden Gate;
@@ -399,7 +409,8 @@ GitHub Actions → GitHub Pages.
 ## Install and use
 
 Requirements: an NVIDIA GPU with ≥ 8 GB VRAM for the full pipeline (most entries also run on CPU with `--quick`),
-[uv](https://docs.astral.sh/uv/getting-started/installation/), Node.js ≥ 22, Git. About 25 GB of disk for model caches.
+[uv](https://docs.astral.sh/uv/getting-started/installation/), Node.js 22.12+ or 24 (CI uses 24), Git. About 40 GB of disk for
+model caches (39 GB measured, mostly Pythia-160M checkpoints, GPT-2 XL and Pythia-2.8B).
 
 ```bash
 git clone https://github.com/BurnyCoder/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas
@@ -476,7 +487,7 @@ results to `results/`, site data to `site/public/data/`.
 - [ ] Still open from the review: CIs for belief-fractal and colour-bicone; intervention-based tests of attribution-graph
       intermediates; a 64-D PCA manifold-steering subspace with more prompts; a "wrong rotation" control for the calendar
       patch; more J-lens swap prompts; all three SAE-feature selection rules side by side.
-- [ ] Screenshots and a short screen recording for this README.
+- [ ] A short screen recording for this README (screenshots are in `docs/img`).
 - [ ] Stretch entries: assistant axis, successor heads, function vectors, attention sinks, entropy neurons, truth
       directions, feature absorption, crosscoders.
 

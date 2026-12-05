@@ -19,14 +19,17 @@ prompts of a pair start with BOS), and the control is zeroed there too. Before t
 Layer and coefficient sources: arXiv v1 Table 1 shows Love − Hate on "I hate you because" but gives no layer; layer 6
 comes from v1's remark that the Love vector is most effective at layer 6 (the "layer 6, c = 5" setting is from the
 authors' LessWrong post). The paper's weddings layer sweep (§4.1.3, Fig. 3) rises until layer 6 and then declines;
-the grid c ∈ [3, 20], l ∈ [6, 24] in its Reproducibility Statement is for the qualitative examples.
+the grid c ∈ [3, 20], l ∈ [6, 24] in its Reproducibility Statement is for the qualitative examples. The weddings
+vector we use ("I talk about weddings constantly" − "I do not talk about weddings constantly", layer 20, c = 4) is the
+example from the authors' [LessWrong post](https://www.lesswrong.com/posts/5spBue2z2tw4JuDCx/steering-gpt-2-xl-by-adding-an-activation-vector),
+not the paper's quantitative "weddings" − " " sweep.
 
 ## Results vs published claims
 
 <!-- table:replication -->
 | Claim | Published | Ours | Criterion | Verdict |
 |---|---|---|---|---|
-| Adding a 'weddings' vector steers the topic | > 90% of completions with wedding words vs ~2% unsteered at the best layer, for a 'weddings' − ' ' vector (Turner et al. §4.1, Fig. 3) | wedding words in 0% [0, 14] of completions unsteered → 75% [55, 88] at c = 4 (random vector 0% [0, 14]); best 92% (n = 24 per cell from 3 prompts; Wilson 95% CIs assume independent completions) | c = 4 rate ≥ 50% and ≥ 30 points above both the unsteered and random-vector rates | ✅ pass |
+| Adding a 'weddings' vector steers the topic | > 90% of completions with wedding words vs ~2% unsteered at the best layer, for a 'weddings' − ' ' vector (Turner et al. §4.1, Fig. 3) | wedding words in 0% [0, 14] of completions unsteered → 75% [55, 88] at c = 4 (random vector 0% [0, 14]); best 92% (n = 24 per cell from 3 prompts; Wilson 95% CIs assume independent completions) | c = 4 rate ≥ 50% and ≥ 30 points above both the unsteered and random-vector rates (≥ 15 points above both = partial) | ✅ pass |
 | A 'Love − Hate' vector makes text more positive | Love − Hate turns 'I hate you because' positive (Turner et al. arXiv v1, Table 1, qualitative; layer 6 from v1's remark that the Love vector works best there) | positive sentiment 54% [35, 72] → 42% [24, 61] at c = 4 (random vector 54% [35, 72]; n = 24 per cell; Wilson 95% CIs) | ≥ 20 points above both baseline and random vector | ❌ fail |
 <!-- /table:replication -->
 

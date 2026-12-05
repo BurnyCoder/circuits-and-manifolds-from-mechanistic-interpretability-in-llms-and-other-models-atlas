@@ -142,7 +142,8 @@ clean `src/`. Numbers are in the regenerated tables; what we learned:
   piecewise-linear path through the same day centroids does about as well as the "manifold" spline (manifold steering;
   after the audit's E_BC bug fix the spline is better at one layer of three); an
   untrained InceptionV1 is *more* orientation-harmonic than the trained one; the "danger" emotion signal also rises for
-  sugar (about 70% as much as for Tylenol, difference not significant); the copied token is singled out against a
+  sugar (about 70% as much as for Tylenol; whether the difference is significant depends on the test: paired sign-flip
+  p = 0.027, condition swap p = 0.215); the copied token is singled out against a
   strict control token on only 62% of prompts (partial). Two controls
   confirmed a pass that had looked fragile: the multilingual overlap beats unrelated graphs, and the bicone is absent
   in a random-init VAE.
@@ -184,8 +185,15 @@ Full findings and evidence: [`../reviews/independent-audit-2026-11-28.md`](../re
   Hugging Face `hidden_states[ℓ + 1]`; the code applied it one block early. Off-by-one conventions between libraries
   (TransformerLens hooks, HF hidden states, a paper's "layer ℓ") need an explicit check against the tool's source.
 - **Read the matrix orientation before calling two statistics different.** "The paper ranks columns, we rank rows" was
-  the same statistic for a transposed matrix. Recomputed exactly as the paper's code does, the copy-suppression OV
-  statistic lands within 0.7 points of the published 84.70%.
+  the same statistic for a transposed matrix. Recomputed with the effective embedding of the authors' §3.1–3.2
+  notebook, the copy-suppression OV statistic lands within 0.7 points of the published 84.70%.
+- **Find the call site that produced a published number, and the exact statistic it printed** (third audit). The
+  copy-suppression notebook calls `get_effective_embedding` with a non-default flag, and it prints both a diagonal-max
+  share (71.24%) and a top-10 share (95.72%); the paper's text reports the second as "the largest". We had compared our
+  diagonal-max with 95.72% for two audits. Reading the notebook's printed outputs settled both questions.
+- **Filter controls at the level the claim is stated.** The copy-suppression control was filtered by token id, so
+  " Alice" counted as a token absent from a prompt that begins "Alice". A word-level filter (case, leading space,
+  plural) changes the control on 5 of 24 prompts and the pass count from 15 to 19 (post-hoc row, third audit).
 - **A pre-stated test can be insensitive, and a fail then says little.** Several fails came from tests that could not
   detect the effect: a criterion at its ceiling (belief fractal), a global ranking dominated by a magnitude trend
   (number helix, calculator), a permutation null whose minimum p was above the threshold (attribution graphs), a

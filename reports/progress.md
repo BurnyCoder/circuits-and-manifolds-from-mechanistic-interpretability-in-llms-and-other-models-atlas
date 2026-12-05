@@ -13,7 +13,7 @@ https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretab
 | Pre-stated criteria + dated amendments (batches 1–5) | ⚠️ the methods review found several analyses changed after results had been seen; those rows are flagged post-hoc and excluded from the tally ([planned-runs.md](planned-runs.md#post-review-disclosures-and-control-fixes-2026-11-28)) |
 | Full runs: all 26 recomputed / re-aggregated entries | ✅ results in `results/`; scoreboard in README and experiments.md |
 | Experiment reports + learnings for every entry | ✅ |
-| Closed-model redraws (7) | ✅ |
+| Redraws (7: 5 closed models, 2 open models too large for our GPU) | ✅ |
 | Model Explorer (General neural network / LLM / transformer views + 15 models) | ✅ |
 | Hugging Face collection (grokking ×3, Mess3, world model) | ✅ |
 | RunPod paper-scale tier (≤ $20) | ⏳ launcher and spend guard ready; needs `RUNPOD_API_KEY` in `.env` |
@@ -36,7 +36,9 @@ fresh stories. Partial or inconclusive: a piecewise-linear path through the same
 the manifold spline (the spline wins at one layer of three, after the first audit's E_BC fix); calculator (parity and
 mod-10 only); helix (beats random 9-D but not PCA-9); emotions (the danger signal also rises for sugar); copy suppression
 (the copied token is pushed down more than a control token in only 15 of 24 prompts, and the head also pushes most
-control tokens down); linebreak ×2 and stories decodability (CIs straddle the bar). Block-sparse featurizers pass on
+control tokens down; the third audit found that 4 of the 9 failing prompts use a prompt word in another form as the
+control); J-lens on 24 fresh two-hop prompts (better than the logit lens on 13, worse on 8, sign test p = 0.38);
+linebreak ×2 and stories decodability (CIs straddle the bar). Block-sparse featurizers pass on
 superposed inputs only against our ReLU-TopK baseline (the paper's absolute-TopK baseline nearly matches them).
 
 **Negative results from the review reruns:** two new controls fail and weaken earlier passes. Random InceptionV1
