@@ -95,5 +95,38 @@ def table(rev: str = AUDIT_BASE, end: str | None = None, renamed: dict | None = 
     return "\n".join(lines)
 
 
+# Row fields that carry wording rather than measurements; ``label_table`` lists their edits (third audit).
+LABEL_FIELDS = ("published", "criterion", "note")
+
+
+def label_changes(rev: str, end: str | None = None, renamed: dict | None = None) -> list[tuple[str, str, str, str, str]]:
+    """(slug, claim, field, old text, new text) for every ``LABEL_FIELDS`` edit between ``rev`` and ``end`` in rows that
+    existed at ``rev``: the stored label patches an audit made without rerunning, plus wording changed by reruns."""
+    renamed = {} if renamed is None else renamed
+    out = []
+    for f in sorted(RESULTS.glob("*/replication.json")):
+        old = {r["claim"]: r for r in _old_rows(f.relative_to(ROOT).as_posix(), rev)}
+        for row in rows_at(f, end):
+            prev = old.get(renamed.get(row["claim"], row["claim"]))
+            for field in LABEL_FIELDS if prev else ():
+                if prev.get(field, "") != row.get(field, ""):
+                    out.append((f.parent.name, row["claim"], field, prev.get(field, ""), row.get(field, "")))
+    return out
+
+
+def label_table(rev: str, end: str | None = None, renamed: dict | None = None) -> str:
+    """Markdown table of ``label_changes``; an empty cell means the field did not exist."""
+    try:
+        rows = label_changes(rev, end, renamed)
+    except (OSError, subprocess.SubprocessError):
+        return f"(git is not available, so the comparison with `{rev}` could not be generated.)"
+    def cell(t: object) -> str:  # keep Markdown table cells intact
+        return str(t).replace("|", "\\|").replace("\n", " ")
+
+    lines = [f"| Entry | Row | Field | Before (`{rev}`) | After |", "|---|---|---|---|---|"]
+    lines += [f"| {s} | {cell(c)} | {fl} | {cell(o)} | {cell(n)} |" for s, c, fl, o, n in rows]
+    return "\n".join(lines)
+
+
 if __name__ == "__main__":
     print(table(sys.argv[1] if len(sys.argv) > 1 else AUDIT_BASE, sys.argv[2] if len(sys.argv) > 2 else None))

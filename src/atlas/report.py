@@ -222,7 +222,8 @@ def main() -> None:
         if update_file(f, tables):
             changed.append(f)
     for a in AUDITS:
-        tables = {"audit": audit_table(a["base"], a["end"]), "audit-changes": verdict_changes(a["base"], a["end"], a["renamed"])}
+        tables = {"audit": audit_table(a["base"], a["end"]), "audit-changes": verdict_changes(a["base"], a["end"], a["renamed"]),
+                  "audit-labels": vd.label_table(a["base"], a["end"], a["renamed"])}
         if update_file(a["file"], tables):
             changed.append(a["file"])
     for slug, r in res.items():
