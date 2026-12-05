@@ -177,7 +177,7 @@ def compute(ctx) -> None:
             "Curve neurons prefer curves to straight lines",
             "near-zero activations are mostly straight lines; synthetic curves reach up to 24σ",
             f"{n_curve_gt_line}/10 neurons respond > 1.5× more to their best curve than to any straight line",
-            "≥ 8 of 10",
+            "≥ 8 of 10 (≥ 5 = partial)",
             n_curve_gt_line >= 8,
             partial=n_curve_gt_line >= 5,
         ),

@@ -133,7 +133,7 @@ def compute(ctx) -> None:
             "The subspace is HSL-like: lightness axis, hue angle, saturation radius",
             "PC1 = lightness; PC2–PC3 angle = hue; radius = saturation (bicone, Fig. 2)",
             f"corr(PC1, lightness) {r_light:.2f}; circular corr(angle, hue) {r_hue:.2f}; corr(radius, chroma) {r_sat:.2f}",
-            "all three ≥ 0.8",
+            "all three ≥ 0.8 (lightness and hue only = partial)",
             min(r_light, r_hue, r_sat) >= 0.8,
             partial=min(r_light, r_hue) >= 0.8,
         ),

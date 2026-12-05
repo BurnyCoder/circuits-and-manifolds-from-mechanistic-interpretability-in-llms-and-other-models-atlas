@@ -179,7 +179,7 @@ def compute(ctx) -> None:
             # circuit-only here = all 137 non-circuit heads patched, MLPs untouched (see compute())
             f"heads patched → {heads_only * 100:.1f}%, MLPs 8–11 patched → {all_mlps * 100:.1f}%, both → {everything * 100:.1f}%; "
             f"circuit-only → {circ[0] * 100:.1f}% ({circ[0] / full[0] * 100:.0f}% of full)",
-            "patching heads+MLPs drops PD below 30% of full, and circuit-only keeps ≥ 60% of full",
+            "patching heads+MLPs drops PD below 30% of full, and circuit-only keeps ≥ 60% of full (first condition only = partial)",
             everything < 0.3 * full[0] and circ[0] >= 0.6 * full[0],
             partial=everything < 0.3 * full[0],
         ),

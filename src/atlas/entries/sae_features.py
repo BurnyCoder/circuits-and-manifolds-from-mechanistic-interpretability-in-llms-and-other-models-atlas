@@ -216,7 +216,7 @@ def compute(ctx) -> None:
             f"GPT-2 small layer 8, feature #{summary['gg_feature']}: completions mentioning the bridge {ci(0, 'feature')} → {ci(a_hi, 'feature')} at α = {a_hi} "
             f"(random direction {ci(a_hi, 'random')}); 'Golden Gate' or 'San Francisco' named in {ci(a_hi, 'feature', 'k_specific')} "
             f"(n = {summary['n_per_cell']} per cell from 3 prompts; Wilson 95% CIs assume independent completions, so they are too narrow)",
-            "≥ 50% on-topic and ≥ 30 points above baseline and random",
+            "≥ 50% on-topic and ≥ 30 points above baseline and random (≥ 15 points above both = partial)",
             summary["gg_steer"] >= 0.5 and summary["gg_steer"] - max(summary["gg_base"], summary["gg_random"]) >= 0.3,
             partial=summary["gg_steer"] - max(summary["gg_base"], summary["gg_random"]) >= 0.15,
         ),
@@ -225,7 +225,7 @@ def compute(ctx) -> None:
             "many features steer behaviour (feature steering section)",
             f"{summary['n_lift']}/{len(results)} concepts gain ≥ 30 points of on-topic completions at α = {a_hi} (median lift {summary['median_lift'] * 100:.0f} points; "
             "steered on-topic rates, Wilson 95% CIs that treat completions from 3 prompts as independent: " + ", ".join(f"{k} {rate_str(cell(r['steer'], a_hi, 'feature')['k_on'], cell(r['steer'], a_hi, 'feature')['n'])}" for k, r in results.items()) + ")",
-            "≥ 3 of 5 concepts",
+            "≥ 3 of 5 concepts gain ≥ 30 points (≥ 2 = partial)",
             summary["n_lift"] >= 3,
             partial=summary["n_lift"] >= 2,
         ),

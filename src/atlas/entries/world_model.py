@@ -264,7 +264,7 @@ def compute(ctx) -> None:
             "Distances along the manifold match distances in the world; straight lines don't",
             "arc-length r = 0.996 (manifold) vs 0.06 (chord), correlated with behaviour-manifold (Hellinger) arc length (Wurgaft et al. App. C.3)",
             f"r = {r_arc:.3f} [{arc_lo:.3f}, {arc_hi:.3f}] along the spline vs {r_chord:.3f} for straight chords (50 anchors, 1,225 pairs; 95% CI over rollouts)",
-            "manifold r ≥ 0.9 and > chord r",
+            "manifold r ≥ 0.9 and > chord r (> chord only = partial)",
             r_arc >= 0.9 and r_arc > r_chord,
             partial=r_arc > r_chord,
         ),

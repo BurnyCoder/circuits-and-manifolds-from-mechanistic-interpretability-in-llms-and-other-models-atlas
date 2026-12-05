@@ -395,7 +395,7 @@ def compute(ctx) -> None:
             f"random-word control significant in {ctrl_rate * 100:.1f}% of {len(ctrl)} sets ({g2['pool_size']}-word pool); "
             f"class-mean variance in 2 PCs: days {g2['days']['var2_means']:.2f}, months {g2['months']['var2_means']:.2f} vs random-set 95th pct "
             f"{summary['ctrl_var2_p95_7']:.2f} (7 words), {summary['ctrl_var2_p95_12']:.2f} (12 words)",
-            "both p < 0.05 and control false-positive rate ≤ 10%",
+            "both p < 0.05 and control false-positive rate ≤ 10% (only one of days/months = partial)",
             g2["days"]["p"] < 0.05 and g2["months"]["p"] < 0.05 and ctrl_rate <= 0.10,
             partial=(g2["days"]["p"] < 0.05) != (g2["months"]["p"] < 0.05),
         ),
@@ -415,7 +415,7 @@ def compute(ctx) -> None:
             f"{len(qw['causal'])} layers tried: " + ", ".join(f"L{c['layer']} {c['success'] * 100:.0f}%" for c in qw["causal"])
             + f"; at layer {best_q['layer']} the patch moved {best_q['other_day'] * 100:.0f}% of answers to a day that is neither the "
             "clean answer nor the target (a pure scramble would hit the target 1/6 of the time)",
-            "some layer reaches ≥ 50% success with its random-plane control ≤ 20% (every layer checked)",
+            "some layer reaches ≥ 50% success with its random-plane control ≤ 20% (every layer checked; some layer's success > its random plane + 20 points = partial)",
             causal_pass,
             partial=causal_partial,
         ),

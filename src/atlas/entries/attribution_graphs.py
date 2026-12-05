@@ -324,7 +324,7 @@ def compute(ctx) -> None:
             "Two-hop factual recall goes through an intermediate concept",
             "Dallas → Texas → Austin path plus a direct shortcut (Claude 3.5 Haiku)",
             f"positive embedding → intermediate → answer path in {n_paths}/{len(two_hop)} public Gemma-2-2B graphs (Dallas, Oakland, Shanghai)",
-            "path present in all checked graphs",
+            "path present in all checked graphs (in ≥ 1 = partial)",
             n_paths == len(two_hop) and len(two_hop) > 0,
             partial=n_paths > 0,
         ),

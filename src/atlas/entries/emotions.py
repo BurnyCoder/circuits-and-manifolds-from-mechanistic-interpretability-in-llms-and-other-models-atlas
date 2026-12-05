@@ -271,7 +271,7 @@ def compute(ctx) -> None:
             "The main axis of emotion space is valence",
             "PC1 26% of variance; r = 0.81 with human valence (Claude Sonnet 4.5)",
             f"PC1 {vvar[0] * 100:.0f}% of variance; |r| = {r_val:.2f} [{r_val_ci[0]:.2f}, {r_val_ci[1]:.2f}] with human valence (shuffled-label 95th pct {summary['null_valence_p95']:.2f}); {len(emos)} emotions, {len(keep)} stories",
-            "|r| ≥ 0.6 and above the shuffled-label 95th percentile",
+            "|r| ≥ 0.6 and above the shuffled-label 95th percentile (above the 95th percentile only = partial)",
             r_val >= 0.6 and r_val > summary["null_valence_p95"],
             partial=r_val > summary["null_valence_p95"],
         ),
@@ -279,7 +279,7 @@ def compute(ctx) -> None:
             "The second axis is arousal",
             "PC2 15%; r = 0.66 with human arousal",
             f"PC2 {vvar[1] * 100:.0f}% of variance; |r| = {r_aro:.2f} with human arousal",
-            "|r| ≥ 0.4",
+            "|r| ≥ 0.4 (≥ 0.25 = partial)",
             r_aro >= 0.4,
             partial=r_aro >= 0.25,
         ),
@@ -296,7 +296,7 @@ def compute(ctx) -> None:
             f"P(choose A): baseline {base:.2f}, +blissful on A {pref['blissful']:.2f}, +hostile on A {pref['hostile']:.2f}, random vector {pref['random vector']:.2f} "
             f"(shifts from baseline, 95% CI over {len(pairs)} pairs: blissful [{pref_ci['blissful'][0]:+.3f}, {pref_ci['blissful'][1]:+.3f}], "
             f"hostile [{pref_ci['hostile'][0]:+.3f}, {pref_ci['hostile'][1]:+.3f}], random [{pref_ci['random vector'][0]:+.3f}, {pref_ci['random vector'][1]:+.3f}])",
-            "blissful > baseline > hostile, each by ≥ 0.05, with |random − baseline| < 0.05",
+            "blissful > baseline > hostile, each by ≥ 0.05, with |random − baseline| < 0.05 (ordering only = partial)",
             pref["blissful"] - base >= 0.05 and base - pref["hostile"] >= 0.05 and abs(pref["random vector"] - base) < 0.05,
             partial=pref["blissful"] > base > pref["hostile"],
         ),

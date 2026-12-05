@@ -136,7 +136,7 @@ def compute(ctx) -> None:
             "Adding a 'weddings' vector steers the topic",
             "> 90% of completions with wedding words vs ~2% unsteered at the best layer, for a 'weddings' − ' ' vector (Turner et al. §4.1, Fig. 3)",
             f"wedding words in {ci(summary['wedding_base'], n_w)} of completions unsteered → {ci(summary['wedding_c4'], n_w)} at c = 4 (random vector {ci(summary['wedding_rand_c4'], n_w)}); best {summary['wedding_max'] * 100:.0f}% (n = {n_w} per cell from 3 prompts; Wilson 95% CIs assume independent completions)",
-            "c = 4 rate ≥ 50% and ≥ 30 points above both the unsteered and random-vector rates",
+            "c = 4 rate ≥ 50% and ≥ 30 points above both the unsteered and random-vector rates (≥ 15 points above both = partial)",
             summary["wedding_c4"] >= 0.5 and summary["wedding_c4"] - max(summary["wedding_base"], summary["wedding_rand_c4"]) >= 0.3,
             partial=summary["wedding_c4"] - max(summary["wedding_base"], summary["wedding_rand_c4"]) >= 0.15,
         ),

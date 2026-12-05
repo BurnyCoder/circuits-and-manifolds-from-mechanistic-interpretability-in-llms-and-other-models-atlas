@@ -186,7 +186,7 @@ def compute(ctx) -> None:
         "conf_p_set": cf["p_set"],
         "conf_r2_T5": cf["r2_at"]["5"],
         "conf_r2_T10": cf["r2_at"]["10"],
-        "conf_other_models": "; ".join(f"{r['name'].split('/')[-1]} L{r['confirmatory']['layer']}: hits {r['confirmatory']['hits'] or 'none'}" for r in res[:-1]),
+        "conf_other_models": "; ".join(f"{r['name'].split('/')[-1]} L{r['confirmatory']['layer']}: hits {', '.join(map(str, r['confirmatory']['hits'])) or 'none'}" for r in res[:-1]),
     })
     sig = cf["p_perm"] < 0.05 and cf["p_set"] < 0.05
     repl = [
@@ -194,7 +194,7 @@ def compute(ctx) -> None:
             "Addition results are encoded on base-10 circles (T = 2, 5, 10, …)",
             "Fourier probes reliably recover T ∈ {2, 5, 10, 20, 50, 100} in Llama-3.1-8B (Feucht et al.; App. G.1: significant R² for T ≤ 20, a strong but more diffuse signal at 50 and 100)",
             f"{summary['model']} layer {big['best_layer']}: top-8 periods {summary['top_periods']} ({len(hits)} of the base-10 set); R²(T=10) {r2_at[10]:.2f} vs neighbours {neigh[10]:.2f}",
-            "≥ 3 base-10 periods in the top 8 and R²(T=10) ≥ neighbours + 0.1",
+            "≥ 3 base-10 periods in the top 8 and R²(T=10) ≥ neighbours + 0.1 (≥ 2 in the top 8 = partial)",
             len(hits) >= 3 and r2_at[10] >= neigh[10] + 0.1,
             partial=len(hits) >= 2,
         ),
@@ -202,7 +202,7 @@ def compute(ctx) -> None:
             "Base-10 periods stand out as peaks (amendment: peak score, removes the long-period magnitude trend)",
             "Fourier probes reliably recover T ∈ {2, 5, 10, 20, 50, 100} in Llama-3.1-8B (Feucht et al.; App. G.1: significant R² for T ≤ 20, a strong but more diffuse signal at 50 and 100)",
             f"{summary['model']} layer {big['best_layer']}: top-8 periods by R²(T) − mean R²(T±1): {summary['top_peak_periods']} ({len(hits_peak)} of the base-10 set)",
-            "≥ 3 base-10 periods among the top-8 peaks and R²(T=10) ≥ neighbours + 0.1 (same thresholds)",
+            "≥ 3 base-10 periods among the top-8 peaks and R²(T=10) ≥ neighbours + 0.1 (≥ 2 among the top-8 peaks = partial; same thresholds)",
             len(hits_peak) >= 3 and r2_at[10] >= neigh[10] + 0.1,
             partial=len(hits_peak) >= 2,
         ),

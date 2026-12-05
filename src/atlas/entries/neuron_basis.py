@@ -238,7 +238,7 @@ def compute(ctx) -> None:
             "Most neuron activations can be zeroed per token with little damage",
             "keep 320/4,096 (92.2% ablated): loss 1.886 → 1.940 (+2.9%), KL 0.140 (Qwen3.6-35B-A3B MoE); open Qwen3-1.7B replication: KL ≈ 0.80",
             f"keep 480/6,144 (92.2% ablated): loss {base_loss:.3f} → {k480['loss']:.3f} ({summary['k480_rel'] * 100:+.1f}% [{rel_ci[1] * 100:+.1f}, {rel_ci[2] * 100:+.1f}], 95% CI over {len(seqs)} sequences), KL {k480['kl']:.3f}; random-480 → {controls['random']['loss']:.3f}",
-            "relative loss increase < 25% and KL < 1.0, and the random-480 control at least 3× worse in loss increase",
+            "relative loss increase < 25% and KL < 1.0, and the random-480 control at least 3× worse in loss increase (random condition only = partial)",
             summary["k480_rel"] < 0.25 and k480["kl"] < 1.0 and (controls["random"]["loss"] - base_loss) >= 3 * (k480["loss"] - base_loss),
             partial=(controls["random"]["loss"] - base_loss) >= 3 * (k480["loss"] - base_loss),
         ),
@@ -255,7 +255,7 @@ def compute(ctx) -> None:
             f"top-1% gradient×activation cells ({n_cells_top:,} per sequence): {summary['top_attr_gate_open'] * 100:.0f}% gate-open (Q1+Q2); "
             f"all activations: {summary['gate_closed_frac'] * 100:.0f}% gate-closed; reported at Goodfire's set sizes, top-100 / 800 / 8,000 "
             f"cells per sequence: {summary['top100_gate_open'] * 100:.0f}% / {summary['top800_gate_open'] * 100:.0f}% / {summary['top8000_gate_open'] * 100:.0f}% gate-open",
-            "≥ 80% of top cells gate-open and ≥ 50% of all activations gate-closed",
+            "≥ 80% of top cells gate-open and ≥ 50% of all activations gate-closed (≥ 60% of top cells = partial)",
             summary["top_attr_gate_open"] >= 0.8 and summary["gate_closed_frac"] >= 0.5,
             partial=summary["top_attr_gate_open"] >= 0.6,
         ),
@@ -264,7 +264,7 @@ def compute(ctx) -> None:
             "keep 320 routed + 512 shared of 4,608 active neurons (81.9% zeroed): loss +2.9%, KL 0.140 (Qwen3.6-35B-A3B)",
             f"keep {K_MATCH}/6,144 ({(1 - K_MATCH / 6144) * 100:.1f}% zeroed): loss {summary['kmatch_rel'] * 100:+.1f}%, KL {summary['kmatch_kl']:.3f}; "
             f"random-{K_MATCH} {summary['random_kmatch_rel'] * 100:+.1f}%",
-            "loss increase < 25%, KL < 1.0, random ≥ 3× worse in loss increase (pre-stated 2026-11-29, audit re-analysis)",
+            "loss increase < 25%, KL < 1.0, random ≥ 3× worse in loss increase (random condition only = partial; pre-stated 2026-11-29, audit re-analysis)",
             summary["kmatch_rel"] < 0.25 and summary["kmatch_kl"] < 1.0 and summary["random_kmatch_rel"] >= 3 * summary["kmatch_rel"],
             partial=summary["random_kmatch_rel"] >= 3 * summary["kmatch_rel"],
         ),

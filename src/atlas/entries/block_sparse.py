@@ -258,7 +258,7 @@ def compute(ctx) -> None:
             "Blocks capture multi-dimensional concepts that single-direction SAEs fragment",
             "per-block R²: BSF 0.93–0.97 vs TopK SAE ≈ 0.53 (toy, Fel et al. 2026)",
             f"median per-concept R²: BSF {np.median(bsf):.2f} vs TopK SAE {np.median(sae):.2f} ({M} sphere concepts in 3-D subspaces of d = 128)",
-            "BSF median ≥ 0.8 and ≥ 0.2 above the SAE",
+            "BSF median ≥ 0.8 and ≥ 0.2 above the SAE (BSF > SAE = partial)",
             np.median(bsf) >= 0.8 and np.median(bsf) - np.median(sae) >= 0.2,
             partial=np.median(bsf) > np.median(sae),
         ),
@@ -267,7 +267,7 @@ def compute(ctx) -> None:
             "one b = 16 block covers all orientations; harmonics 1–3 explain 59/18/12% (89%)",
             f"top-16 PCs of mixed3b curve responses: harmonics 1–3 explain {cb['harmonics'][0] * 100:.0f}/{cb['harmonics'][1] * 100:.0f}/{cb['harmonics'][2] * 100:.0f}% "
             f"({cb['total'] * 100:.0f}%; shuffled-orientation null 95th pct {cb['null_p95'] * 100:.0f}%)",
-            "harmonics 1–3 ≥ 50% and above the null's 95th percentile",
+            "harmonics 1–3 ≥ 50% and above the null's 95th percentile (above the null only = partial)",
             cb["total"] >= 0.5 and cb["total"] > cb["null_p95"],
             partial=cb["total"] > cb["null_p95"],
         ),

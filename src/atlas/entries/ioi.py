@@ -318,7 +318,7 @@ def compute(ctx) -> None:
             "circuit keeps 87% of the logit difference (§4)",
             f"circuit-only logit diff {ci_str(*circ)} = {ci_str(*frac, digits=1, pct=True)} of full model (paired bootstrap 95% CI of the ratio over "
             f"prompts; resampling the {len(tpl_means)} templates instead: [{frac_tpl[0] * 100:.0f}, {frac_tpl[1] * 100:.0f}])",
-            "between 60% and 120% of the full model",
+            "between 60% and 120% of the full model (40–60% = partial)",
             0.6 <= circ[0] / full[0] <= 1.2,
             partial=0.4 <= circ[0] / full[0] < 0.6,
         ),

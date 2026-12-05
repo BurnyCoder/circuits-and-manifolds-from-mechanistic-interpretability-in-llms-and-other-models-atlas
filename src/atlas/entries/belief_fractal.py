@@ -157,7 +157,7 @@ def compute(ctx) -> None:
             "Belief states are linearly decodable from the final residual stream",
             "Mess3: linear regression recovers the belief fractal (Fig. 5C; MSE ≈ 4e-4 before the final LayerNorm, Fig. S1)",
             f"held-out R² {final['r2']:.3f} (MSE {final['mse']:.2e}) after {steps} steps vs {rand['r2']:.3f} at initialization",
-            "R² ≥ 0.9 and ≥ 0.3 above the random-init control",
+            "R² ≥ 0.9 and ≥ 0.3 above the random-init control (≥ 0.2 above = partial)",
             final["r2"] >= 0.9 and final["r2"] - rand["r2"] >= 0.3,
             partial=final["r2"] - rand["r2"] >= 0.2,
         ),
