@@ -3,12 +3,12 @@
   "claim": "Most neuron activations can be zeroed per token with little damage",
   "published": "keep 320/4,096 (92.2% ablated): loss 1.886 \u2192 1.940 (+2.9%), KL 0.140 (Qwen3.6-35B-A3B MoE); open Qwen3-1.7B replication: KL \u2248 0.80",
   "ours": "keep 480/6,144 (92.2% ablated): loss 3.030 \u2192 4.112 (+35.7% [+34.1, +37.2], 95% CI over 48 sequences), KL 1.609; random-480 \u2192 14.532",
-  "criterion": "relative loss increase < 25% and KL < 1.0, and the random-480 control at least 3\u00d7 worse in loss increase",
+  "criterion": "relative loss increase < 25% and KL < 1.0, and the random-480 control at least 3\u00d7 worse in loss increase (random condition only = partial)",
   "verdict": "partial"
  },
  {
   "claim": "The few large activations carry the computation",
-  "published": "ablating only the top 12.5% per expert \u2192 loss 4.587 (bottom-448 control)",
+  "published": "Bottom-448 control (12.5% ablated) \u2192 loss 4.587; reading it as dropping the top 64 per expert is our inference (the post does not define it)",
   "ours": "zeroing only the top 480 per token \u2192 loss 14.329 (base 3.030)",
   "criterion": "loss increase \u2265 5\u00d7 that of keeping only the top 480",
   "verdict": "pass"
@@ -17,7 +17,7 @@
   "claim": "Gate-open quadrants carry causal weight although most activations are gate-closed",
   "published": "top-100 attributed cells: Q1 39\u201350% + Q2 43\u201357% (gate-open falls to 52\u201357% for the top 8,000); 71\u201372% of all activations in Q3/Q4",
   "ours": "top-1% gradient\u00d7activation cells (880,803 per sequence): 56% gate-open (Q1+Q2); all activations: 80% gate-closed; reported at Goodfire's set sizes, top-100 / 800 / 8,000 cells per sequence: 99% / 97% / 90% gate-open",
-  "criterion": "\u2265 80% of top cells gate-open and \u2265 50% of all activations gate-closed",
+  "criterion": "\u2265 80% of top cells gate-open and \u2265 50% of all activations gate-closed (\u2265 60% of top cells = partial)",
   "verdict": "fail",
   "note": "the pre-stated top-1% set (about 880,000 cells per sequence) is far larger than Goodfire's top-100 set behind the \u2265 80% gate-open figure, and their share falls with set size; compare the top-100/800/8,000 shares in the row text"
  },
@@ -25,7 +25,7 @@
   "claim": "Audit: at Goodfire's matched sparsity, most neuron activations can be zeroed with little damage",
   "published": "keep 320 routed + 512 shared of 4,608 active neurons (81.9% zeroed): loss +2.9%, KL 0.140 (Qwen3.6-35B-A3B)",
   "ours": "keep 1110/6,144 (81.9% zeroed): loss +6.7%, KL 0.492; random-1110 +328.7%",
-  "criterion": "loss increase < 25%, KL < 1.0, random \u2265 3\u00d7 worse in loss increase (pre-stated 2026-11-29, audit re-analysis)",
+  "criterion": "loss increase < 25%, KL < 1.0, random \u2265 3\u00d7 worse in loss increase (random condition only = partial; pre-stated 2026-11-29, audit re-analysis)",
   "verdict": "pass",
   "post_hoc": "audit re-analysis (2026-11-29): paper-faithful variant written after the original results were seen"
  }

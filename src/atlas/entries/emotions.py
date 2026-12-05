@@ -6,8 +6,8 @@ Language Model" (https://transformer-circuits.pub/2026/emotions/index.html; arXi
 tokens minus the mean over all emotions (neutral-text principal components projected out), at ~2/3 depth. PC1 of the
 vectors (26%) tracks valence (r = 0.81 with human ratings), PC2 (15%) arousal (r = 0.66); vectors track dose-dependent
 danger ("Tylenol" sweep) and causally shift preferences (blissful +212 Elo, hostile −303) and misaligned behaviour.
-Here: 80 emotion words that have human valence/arousal norms (Warriner, Kuperman & Brysbaert 2013), Qwen3-1.7B writes
-the stories itself (12 topics × 2 per emotion ≈ 1,900 stories; stories naming the emotion word are dropped), plus 120
+Here: 79 emotion words, 71 of them with human valence/arousal norms (Warriner, Kuperman & Brysbaert 2013), Qwen3-1.7B
+writes the stories itself (12 topics × 2 per emotion: 1,704 stories for the 71 normed words; stories naming the emotion word are dropped), plus 120
 neutral stories for the confound projection. We report PCA geometry vs human norms (and a shuffled-label control),
 the dose sweep, and a causal preference test: adding ±α·v (blissful / hostile) on the tokens of option A in "Would you
 rather (A) … or (B) …?" and measuring the shift in P(A) vs a random vector of the same norm.

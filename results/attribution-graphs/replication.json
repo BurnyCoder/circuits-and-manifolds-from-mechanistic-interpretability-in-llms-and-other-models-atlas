@@ -3,7 +3,7 @@
   "claim": "Two-hop factual recall goes through an intermediate concept",
   "published": "Dallas \u2192 Texas \u2192 Austin path plus a direct shortcut (Claude 3.5 Haiku)",
   "ours": "positive embedding \u2192 intermediate \u2192 answer path in 3/3 public Gemma-2-2B graphs (Dallas, Oakland, Shanghai)",
-  "criterion": "path present in all checked graphs",
+  "criterion": "path present in all checked graphs (in \u2265 1 = partial)",
   "verdict": "pass",
   "post_hoc": "criteria written after three runs had moved this result from 0/3 to 3/3",
   "retest": "fail"

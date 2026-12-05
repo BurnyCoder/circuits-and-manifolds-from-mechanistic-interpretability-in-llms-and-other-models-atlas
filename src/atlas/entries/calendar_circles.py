@@ -11,7 +11,8 @@ Recomputes Engels, Michaud, Liao, Gurnee, Tegmark, "Not All Language Model Featu
 - SAE view (GPT-2 small, layer 7, SAELens ``gpt2-small-res-jb``, the Bloom 2024 SAEs the paper uses): reconstructing
   day-token activations from the SAE latents that fire most on days gives the circle; we also show which days each
   latent responds to (in practice most top latents are specific to one day/month or active on all of them; few span
-  neighbouring days; audit 2026-11-29), the "capture vs. dilution" question of Bhalla et al. 2026.
+  neighbouring days; audit 2026-11-29), the "capture vs. dilution" question of Bhalla et al. 2026 ("Do Sparse Autoencoders Capture Concept Manifolds?",
+  https://arxiv.org/abs/2604.28119).
 - Causal test (Qwen3-1.7B, day arithmetic it solves, "If today is Monday, then two days later it is"): patching
   the 2-D circle component at the day token to another day's position is tested for shifting the model's answer by the
   same amount (it does so in a minority of prompts; paper §5 uses circular probes on Mistral/Llama); control: the same
@@ -408,7 +409,7 @@ def compute(ctx) -> None:
         ),
         verdict_row(
             "The circle is causally used for day arithmetic (Qwen3-1.7B)",
-            "circular-probe patching shifts the answer in Mistral 7B / Llama 3 8B (§5)",
+            "circular-probe patching shifts the logit difference toward the target in Mistral 7B / Llama 3 8B (§5, Fig. 6); the paper reports no success rate",
             f"accuracy {qw['accuracy'] * 100:.0f}% on {qw['n_prompts']} prompts; {'first passing' if causal_pass else 'best'} layer {best_q['layer']}: patch success "
             f"{rate_str(round(best_q['success'] * best_q['n']), best_q['n'])} vs {rate_str(round(best_q['success_random_plane'] * best_q['n']), best_q['n'])} "
             f"for a norm-matched random 2-D plane (n = {best_q['n']}; Wilson 95% CIs); success at all "

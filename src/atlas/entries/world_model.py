@@ -4,7 +4,7 @@ Goodfire, "The World Inside Neural Networks" (Geiger, Lubana, Fel, Merullo, Byun
 https://www.goodfire.com/research/the-world-inside-neural-networks); setup details in Wurgaft et al. 2026, App. B
 (https://arxiv.org/abs/2605.05115): MountainCar-v0, 100 rollouts (≤ 200 steps) from a noisy-momentum policy (p = 0.7;
 40% random actions) or a square-wave policy (p = 0.3; period 5–25); conv encoder → 64-d LayerNorm latent, 16-d action
-embedding, GRU(64), residual conv decoder predicting the next frame. Frame embeddings form a smooth 1-D curve indexed by
+embedding, a GRU (hidden size 64 is ours; the paper does not state it), residual conv decoder predicting the next frame. Frame embeddings form a smooth 1-D curve indexed by
 the car's position; moving along a spline through position-binned means keeps decoded frames realistic, while straight
 lines cut through "voids" (garbled frames) or teleport the car. Isometry over 50 anchors (1,225 pairs; App. C.3): arc
 length in activation space vs arc length on the behaviour manifold, r = 0.996 along the manifold vs r = 0.06 for straight

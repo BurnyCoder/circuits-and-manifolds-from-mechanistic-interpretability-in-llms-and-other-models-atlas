@@ -4,7 +4,7 @@ Background: Bricken et al. 2023 ("Towards Monosemanticity", https://transformer-
 and Templeton et al. 2024 ("Scaling Monosemanticity", https://transformer-circuits.pub/2024/scaling-monosemanticity/):
 SAEs decompose activations into sparse, often interpretable features; clamping the "Golden Gate Bridge" feature made
 Claude 3 Sonnet talk about the bridge. Open SAEs: Bloom 2024 GPT-2 small residual SAEs (SAELens release
-"gpt2-small-res-jb", 24,576 latents per layer).
+"gpt2-small-res-jb", 24,576 latents per layer; https://www.lesswrong.com/posts/f9EgfLSurAiqRJySD).
 Here (layer 8, resid_pre): pick each concept's feature (Golden Gate Bridge, Python code, French, DNA, Harry Potter) as
 the top match of Neuronpedia's explanation search over this SAE's auto-interp labels (POST /api/explanation/search;
 labels come from each feature's top-activating examples, independent of our steering test; results cached in

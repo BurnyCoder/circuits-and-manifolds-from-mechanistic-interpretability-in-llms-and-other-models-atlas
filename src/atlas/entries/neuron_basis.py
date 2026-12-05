@@ -8,10 +8,10 @@ quadrants (Q1 g>0,u>0; Q2 g>0,u<0; Q3 g<0,u<0; Q4 g<0,u>0) and find the most cau
 (Q1/Q2), although 71–72% of all activations are gate-closed (Q3/Q4).
 (Their layer top-320 keeps neurons "by absolute activation strength" and zeroes the rest before the down projection;
 their percentile-band experiments mean-ablate. Their text says the shared expert's neurons are left unchanged in all
-experiments; with 512 neurons per expert (20,480 shared neurons ÷ 40 layers, derived), 320 + 512 = 832 of 4,608 active MLP
+experiments; with 512 neurons per expert (stated in the post: "experts composed of 512 neurons each"), 320 + 512 = 832 of 4,608 active MLP
 neurons per token are kept (81.9% zeroed, not 92.2%); the audit row (2026-11-29)
 compares at that matched sparsity: k = 1,110 (832 / 4,608 × 6,144 = 1,109.3). Their quadrant shares (Q1 39–50% + Q2 43–57%) are for
-the top-100 RelP cells; larger sets have lower gate-open shares (80–87% for the top 800, 52–57% for the top 8,000, 26–28%
+the top-100 RelP cells (RelP: https://arxiv.org/abs/2508.21258); larger sets have lower gate-open shares (80–87% for the top 800, 52–57% for the top 8,000, 26–28%
 for all routed cells). Our pre-stated row uses the top 1% of cells, about 880,000 per sequence, so the second audit
 also reports the top 100 / 800 / 8,000 cells per sequence.)
 Here (dense Qwen3-1.7B, 28 layers × 6,144 neurons): per-token top-k over |a| before the down projection in every layer,
@@ -244,7 +244,7 @@ def compute(ctx) -> None:
         ),
         verdict_row(
             "The few large activations carry the computation",
-            "ablating only the top 12.5% per expert → loss 4.587 (bottom-448 control)",
+            "Bottom-448 control (12.5% ablated) → loss 4.587; reading it as dropping the top 64 per expert is our inference (the post does not define it)",
             f"zeroing only the top 480 per token → loss {controls['drop_topk']['loss']:.3f} (base {base_loss:.3f})",
             "loss increase ≥ 5× that of keeping only the top 480",
             (controls["drop_topk"]["loss"] - base_loss) >= 5 * max(k480["loss"] - base_loss, 1e-3),

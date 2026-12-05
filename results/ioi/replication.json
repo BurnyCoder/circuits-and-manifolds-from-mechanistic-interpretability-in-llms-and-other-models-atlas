@@ -24,13 +24,13 @@
   "claim": "The 26-head circuit is faithful",
   "published": "circuit keeps 87% of the logit difference (\u00a74)",
   "ours": "circuit-only logit diff 3.29 [3.12, 3.46] = 93% [89, 97] of full model (paired bootstrap 95% CI of the ratio over prompts; resampling the 8 templates instead: [88, 98])",
-  "criterion": "between 60% and 120% of the full model",
+  "criterion": "between 60% and 120% of the full model (40\u201360% = partial)",
   "verdict": "pass",
   "retest": "pass"
  },
  {
   "claim": "Knocking out the circuit breaks the task; random heads don't",
-  "published": "knocking out circuit classes collapses performance (\u00a74.1, Fig. 6); random whole-model heads: our control, not in the paper",
+  "published": "\u00a74.1 / Fig. 6 test completeness (F(C\u2216K) vs F(M\u2216K) for subsets K); whole-circuit knockout and random whole-model heads are our tests, not the paper's",
   "ours": "all 7 classes ablated \u2192 -1.27; 26 random heads \u2192 median 2.48 (drawn from all 144 heads, so each set contains about 4.7 circuit heads on average: a conservative control)",
   "criterion": "circuit knockout drops logit diff by > 70%, random median drops it by < 40%",
   "verdict": "pass"

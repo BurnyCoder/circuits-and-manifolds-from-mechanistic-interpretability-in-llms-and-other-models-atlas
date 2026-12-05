@@ -286,7 +286,7 @@ def compute(ctx) -> None:
     repl = [
         verdict_row(
             "Number embeddings are periodic with periods 2, 5, 10",
-            "Fourier peaks at T = 2, 5, 10 in GPT-J (Kantamneni & Tegmark Fig. 2); 2, 2.5, 5, 10 (Zhou et al. 2024)",
+            "token embeddings: periods 2, 2.5, 5, 10 (Zhou et al. 2024, §4.1); Kantamneni & Tegmark's Fig. 2 (T = 2, 5, 10) is GPT-J's layer-0 output, not its embeddings (audit row)",
             f"{summary['largest']}: strongest embedding periods {summary['top_periods']}",
             "at least two of {2, 5, 10} among the top-4 periods (±5%)",
             sum(any(abs(p - T) / T < 0.05 for p in top_periods) for T in (2, 5, 10)) >= 2,

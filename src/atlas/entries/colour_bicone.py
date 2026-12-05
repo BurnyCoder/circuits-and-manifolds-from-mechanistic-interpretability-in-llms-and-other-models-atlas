@@ -124,7 +124,7 @@ def compute(ctx) -> None:
     repl = [
         verdict_row(
             "Solid colors occupy a 3-D subspace of the FLUX VAE latent",
-            "first three PCs explain essentially 100% of variance (Pach et al. 2026, §3.2)",
+            "first three PCs \"account for 100% of the variance\" (Pach et al. 2026, §3.2)",
             f"top-3 PCs explain {var.sum() * 100:.2f}% over {n} colors (random-noise images: {var_noise.sum() * 100:.1f}%)",
             "≥ 95%",
             var.sum() >= 0.95,

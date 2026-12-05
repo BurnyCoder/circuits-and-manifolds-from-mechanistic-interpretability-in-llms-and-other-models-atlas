@@ -11,7 +11,7 @@
   "claim": "Distances along the manifold match distances in the world; straight lines don't",
   "published": "arc-length r = 0.996 (manifold) vs 0.06 (chord), correlated with behaviour-manifold (Hellinger) arc length (Wurgaft et al. App. C.3)",
   "ours": "r = 0.994 [0.992, 0.995] along the spline vs 0.472 for straight chords (50 anchors, 1,225 pairs; 95% CI over rollouts)",
-  "criterion": "manifold r \u2265 0.9 and > chord r",
+  "criterion": "manifold r \u2265 0.9 and > chord r (> chord only = partial)",
   "verdict": "pass",
   "note": "undermined by control: the untrained encoder's latents give an equally isometric position curve (control row)"
  },

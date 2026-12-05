@@ -4,8 +4,8 @@ Replicates Shai, Marzen, Teixeira, Gietelink Oldenziel, Riechers 2024, "Transfor
 their residual stream" (https://arxiv.org/abs/2405.15943): a small transformer trained to predict tokens from the
 Mess3 hidden Markov process (3 hidden states, 3 tokens; x = 0.05, α = 0.85, as in the paper) linearly embeds the
 Bayes-optimal belief over hidden states (points on a 2-simplex that form a fractal) in its final residual stream.
-Mess3 transition matrices T^(t)[i, j] = P(emit t, go to j | state i) follow Marzen & Crutchfield (2017) as used by the
-paper: with β = (1 − α)/2 and y = 1 − 2x, the emitted token is "aligned" with the next state with weight α.
+Mess3 transition matrices T^(t)[i, j] = P(emit t, go to j | state i) follow Marzen & Crutchfield (2017, Phys. Rev. E 95, 051301,
+https://doi.org/10.1103/PhysRevE.95.051301) as used by the paper: with β = (1 − α)/2 and y = 1 − 2x, the emitted token is "aligned" with the next state with weight α.
 Beliefs update as η ← η T^(t) / (η T^(t) 1). We regress residual activations onto beliefs with linear least squares
 (held-out sequences) across training checkpoints, against a random-init control.
 """
@@ -163,7 +163,7 @@ def compute(ctx) -> None:
         ),
         verdict_row(
             "The model approaches the optimal predictor",
-            "validation loss near the theoretical optimum (Fig. S2)",
+            "validation loss, normalized to the optimum, falls as the regression MSE falls (Fig. S2); the paper states no final excess loss",
             f"final loss {summary['final_loss']:.4f} nats vs optimal {h_opt:.4f} and uniform {np.log(3):.4f}",
             "excess loss < 10% of the uniform-to-optimal gap",
             summary["final_loss"] - h_opt < 0.1 * (np.log(3) - h_opt),

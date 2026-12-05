@@ -8,7 +8,7 @@ IO) rather than " John" (the subject, S), using 26 heads in 7 classes (paper Fig
   head's output with its output on the p_ABC corrupted dataset, where all three names are different);
 - name-mover attention from END to IO vs S (paper: name movers attend to IO, mean 0.59);
 - mean-ablation of every one of the 2^7 = 128 combinations of the 7 head classes (ablation value = mean output over
-  p_ABC prompts of the same template, position by position, as in the paper's knockouts, §4);
+  p_ABC prompts of the same template, position by position: the paper's mean ablation, defined in §2.1 and used in §4);
 - faithfulness: keep only the 26 circuit heads (mean-ablate the other 118) -> fraction of logit diff kept (paper: 87%);
 - control: mean-ablate random head sets of the same size as the circuit.
 Templates/names are our own, in the paper's style (BABA/ABBA orderings), filtered to single GPT-2 tokens so
@@ -324,7 +324,7 @@ def compute(ctx) -> None:
         ),
         verdict_row(
             "Knocking out the circuit breaks the task; random heads don't",
-            "knocking out circuit classes collapses performance (§4.1, Fig. 6); random whole-model heads: our control, not in the paper",
+            "§4.1 / Fig. 6 test completeness (F(C∖K) vs F(M∖K) for subsets K); whole-circuit knockout and random whole-model heads are our tests, not the paper's",
             f"all 7 classes ablated → {all_ablated:.2f}; {len(CIRCUIT)} random heads → median {np.median(rand_ld):.2f} (drawn from all "
             f"{nL * nH} heads, so each set contains about {len(CIRCUIT) ** 2 / (nL * nH):.1f} circuit heads on average: a conservative control)",
             "circuit knockout drops logit diff by > 70%, random median drops it by < 40%",

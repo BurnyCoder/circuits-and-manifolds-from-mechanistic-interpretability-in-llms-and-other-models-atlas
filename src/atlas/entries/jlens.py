@@ -274,7 +274,7 @@ def compute(ctx) -> None:
     repl = [
         verdict_row(
             "The J-lens surfaces unspoken intermediate steps better than the logit lens",
-            "J-lens beats logit / tuned lens; intermediates (21, 42) become readable in middle layers (Claude)",
+            "J-lens more reliable than the logit lens, especially in early layers (the tuned lens is less useful than either); intermediates (21, 42) become readable in middle layers (Claude)",
             f"best rank of the intermediate token at the last position: median {summary['inter_median_rank_j']:g} (J-lens) vs {summary['inter_median_rank_logit']:g} (logit lens); "
             f"top-10 for {summary['inter_top10_j']}/{len(inter_j)} vs {summary['inter_top10_logit']}/{len(inter_l)}",
             "J-lens median rank lower than the logit lens's and ≥ half of intermediates reach the top 10",
@@ -283,7 +283,7 @@ def compute(ctx) -> None:
         ),
         verdict_row(
             "Swapping J-lens coordinates swaps the concept",
-            "France → China swaps change capital/language/continent answers together (76/192 top-1 across functions, Claude)",
+            "swaps (e.g. France → China) change capital/language/continent answers together: 76/192 top-1 over 12 swap pairs × 16 functions in 4 argument categories (Claude)",
             f"layer {best_swap['layer']}: target answer in top-5 for {wr(best_swap['top5_success'], best_swap['n'])} of {best_swap['n']} prompts "
             f"(random direction {wr(best_swap['random_top5'], best_swap['n'])}; Wilson 95% CIs; best of {len(swap)} layers)" + per_layer("top5_success", "random_top5"),
             "≥ 50% and ≥ 30 points above the random-direction swap (≥ 20 points above = partial)",

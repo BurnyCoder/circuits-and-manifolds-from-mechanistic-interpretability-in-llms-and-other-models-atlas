@@ -6,8 +6,9 @@ activations of a contrast pair (e.g. " Love" − " Hate", or "I talk about weddi
 weddings constantly"), added with coefficient c at one layer to the first positions of the user's prompt (the paper
 pads the pair to equal length). Paper (§4.1, Fig. 3): a "weddings" − " " topic vector gives > 90% of completions with
 wedding-related words at the best injection layer vs ~2% unsteered (its running example uses l = 16, c = 1); the
-hyperparameter grid is l ∈ [6, 24], c ∈ [3, 20] (Reproducibility Statement). Our weddings pair, layer 20 and c = 4 are
-not the setting behind that number. The "Love" − "Hate" example is from arXiv v1 (Table 1, which gives no layer); layer 6
+hyperparameter grid is l ∈ [6, 24], c ∈ [3, 20] (Reproducibility Statement). Our weddings pair, layer 20 and c = 4 follow the LessWrong post ("before attention layer 20 with coefficient +4",
+https://www.lesswrong.com/posts/5spBue2z2tw4JuDCx/steering-gpt-2-xl-by-adding-an-activation-vector; arXiv v1 Table 3)
+and are not the setting behind that number. The "Love" − "Hate" example is from arXiv v1 (Table 1, which gives no layer); layer 6
 follows v1's remark that the Love vector is most effective at layer 6. The paper's
 quantitative sentiment/toxicity results use OPT-6.7B and LLaMA-3, not GPT-2-XL (§4.3–4.4). Deviations (independent
 audit 2026-11-29): our wedding-word list adds ceremony/engaged/vows and drops "wed" relative to the paper's list (fn. 4);
