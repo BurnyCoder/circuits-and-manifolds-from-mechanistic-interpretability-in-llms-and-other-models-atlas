@@ -43,3 +43,23 @@ def test_site_summary_matches_results_summary():
         ours = json.loads(metrics.read_text(encoding="utf-8")).get("summary", {})
         shown = json.loads(site.read_text(encoding="utf-8")).get("summary", {})
         assert shown == ours, metrics.parent.name
+
+
+def test_ov_qk_stats_chunking_changes_nothing_and_top10_bounds_argmax():
+    """Chunked OV ranks (added so the CPU rerun fits in memory) equal the one-block computation, and the QK top-10 rate
+    (the statistic behind McDougall et al.'s 95.72%, per the authors' notebook) is at least the diagonal-max rate."""
+    import torch
+    from transformer_lens import HookedTransformer, HookedTransformerConfig
+
+    from atlas.entries.copy_suppression import effective_embedding, ov_qk_stats
+
+    torch.manual_seed(0)
+    cfg = HookedTransformerConfig(n_layers=1, d_model=16, n_heads=2, d_head=8, d_mlp=32, d_vocab=60, n_ctx=8, act_fn="relu")
+    model = HookedTransformer(cfg)
+    src = torch.arange(5, 45)
+    emb = effective_embedding(model, src)
+    one = ov_qk_stats(model, (0, 1), src, emb, chunk=1000)
+    many = ov_qk_stats(model, (0, 1), src, emb, chunk=7)
+    assert (one["rank"] == many["rank"]).all()
+    assert one["qk_top10"] >= one["qk_diag_max"]
+    assert 0 <= one["qk_diag_max"] <= 1 and 0 <= one["qk_top10"] <= 1

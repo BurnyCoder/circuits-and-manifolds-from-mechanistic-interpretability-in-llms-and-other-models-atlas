@@ -406,6 +406,24 @@ the audit report.
   up to 7% of answers to another day), so the partial rule reduces to "success above 20% at some layer".
 - sae-manifolds row 4 and grokking-runs H2: as in the table above.
 
+### Independent audit #3: addendum after the source check (2026-12-05, before rerunning copy-suppression)
+
+The audit's source check read the notebook in the authors' repository whose printed values match McDougall et al.
+§3.1–3.2 ([`section_41_42.ipynb`](https://github.com/callummcdougall/SERI-MATS-2023-Streamlit-pages/blob/main/transformer_lens/rs/callum2/ov_qk_circuits/section_41_42.ipynb):
+OV 84.70% with rank < 10; 571 tokens outside the bottom 5%, i.e. 98.86%; QK 95.72%). Two of our descriptions disagree
+with it. Neither change touches a verdict, a criterion or a number we compute.
+
+| Entry | Change | Why |
+|---|---|---|
+| copy-suppression (row 2 and the full-vocabulary audit row, reported) | Also report the QK top-10 rate (fewer than 10 keys score above the diagonal), for the 5,000-token sample and both full-vocabulary variants. The `published` strings say that the diagonal is the row maximum for 71.24% of tokens and among the top 10 for 95.72%. | §3.2 calls the 95.72% the share of rows whose diagonal is "the largest", but the notebook computes 95.72% as the top-10 rate, and prints 71.24% for the row maximum. Our diagonal-max rate was compared with the top-10 number. Row 2's criterion ("> 50% diagonal-max") is ours and is unchanged. |
+| copy-suppression (docstrings, row text) | The self-attention effective embedding (`use_codys_without_attention_changes=False`) is described as the variant that produced the published numbers. The attention-ablated one is "the App. I text's definition". | The notebook passes `False`. The earlier text called the App. I variant the paper's and the other "a variant some scripts use". |
+| copy-suppression (memory only) | OV ranks are computed in chunks of 1,000 source tokens; the full-vocabulary chunk is 1,024 instead of 2,048. | The CPU rerun ran out of commit memory on a full [5,000 × 50,257] block (the machine's other jobs hold most of it). A test checks that chunking leaves the ranks unchanged. |
+
+Documentation correction: the batch-5 table above gives "59% top-5" as the published value for the J-lens coordinate
+swap. In Gurnee et al. 2026, 59% is the top-5 rate for swapping the J-space *component* of concept vectors (the NNLS row's
+comparator, as the code already states). The closest published design to our coordinate swap is the function-swap
+experiment, 76/192 top-1 at α = 1, which the code's row text cites. The criterion is unaffected.
+
 ## Later batches (criteria are added here before each batch runs)
 
 | Batch | Entries | Models | Where |
