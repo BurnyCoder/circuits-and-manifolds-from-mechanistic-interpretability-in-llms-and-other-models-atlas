@@ -65,6 +65,33 @@ PROMPTS = [
 ]
 
 
+def _word_key(s: str) -> str:
+    """Word form used to compare tokens with prompt words: lower case, no surrounding whitespace, and a final 's' dropped
+    from words longer than three characters (so ' doors' ~ 'door', ' passwords' ~ 'password', but ' is' stays 'is')."""
+    w = s.strip().lower()
+    return w[:-1] if len(w) > 3 and w.endswith("s") else w
+
+
+def word_level_control(text: str, ranked_ids, decode) -> int:
+    """First token id in ``ranked_ids`` (most probable first) whose word form matches no word or punctuation mark of
+    ``text``; whitespace-only tokens are skipped. ``decode`` maps an id to its string.
+
+    Third independent audit (2026-12-05; reports/planned-runs.md "Independent audit #3"): the confirmatory row's control
+    is "the most probable next token that does not occur in the prompt", implemented by token id. GPT-2 gives a word a
+    different id with and without a leading space or capital, so ' Alice' (id 14862) counted as absent from a prompt that
+    starts with 'Alice' (id 44484), although L10H7 attends to that 'Alice'. This helper feeds only the audit row; the
+    counted row keeps its pre-stated token-id filter.
+    """
+    import re
+
+    words = {_word_key(w) for w in re.findall(r"[A-Za-z0-9']+|[^\sA-Za-z0-9']", text)}
+    for t in ranked_ids:
+        key = _word_key(decode(int(t)))
+        if key and key not in words:
+            return int(t)
+    raise ValueError("no candidate token outside the prompt")
+
+
 @torch.no_grad()
 def effective_embedding(model, toks: torch.Tensor, with_pos: bool = True, with_attn: bool = True) -> torch.Tensor:
     """W_E[t] (+ mean positional embedding) (+ layer-0 self-attention) + MLP0.
@@ -181,8 +208,13 @@ def compute(ctx) -> None:
         direct = head_out @ model.W_U[:, tid]
         # Control token (review m5): the most probable next token that does not occur in the prompt.
         present = set(toks[0].tolist())
-        ctrl = next(int(t) for t in logits[0, -1].argsort(descending=True).tolist() if int(t) not in present)
+        ranked = logits[0, -1].argsort(descending=True).tolist()
+        ctrl = next(int(t) for t in ranked if int(t) not in present)
         direct_ctrl = (head_out @ model.W_U[:, ctrl]).item()
+        # Third independent audit (2026-12-05, audit row only): the same rule at the word level, so the control cannot be
+        # a prompt word with another leading space, capitalisation or a plural 's'.
+        ctrl_w = word_level_control(text, ranked, lambda t: model.tokenizer.decode([t]))
+        direct_ctrl_w = (head_out @ model.W_U[:, ctrl_w]).item()
         str_toks = [model.tokenizer.decode([t]) for t in toks[0].tolist()]
         src_pos = [i for i, t in enumerate(toks[0].tolist()) if t == tid]
         examples.append(
@@ -196,6 +228,8 @@ def compute(ctx) -> None:
                 "direct_effect": direct.item(),
                 "control_token": model.tokenizer.decode([ctrl]),
                 "direct_control": direct_ctrl,
+                "control_token_word": model.tokenizer.decode([ctrl_w]),
+                "direct_control_word": direct_ctrl_w,
                 "p_clean": p_clean,
                 "p_ablated": p_abl,
             }
@@ -207,7 +241,10 @@ def compute(ctx) -> None:
     # Second independent audit (2026-11-29, reported): L10H7's direct effect is also negative on most control tokens, so a
     # negative effect on the copied token alone does not single out copy suppression (row 3's criterion).
     n_ctrl_neg = sum(e["direct_control"] < 0 for e in examples)
-    n_up = sum(e["p_ablated"] > e["p_clean"] for e in examples)
+    # Third independent audit (2026-12-05): the specificity count against the word-level control (audit row).
+    n_below_ctrl_w = sum(e["direct_effect"] < e["direct_control_word"] for e in examples)
+    n_ctrl_changed = sum(e["control_token"] != e["control_token_word"] for e in examples)
+    n_up =sum(e["p_ablated"] > e["p_clean"] for e in examples)
     orig = examples[:8]  # the original pre-stated row keeps its original 8 prompts
     n_neg8, n_up8 = sum(e["direct_effect"] < 0 for e in orig), sum(e["p_ablated"] > e["p_clean"] for e in orig)
     hist, edges = np.histogram(np.log10(main["rank"]), bins=40, range=(0, np.log10(model.cfg.d_vocab)))
@@ -228,6 +265,8 @@ def compute(ctx) -> None:
         "mean_attn_copy": float(np.mean([e["attn_to_copy"] for e in examples])),
         "n_below_control": n_below_ctrl,
         "n_control_negative": n_ctrl_neg,
+        "n_below_control_word": n_below_ctrl_w,
+        "n_control_changed_word": n_ctrl_changed,
         "full_n_tokens": full["n"],
         "full_ov_top10": full["frac_top10"],
         "full_ov_bottom5": full["frac_bottom5pct"],
@@ -249,7 +288,7 @@ def compute(ctx) -> None:
             "L10H7's QK circuit attends to tokens that are being predicted",
             "95.72% of rows have the diagonal as maximum",
             f"{main['qk_diag_max'] * 100:.1f}% diagonal-max over {n} tokens",
-            "> 50% diagonal-max",
+            "> 50% diagonal-max (20–50% = partial)",
             main["qk_diag_max"] > 0.5,
             partial=main["qk_diag_max"] > 0.2,
         ),
@@ -279,6 +318,17 @@ def compute(ctx) -> None:
             f"{full_noattn['frac_bottom5pct'] * 100:.2f}% bottom 5%; QK {full_noattn['qk_diag_max'] * 100:.2f}%",
             "> 50% top-10 (pre-stated 2026-11-29, audit re-analysis)",
             full["frac_top10"] > 0.5,
+        ),
+        verdict_row(
+            "Audit: L10H7 suppresses the copied token below a word-level control token",
+            "copy suppression lowers the logit of tokens that appear earlier in the context (McDougall et al.)",
+            f"direct effect lower on the copied token than on the word-level control (most probable next token whose word form, "
+            f"ignoring case, leading space and a plural 's', is not in the prompt) on {rate_str(n_below_ctrl_w, len(examples))} of "
+            f"{len(examples)} prompts (token-id control: {n_below_ctrl}/{len(examples)}; the control changes on {n_ctrl_changed} prompts); "
+            f"negative on {rate_str(n_neg, len(examples))} (Wilson 95% CIs)",
+            "both ≥ 75% of the 24 prompts; partial if one holds (as the confirmatory row; pre-stated 2026-12-05, third audit)",
+            n_below_ctrl_w >= 0.75 * len(examples) and n_neg >= 0.75 * len(examples),
+            partial=n_below_ctrl_w >= 0.75 * len(examples) or n_neg >= 0.75 * len(examples),
         ),
     ]
     payload = {"rank_hist": hist, "rank_edges": edges, "controls": controls, "examples": examples}
