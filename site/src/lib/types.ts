@@ -9,7 +9,7 @@ export type Category = 'circuit' | 'manifold' | 'neuron' | 'feature' | 'steering
 /** How the data shown on the page was obtained. */
 export type Fidelity =
   | 'recomputed' // we ran an open model in this repo and the viz shows our numbers
-  | 'replicated' // open-model replication by others is shown/linked; our page redraws it
+  | 'replicated' // an open-model replication (by others, or ours following another group's open code) is shown or linked
   | 'redrawn' // closed model: faithful redraw / simulation from the paper's published numbers
 
 /** Type of evidence the original work offers for its central claim. */

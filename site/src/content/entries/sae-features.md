@@ -88,7 +88,8 @@ features, and showed clamping changes behaviour.
 - GPT-2 small is a weak writer; strong steering degrades fluency. Features were chosen by Neuronpedia's explanation
   search (top hit for each concept), and keyword matching is a coarse judge. For "Golden Gate Bridge" the top hit is a
   generic bridge feature; Bay Area / San Francisco features (e.g. #9752, #23937) were not steered.
-- We add α·(decoder direction) at every position (additive steering, α = 40 ≈ 0.7× the feature's maximum activation),
+- We add α·(decoder direction) at every position (additive steering, α = 40 ≈ 0.7× the Golden Gate feature's maximum activation on Neuronpedia, 56.9; 0.67–1.47× for the
+  five features),
   while Templeton et al. clamp a feature to 10× its maximum, a different intervention.
 - Until the second independent audit (2026-11-29), the "top-activating WikiText contexts" in the visualization came from
   only the first 1,024 tokens of one article (TransformerLens's `to_tokens` truncates to the context length by default),

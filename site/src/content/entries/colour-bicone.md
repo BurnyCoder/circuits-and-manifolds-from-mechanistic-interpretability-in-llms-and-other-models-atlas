@@ -55,7 +55,7 @@ this, you can recolor generated images by moving latents in closed form.
 ## How it works (technical)
 
 Each solid-color image is encoded and its latent averaged over space, then centered and decomposed with PCA. The first
-three components explain essentially all of the variance; PC1 orders colors by lightness, the angle in the PC2–PC3
+three components "account for 100% of the variance" (§3.2); PC1 orders colors by lightness, the angle in the PC2–PC3
 plane by hue, and the distance from the axis by saturation (shrinking toward black and white: a bicone). The paper then
 tracks these coordinates through the diffusion process and edits colors in the latent space.
 
@@ -65,7 +65,8 @@ tracks these coordinates through the diffusion process and edits colors in the l
   images the same pipeline gives {{var_noise3|pct}}.
 - Correlation of PC1 with lightness {{r_light}}; circular correlation of the PC2–PC3 angle with hue {{r_hue}}; correlation
   of the radius with chroma {{r_sat}}. A rotation- and reflection-invariant hue agreement (audit re-analysis) gives
-  {{r_hue_inv}}; the Jammalamadaka circular correlation is unstable when hue is spread evenly around the circle.
+  {{r_hue_inv}}; the Jammalamadaka circular correlation ([Jammalamadaka & SenGupta 2001](https://doi.org/10.1142/4031)) is unstable
+  when hue is spread evenly around the circle, because its mean directions are then ill-defined.
 - Confirmatory control (pre-stated 2026-11-28): the same VAE architecture with random weights scores only
   {{rand_min_r}} on the weakest of the three correlations ({{rand_r_light}} / {{rand_r_hue}} / {{rand_r_sat}}), against
   {{min_r}} for the trained VAE, so the trained VAE has this structure and an untrained one does not (pass). But PCA of
@@ -76,7 +77,7 @@ tracks these coordinates through the diffusion process and edits colors in the l
   {{rgb_min_r_8samples_lo}}–{{rgb_min_r_8samples_hi}}, and it is about 0.99 in 7 of the 8. PCA of raw RGB therefore
   already has the HSL bicone; the bicone is the geometry of RGB itself. That the trained VAE's latent is close to an
   affine map of RGB on solid colours is an inference, not a measurement: its top 3 PCs hold {{var3|pct}} of the
-  variance (the paper: essentially 100%), whereas PCA of RGB holds exactly 100%, so at least 3.9% of the latent variance
+  variance (the paper: "100%"), whereas PCA of RGB holds exactly 100%, so at least 3.9% of the latent variance
   lies outside any affine image of RGB.
 
 ## Limitations

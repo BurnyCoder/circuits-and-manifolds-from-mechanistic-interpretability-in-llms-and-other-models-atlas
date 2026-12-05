@@ -5,7 +5,7 @@ category: lens
 collection: anthropic-tc
 models: [Claude Sonnet 4.5, Claude Haiku 4.5, Claude Opus 4.5]
 fidelity: redrawn
-evidence: causal
+evidence: mixed
 order: 505
 summary: A small, verbalizable set of concepts in Claude's middle layers works like a global workspace (reportable, steerable and used for silent multi-step reasoning).
 viz: workspace-claude
@@ -66,8 +66,8 @@ destroys multi-step reasoning while routine tasks survive.
 ## How it works (technical)
 
 The Jacobian lens reads layer ℓ through the prompt-averaged Jacobian $J_\ell$ of the final layer w.r.t. layer ℓ; J-space is a
-sparse non-negative combination of up to ~25 J-lens vectors. Published results: workspace band ≈ 38–92% of depth; concept
-swaps succeed in the top 5 for 59% (J-space component) vs 5% (non-J component); multi-hop coordinate swaps 54–70% across
+sparse non-negative combination of k J-lens vectors (k = 10–25 across experiments; median occupancy about 25).
+Published results: workspace band ≈ 38–92% of depth; concept swaps succeed in the top 5 for 59% (J-space component) vs 5% (non-J component); multi-hop coordinate swaps 54–70% across
 Haiku/Sonnet/Opus 4.5; ablating broadcast heads drops injected-thought reports from 0.54 to 0.09; ablating
 evaluation-awareness directions cuts verbalized eval awareness from 71% to 3%. The October 2026 J++ lens raises recall@10
 to 55.2% vs 35.7% for the J-lens on Qwen3.6-27B (numbers from the jpp_lens repository README).

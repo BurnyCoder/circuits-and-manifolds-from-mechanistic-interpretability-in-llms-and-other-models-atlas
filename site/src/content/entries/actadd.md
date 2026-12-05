@@ -48,7 +48,9 @@ weddings vector steered most of GPT-2-XL's completions toward weddings ({{weddin
 ActAdd computes $v = h_\ell(p_+) - h_\ell(p_-)$ for a contrast pair at layer $\ell$ (padded to equal length) and adds
 $c\,v$ to the first positions of the user's prompt during the forward pass. In the paper's layer sweep for a
 "weddings" − " " topic vector (§4.1.3, Fig. 3), the share of completions with wedding words rises until layer 6 and
-then declines, reaching > 90% at the best layer vs ~2% unsteered (our pair, layer 20 and c = 4 differ). The grid
+then declines, reaching > 90% at the best layer vs ~2% unsteered (our pair, layer 20 and c = 4 differ; they follow
+the authors' [LessWrong post](https://www.lesswrong.com/posts/5spBue2z2tw4JuDCx/steering-gpt-2-xl-by-adding-an-activation-vector),
+"before attention layer 20 with coefficient +4", and arXiv v1 Table 3). The grid
 c ∈ [3, 20], l ∈ [6, 24] in its Reproducibility Statement is for the qualitative examples. Its quantitative sentiment
 and toxicity results with a "love − hate" vector are on OPT-6.7B and LLaMA-3 (§4.3–4.4). For GPT-2-XL, "Love − Hate"
 appears only as examples: arXiv v1 Table 1 shows it on "I hate you because" but gives no layer; our layer 6 comes from

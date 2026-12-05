@@ -95,7 +95,8 @@ graphs have none, so we cut them to their top-30 features and use Neuronpedia's 
   prompts. So only the adjective features are clearly on the concept; the final-position features could be concept or
   template features, and a same-template, different-concept control would be needed to tell. Their "20 of 27 features shared" counts features active on all three prompts; they add that
   only 10/27 appear in the pruned attribution graphs for all three, and our measure (presence in the pruned graphs)
-  corresponds to that 10/27 figure.
+  corresponds to that 10/27 figure in kind, not in feature set: their 27 are the features in curated multilingual
+  supernodes, while our Jaccard covers every feature in the pruned graphs.
 - Error nodes supply a median {{error_share_median|pct}} of the direct input to the output logits: the part of the
   computation the replacement model does not explain.
 

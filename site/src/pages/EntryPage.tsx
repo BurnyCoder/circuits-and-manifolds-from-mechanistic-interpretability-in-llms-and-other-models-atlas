@@ -12,6 +12,12 @@ import { renderMarkdown } from '../lib/markdown'
 import { tally } from '../lib/verdicts'
 import { vizRegistry } from '../viz/registry'
 
+// Entries whose pipeline module name is not the slug with dashes turned into underscores (see src/atlas/run.py ENTRIES).
+const MODULE: Record<string, string> = {
+  'block-sparse-featurizers': 'block_sparse',
+  'geometric-calculator': 'calculator_probes',
+}
+
 export default function EntryPage() {
   const { slug = '' } = useParams()
   const e = entryBySlug[slug]
@@ -43,7 +49,7 @@ export default function EntryPage() {
         <div className="meta" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           <CategoryTag c={e.category} />
           <FidelityBadge f={e.fidelity} />
-          <span className="tag">evidence: {EVIDENCE[e.evidence]}</span>
+          <span className="tag">evidence (original work): {EVIDENCE[e.evidence]}</span>
           {e.models.map((m) => (
             <span className="tag" key={m}>
               {m}
@@ -177,7 +183,7 @@ export default function EntryPage() {
         <p className="viz-note">
           Data generated {data.meta.generated}
           {data.meta.git_commit ? ` at commit ${data.meta.git_commit.slice(0, 7)}` : ''} by{' '}
-          <code>src/atlas/entries/{e.slug.replace(/-/g, '_')}.py</code>.
+          <code>src/atlas/entries/{MODULE[e.slug] ?? e.slug.replace(/-/g, '_')}.py</code>.
         </p>
       )}
     </article>

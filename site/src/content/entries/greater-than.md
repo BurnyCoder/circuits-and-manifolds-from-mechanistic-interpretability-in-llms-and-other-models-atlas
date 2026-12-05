@@ -51,7 +51,7 @@ replications:
     url: https://www.goodfire.com/research/replicating-circuit-tracing-for-a-simple-mechanism
     model: GPT-2 small + cross-layer transcoder
     outcome: partial
-    note: Finds greater-than features plus parity and multiple-of-5 features; the top features show much less dependence on the start year than Hanna et al.'s MLP neurons, while other features are year-specific; one feature does the inverse (promotes small years).
+    note: Finds greater-than features plus parity and multiple-of-5 features; some of the top features show much less dependence on the start year than Hanna et al.'s MLP neurons, while other features are year-specific; one feature does the inverse (promotes small years).
 ---
 
 ## In plain words

@@ -93,7 +93,8 @@ nats on average over every same-size set (the review asked for all sets instead 
 **Phase change.** Across Pythia-160M checkpoints, the strongest induction score rises from {{pythia_init_ind}} at
 initialization to {{pythia_final_ind}}, with the largest single jump between {{pythia_jump_lo_B}}B and
 {{pythia_jump_hi_B}}B training tokens, early in a 300B-token run. This is consistent with the abrupt early formation
-Olsson et al. report (their Argument 1): about 1–3B tokens in their small models, 2.5–5B in larger ones.
+Olsson et al. report: roughly 2.5–5B tokens in their Argument 1 (whose figure includes a one-layer model) and about
+1–3B tokens for the small models in their Model Analysis Table; they state no separate window for large models.
 
 ## Limitations
 
@@ -109,5 +110,6 @@ Olsson et al. report (their Argument 1): about 1–3B tokens in their small mode
   {{pythia_logit_std_prev}} at step {{pythia_logit_std_prev_step|int}} and {{pythia_logit_std_final}} at step 143,000.
   Natural-text loss (the ICL score) and the induction score stay normal. The step-143,000 `.bin` weights and the
   safetensors conversion give identical numbers, so this is not a loading problem.
-- In large models induction heads coexist with fuzzier variants (translation, pattern-matching heads); Olsson et al.'s
+- In large models some induction heads also do fuzzier matching (translation, abstract pattern matching: "these very
+  same attention heads", Olsson et al., Argument 4); Olsson et al.'s
   evidence that they drive *most* in-context learning is correlational for large models.

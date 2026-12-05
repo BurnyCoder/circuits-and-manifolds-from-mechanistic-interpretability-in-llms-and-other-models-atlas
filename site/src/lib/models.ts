@@ -105,7 +105,7 @@ export const MODELS: ModelSpec[] = [
     name: 'Attention-only 2-layer',
     kind: 'transformer',
     open: true,
-    params: '~4M (TransformerLens)',
+    params: '2.1M non-embedding (~52M with embeddings; TransformerLens n_params)',
     layers: 2,
     heads: 8,
     attnOnly: true,
@@ -175,7 +175,7 @@ export const MODELS: ModelSpec[] = [
     layers: 28,
     heads: 16,
     dModel: 2048,
-    blurb: 'Our main modern open model: counting manifolds, emotion vectors, J-lens workspace, neuron sparsity, attribution graphs.',
+    blurb: 'Our main modern open model: counting manifolds, emotion vectors, J-lens workspace, neuron sparsity, manifold steering, the calendar causal patch.',
     source: 'https://huggingface.co/Qwen/Qwen3-1.7B/blob/main/config.json',
   },
   {
@@ -245,7 +245,7 @@ export const MODELS: ModelSpec[] = [
     name: 'FLUX VAE',
     kind: 'pipeline',
     open: true,
-    params: 'see paper',
+    params: '84M (diffusers/FLUX.1-vae)',
     stages: [
       { name: 'image', channels: 3 },
       { name: 'encoder', channels: 512 },

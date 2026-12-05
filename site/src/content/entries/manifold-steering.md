@@ -27,7 +27,7 @@ citations:
     year: 2026
     url: https://www.goodfire.com/research/manifold-steering
   - id: spokes2026
-    title: Spokes, not a Ring
+    title: "Spokes, not a Ring: Revisiting the Weekday Manifold in Language Models"
     authors: Gupta, Fruengel, Heimersheim
     year: 2026
     url: https://arxiv.org/abs/2610.37796

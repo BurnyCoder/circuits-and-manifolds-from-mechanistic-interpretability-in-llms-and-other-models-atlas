@@ -5,7 +5,7 @@ category: circuit
 collection: other
 models: [1-layer transformer (trained here)]
 fidelity: recomputed
-evidence: causal
+evidence: mixed
 order: 30
 summary: A tiny transformer memorizes (a + b) mod 113, then suddenly generalizes by placing numbers on circles and adding angles with trig identities.
 viz: grokking

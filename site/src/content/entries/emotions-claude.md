@@ -5,7 +5,7 @@ category: steering
 collection: anthropic-tc
 models: [Claude Sonnet 4.5]
 fidelity: redrawn
-evidence: causal
+evidence: mixed
 order: 425
 summary: 171 emotion vectors in Claude organise like human emotions, and steering "desperate" or "calm" moves blackmail and reward-hacking rates up and down.
 viz: emotions-claude
@@ -40,7 +40,7 @@ replications:
     url: https://jyhong.gitlab.io/post/emotion-vector-part1/
     model: Llama-3.1-8B-Instruct
     outcome: partial
-    note: 10/11 checks pass; implicit-emotion test fails; much smaller effects.
+    note: 10/11 checks pass; implicit-emotion test fails; smaller Elo effects; steering correlation comparable (r = 0.956 vs 0.85).
   - who: Jain et al.
     url: https://lesswrong.com/posts/PYcqf9DBMGjTyJSjg/model-s-emotions-noticeably-change-when-they-take-risky-1
     model: Gemma-3, GPT-OSS-120B, GLM
@@ -52,10 +52,10 @@ replications:
 
 Claude wrote ~205,000 short stories about characters feeling one of 171 emotions; averaging its activations over each
 emotion's stories gives an "emotion vector". The vectors arrange like human emotions (pleasant–unpleasant first,
-calm–excited second), they react to situations (a rising medicine dose raises "afraid"), and they drive behaviour: in an
-agentic test where the model could blackmail someone, adding a little "desperation" raised the blackmail rate from 22% to
-72%, while adding "calm" brought it to 0%. The authors stress these are functional representations, not evidence of
-feelings.
+calm–excited second), they react to situations (a rising medicine dose raises "afraid"), and they drive behaviour: in one
+scenario of an agentic test where the model could blackmail someone, adding a little "desperation" raised the blackmail
+rate from 22% to 72%, while adding "calm" brought it to 0%. The authors stress these are functional representations,
+not evidence of feelings.
 
 ## How it works (technical)
 
@@ -63,8 +63,9 @@ Vector = mean residual activation over a story's tokens (from token 50) minus th
 PCs removed, at about two-thirds depth. PC1 (26%) ↔ human valence (r = 0.81), PC2 (15%) ↔ arousal (r = 0.66). Steering at
 0.5 × the layer's mean residual norm, across middle layers, on an activity's tokens changes its Elo (blissful +212,
 hostile −303; r = 0.85 with probe correlations, over 35 vectors).
-Blackmail: unsteered 22%; desperate +0.05 → 72%; desperate −0.05 or calm +0.05 → 0%; calm −0.05 → 66%. Reward hacking:
-desperate −0.1 → ~5%, +0.1 → ~70%.
+Blackmail, in one scenario (strength ±0.05): unsteered 22%; desperate +0.05 → 72%; desperate −0.05 or calm +0.05 → 0%;
+calm −0.05 → 66%. The paper's full blackmail curve (Fig. 28, −0.1 to +0.1, with error bars) has no values in the
+text. Reward hacking: desperate −0.1 → ~5%, +0.1 → ~70%.
 
 ## Limitations
 

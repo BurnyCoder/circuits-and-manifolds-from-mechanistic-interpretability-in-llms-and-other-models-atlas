@@ -49,7 +49,8 @@ Standard sparse autoencoders assume each concept is one direction that is either
 visual concepts are small subspaces instead: "where on the hand" or "which orientation" is a position inside the
 concept, not a separate concept. A block-sparse featurizer groups latents into blocks and switches whole blocks on or
 off, so one block can hold a whole little manifold. Fel et al. report that in InceptionV1 a single block covers every
-curve orientation, the same family of curve detectors described by the Distill Circuits thread; our controls below
+curve orientation, the same family of curve detectors described by the Distill Circuits thread
+([Cammarata et al. 2020](https://distill.pub/2020/circuits/curve-detectors/)); our controls below
 show that the ring measure we used for this also appears in an untrained network.
 
 ## How it works (technical)
@@ -58,7 +59,7 @@ $z = \Pi_k(xW + b)$ keeps the top-$k$ blocks of size $b$ by $\lVert z_g\rVert_2$
 no ReLU inside blocks (a ReLU would restrict each block to a cone). In the paper's toy setting a block-sparse featurizer
 recovers each concept with per-block $R^2$ 0.93–0.97 vs ≈ 0.53 for a TopK SAE; on DINOv3 the description length is
 minimized at block size 2–4. Their TopK baseline is an absolute-TopK SAE (signed codes, a b = 1 vanilla BSF); ours
-applies a ReLU before top-k, which handicaps it on sphere-shaped concepts, so the audit row reruns the toy with the
+applies a ReLU before top-k (the common TopK SAE of [Gao et al. 2024](https://arxiv.org/abs/2406.04093)), which handicaps it on sphere-shaped concepts, so the audit row reruns the toy with the
 paper's baseline (absolute-TopK median R² {{abs_topk_r2_median}} isolated, {{abs_topk_sup}} superposed): it matches the
 BSF, because four signed atoms can span a sphere's 3-D subspace. The BSF advantage in our pre-stated rows therefore
 came from the weaker baseline, and our 32-sphere toy is too easy to test the paper's claim; the paper's toy has 128
@@ -69,8 +70,9 @@ row reads fail: against the absolute-TopK baseline the BSF ties on isolated conc
 superposed inputs, far short of the 0.2 margin.
 
 Two further method deviations: our TopK SAE reconstructs a concept from the 4 atoms with the largest mean |code| (and
-the BSF from the block with the largest mean norm), while App. H matches the SAE to a concept by its best-fitting atoms
-and matches blocks by mask prediction; and the paper's InceptionV1 curve result uses a Grassmannian BSF block, whereas
+the BSF from the block with the largest mean norm), while App. H matches the SAE to a concept by its b_i best-fitting atoms (b_i = the concept's ambient
+dimension: 3 for a sphere, where we use 4) and matches blocks by mask prediction, and reports each featurizer at its
+best budget from a sweep rather than at a matched budget; and the paper's InceptionV1 curve result uses a Grassmannian BSF block, whereas
 our toy trains only the vanilla BSF (and our InceptionV1 "block" is a PCA stand-in).
 
 **What we measured:**

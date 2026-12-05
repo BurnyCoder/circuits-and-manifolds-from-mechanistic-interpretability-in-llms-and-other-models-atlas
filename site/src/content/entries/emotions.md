@@ -50,7 +50,7 @@ replications:
     note: PC1 26.7% with valence r = 0.72; arousal r = 0.67 but not counted as replicated; observational only.
   - who: Jain et al. (emotion vectors and risky behaviour)
     url: https://lesswrong.com/posts/PYcqf9DBMGjTyJSjg/model-s-emotions-noticeably-change-when-they-take-risky-1
-    model: Gemma-3 4B/27B, GPT-OSS-120B, GLM
+    model: Gemma 4B/27B, GPT-OSS, GLM 5.3 (as named in the post)
     outcome: partial
     note: Steering "excited" cuts reward hacking by ~40 points, but steering "calm" often increased hacking, the opposite of Anthropic's result.
 ---

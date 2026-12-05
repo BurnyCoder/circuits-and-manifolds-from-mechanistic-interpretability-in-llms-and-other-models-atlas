@@ -75,10 +75,11 @@ the legal moves of the edited board (Li et al.'s error count).
 **What we measured:**
 
 - The model's top-1 move is illegal only {{illegal_rate|pct}} of the time.
-- Mine/theirs probes reach {{acc_rel_best|pct}} accuracy (best layer {{best_layer}}); on occupied squares only
+- Mine/theirs probes reach {{acc_rel_best|pct}} accuracy (best residual-stream index {{best_layer}}, counting the embeddings as 0, so index i is the output of
+  block i − 1); on occupied squares only
   {{occ_acc_best|pct}}. Absolute black/white probes top out at {{acc_abs_best|pct}}, probes on a random-init network at
   {{acc_rand_best|pct}}, and shuffled labels at {{acc_shuf_best|pct}} (≈ always guessing "empty").
-- Flipping a square at layer {{int_layer}} (n = {{n_int}} edits that change the legal set): mean error against the edited
+- Flipping a square at the output of block {{int_layer}} (n = {{n_int}} edits that change the legal set): mean error against the edited
   board {{err_int}}, versus {{err_null}} with no intervention and {{err_rand}} for a random direction of the same size.
 
 ## Limitations

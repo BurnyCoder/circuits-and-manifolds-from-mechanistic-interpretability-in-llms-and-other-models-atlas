@@ -5,7 +5,7 @@ category: steering
 collection: steering
 models: [Qwen2.5-7B-Instruct, Llama-3.1-8B-Instruct]
 fidelity: redrawn
-evidence: causal
+evidence: mixed
 order: 430
 summary: Directions for traits like sycophancy or "evil" can be extracted automatically from a description, then used to monitor, steer and even vaccinate a model during fine-tuning.
 viz: persona-vectors

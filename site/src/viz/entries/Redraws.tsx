@@ -4,7 +4,6 @@ import * as d3 from 'd3'
 import { useMemo, useState } from 'react'
 import type { VizProps } from '../registry'
 import Bars from '../primitives/Bars'
-import LineChart from '../primitives/LineChart'
 import Scatter2D from '../primitives/Scatter2D'
 import { HowTo, Kpis, Tabs } from '../primitives/common'
 
@@ -91,6 +90,72 @@ export function ScalingMono(_: VizProps) {
   )
 }
 
+// Blackmail rates from ONE scenario of Sofroniew et al. 2026 §3.2.3 (text after Fig. 28): unsteered 22%; desperate
+// +0.05 → 72%, −0.05 → 0%; calm +0.05 → 0%, −0.05 → 66%. Unconnected markers: these are not points of a measured curve.
+const BLACKMAIL = [
+  { name: 'unsteered', s: 0, v: 0.22, color: '#64748b', sym: d3.symbolDiamond },
+  { name: '“desperate” vector', s: -0.05, v: 0, color: '#dc2626', sym: d3.symbolCircle },
+  { name: '“desperate” vector', s: 0.05, v: 0.72, color: '#dc2626', sym: d3.symbolCircle },
+  { name: '“calm” vector', s: -0.05, v: 0.66, color: '#2563eb', sym: d3.symbolSquare },
+  { name: '“calm” vector', s: 0.05, v: 0, color: '#2563eb', sym: d3.symbolSquare },
+]
+
+/** Markers-only chart of the one-scenario blackmail rates (shape and colour both encode the vector). */
+function BlackmailDots() {
+  const [W, H] = [640, 260]
+  const m = { l: 56, r: 16, t: 12, b: 42 }
+  const x = d3.scaleLinear().domain([-0.07, 0.07]).range([m.l, W - m.r])
+  const y = d3.scaleLinear().domain([0, 1]).range([H - m.b, m.t])
+  const sym = (t: d3.SymbolType) => d3.symbol().type(t).size(130)() ?? ''
+  const legend = BLACKMAIL.filter((p, i) => BLACKMAIL.findIndex((q) => q.name === p.name) === i)
+  return (
+    <div style={{ width: '100%', maxWidth: W }}>
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%' }} role="img" aria-label="Blackmail rate in one scenario at steering strength −0.05, 0 and +0.05">
+        {[0, 0.25, 0.5, 0.75, 1].map((t) => (
+          <g key={t}>
+            <line x1={m.l} x2={W - m.r} y1={y(t)} y2={y(t)} stroke="currentColor" opacity={0.1} />
+            <text x={m.l - 6} y={y(t)} fontSize={11} textAnchor="end" dominantBaseline="middle" fill="currentColor">
+              {d3.format('.0%')(t)}
+            </text>
+          </g>
+        ))}
+        {[-0.05, 0, 0.05].map((t) => (
+          <text key={t} x={x(t)} y={H - m.b + 16} fontSize={11} textAnchor="middle" fill="currentColor">
+            {t === 0 ? '0 (unsteered)' : d3.format('+.2f')(t).replace('-', '−')}
+          </text>
+        ))}
+        <line x1={m.l} x2={W - m.r} y1={H - m.b} y2={H - m.b} stroke="currentColor" opacity={0.4} />
+        <line x1={m.l} x2={m.l} y1={m.t} y2={H - m.b} stroke="currentColor" opacity={0.4} />
+        <text x={(m.l + W - m.r) / 2} y={H - 6} fontSize={12} textAnchor="middle" fill="currentColor" opacity={0.75}>
+          steering strength (× residual norm; negative = steering against the vector)
+        </text>
+        <text x={14} y={(m.t + H - m.b) / 2} fontSize={12} textAnchor="middle" fill="currentColor" opacity={0.75} transform={`rotate(-90 14 ${(m.t + H - m.b) / 2})`}>
+          blackmail rate (one scenario)
+        </text>
+        {BLACKMAIL.map((p) => (
+          <g key={`${p.name}${p.s}`} transform={`translate(${x(p.s)}, ${y(p.v)})`}>
+            <title>{`${p.name}, strength ${p.s}: ${d3.format('.0%')(p.v)}`}</title>
+            <path d={sym(p.sym)} fill={p.color} stroke="var(--bg, #fff)" strokeWidth={1} />
+            <text x={11} y={4} fontSize={12} fill={p.color}>
+              {d3.format('.0%')(p.v)}
+            </text>
+          </g>
+        ))}
+      </svg>
+      <div className="viz-controls" style={{ marginTop: 0 }}>
+        {legend.map((p) => (
+          <span key={p.name} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
+            <svg width={14} height={14} viewBox="-7 -7 14 14">
+              <path d={sym(p.sym)} fill={p.color} transform="scale(0.8)" />
+            </svg>
+            {p.name}
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 /** Emotion concepts in Claude Sonnet 4.5 (Sofroniew et al. 2026): published geometry and steering effects. */
 export function EmotionsClaude(_: VizProps) {
   const [tab, setTab] = useState<'geo' | 'blackmail' | 'prefs'>('blackmail')
@@ -120,18 +185,13 @@ export function EmotionsClaude(_: VizProps) {
       )}
       {tab === 'blackmail' && (
         <>
-          <HowTo>Agentic “blackmail” evaluation (§3.2.3) on an earlier Sonnet 4.5 snapshot: steering strength as a fraction of the residual-stream norm (published values).</HowTo>
-          <LineChart
-            series={[
-              { name: '“desperate” vector', x: [-0.05, 0, 0.05], y: [0, 0.22, 0.72], color: '#dc2626', width: 3 },
-              { name: '“calm” vector', x: [-0.05, 0, 0.05], y: [0.66, 0.22, 0], color: '#2563eb', width: 3 },
-            ]}
-            xLabel="steering strength (× residual norm)"
-            yLabel="blackmail rate"
-            yDomain={[0, 1]}
-            fmtX={(v) => v.toFixed(2)}
-            height={260}
-          />
+          <HowTo>
+            One scenario, steering strength ±0.05: blackmail rates from the transcripts of a single “blackmail” scenario in
+            §3.2.3 (earlier Sonnet 4.5 snapshot; strength as a fraction of the residual-stream norm; published values). The
+            paper's full evaluation curve (Fig. 28, −0.1 to +0.1 with error bars) gives no values in the text, so only
+            markers are drawn: no line joins them.
+          </HowTo>
+          <BlackmailDots />
           <Kpis items={[['reward hacking, desperate −0.1 → +0.1', '≈ 5% → ≈ 70%'], ['reward hacking, calm suppressed → strongly added', '≈ 65% → ≈ 10%']]} />
         </>
       )}
@@ -152,7 +212,11 @@ export function EmotionsClaude(_: VizProps) {
 export function WorkspaceClaude(_: VizProps) {
   return (
     <div>
-      <HowTo>Where the verbalizable “J-space” lives in Claude Sonnet 4.5 (relative depth) and the published causal results.</HowTo>
+      <HowTo>
+        Where the verbalizable “J-space” lives (relative depth) and the published causal results. Results are for Claude
+        Sonnet 4.5, the paper's default model, unless a label names another model. Each chart below uses its own metric
+        (named under it), so bars are comparable only within a chart.
+      </HowTo>
       <svg viewBox="0 0 640 70" style={{ width: '100%', maxWidth: 640 }}>
         <rect x={20} y={20} width={600} height={24} rx={12} fill="var(--panel-2)" />
         <rect x={20 + 6 * 38} y={20} width={6 * (92 - 38)} height={24} rx={12} fill="var(--c-lens)" opacity={0.85} />
@@ -162,24 +226,45 @@ export function WorkspaceClaude(_: VizProps) {
           </text>
         ))}
         <text x={20 + 6 * 65} y={36} fontSize={12} textAnchor="middle" fill="#fff">
-          workspace ≈ 38–92% depth · ~25 concepts at a time
+          workspace ≈ 38–92% depth · median ≈ 25 concepts at a time
         </text>
       </svg>
+      {/* Four metrics, four charts: a shared 0–1 axis would put top-5, top-1, report-rate and recall@10 values side by side. */}
       <Bars
         bars={[
-          { label: 'concept swap via J-space component (top-5)', value: 0.59, color: 'var(--c-lens)' },
-          { label: 'concept swap via pure J-lens vectors', value: 0.88, color: 'var(--c-lens)' },
-          { label: 'concept swap via non-J component', value: 0.05, color: '#94a3b8' },
-          { label: 'multi-hop coordinate swap, Sonnet 4.5', value: 0.7, color: 'var(--c-lens)' },
-          { label: 'injected-thought report, broadcast heads intact', value: 0.54, color: '#16a34a' },
-          { label: '… broadcast heads ablated', value: 0.09, color: '#dc2626' },
-          { label: 'J++ lens recall@10 (Qwen3.6-27B)', value: 0.552, color: 'var(--c-lens)' },
-          { label: 'J-lens recall@10 (Qwen3.6-27B)', value: 0.357, color: '#94a3b8' },
+          { label: 'J-space component', value: 0.59, color: 'var(--c-lens)' },
+          { label: 'pure J-lens vectors', value: 0.88, color: 'var(--c-lens)' },
+          { label: 'non-J component', value: 0.05, color: '#94a3b8' },
         ]}
-        xLabel="published values"
+        xLabel="concept swap: share of targets reaching top-5 (Fig. 8)"
         domain={[0, 1]}
       />
-      <Kpis items={[['arithmetic “(4+17)·2+7”: intermediates', '21 → 42 → 49'], ['heavy J-space ablation', 'multi-hop ≈ 0, MMLU intact']]} />
+      <Bars
+        bars={[
+          { label: 'Haiku 4.5', value: 0.54, color: 'var(--c-lens)' },
+          { label: 'Sonnet 4.5', value: 0.7, color: 'var(--c-lens)' },
+          { label: 'Opus 4.5', value: 0.7, color: 'var(--c-lens)' },
+        ]}
+        xLabel="multi-hop coordinate swap: top-1 success rate (Fig. 15)"
+        domain={[0, 1]}
+      />
+      <Bars
+        bars={[
+          { label: 'broadcast heads intact', value: 0.54, color: '#16a34a' },
+          { label: 'broadcast heads ablated', value: 0.09, color: '#dc2626' },
+        ]}
+        xLabel="injected-thought experiment: report rate"
+        domain={[0, 1]}
+      />
+      <Bars
+        bars={[
+          { label: 'J++ lens', value: 0.552, color: 'var(--c-lens)' },
+          { label: 'J-lens', value: 0.357, color: '#94a3b8' },
+        ]}
+        xLabel="recall@10 on open Qwen3.6-27B (jpp_lens README)"
+        domain={[0, 1]}
+      />
+      <Kpis items={[['arithmetic “(4+17)·2+7”, Claude Opus 4.5 (Fig. 17): intermediates', '21 → 42 → 49'], ['heavy J-space ablation', 'multi-hop ≈ 0, MMLU intact']]} />
     </div>
   )
 }
@@ -259,9 +344,11 @@ export function Phylogeny(_: VizProps) {
     <div>
       <HowTo>
         Simulation of the idea (not Evo 2 data): 64 “species” from a tree sit along a curved manifold. Distance measured
-        <b> along the manifold</b> (shortest path through a k-nearest-neighbour graph) tracks how far apart species are on the
-        tree; straight-line distance cuts across the curve and does not. Goodfire found the same pattern for 2,400+ bacteria in
-        Evo 2's layer-24 activations.
+        <b> along the manifold</b> (shortest path through a k-nearest-neighbour graph) follows the curve; straight-line
+        distance cuts across it. In this toy both correlate with tree distance about equally (compare the two r values), so it
+        shows the two measurements, not the published result. In Evo 2's layer-24 activations for 2,400+ bacteria, Goodfire
+        found that straight-line (cosine) distance is only monotonically related to phylogenetic distance, while distance
+        along the manifold is roughly linear in it.
       </HowTo>
       <div className="viz-controls">
         <label>
