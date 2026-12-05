@@ -343,6 +343,69 @@ review. They change no verdict logic of any counted row and were written and pus
 | block-sparse-featurizers (audit row) | Wording only: this row's criterion ("as rows 1 and 4") imports those rows' partial rule (BSF > TopK). The audit keeps that partial and treats differences of at most 0.001 as ties; its earlier wording ("only a pass condition") was imprecise. No rerun. | consistency of the description |
 | report tooling | The distinct-claim count separates rows re-tested by a "Confirmatory:" row from rows that have a "Confirmatory control:" row (a control of a related claim), and counts a link only if the confirmatory row is itself counted. The second audit's end revision is set before merging. | precision of a generated count; protect the closed audit's record |
 
+## Independent audit #3: a re-analysis row, label and display fixes, disclosures (added 2026-12-05, before running)
+
+The third independent audit ([`reviews/independent-audit-3-2026-12-05.md`](reviews/independent-audit-3-2026-12-05.md))
+re-checked every verdict row against its code, its stored numbers and its source paper, without using the earlier reviews
+as evidence. It runs without a GPU: an entry is rerun only if it takes under about 30 minutes on the CPU
+(`CUDA_VISIBLE_DEVICES="" uv run python -m atlas.run --entries <name> --device cpu`). A fix that would need a heavier rerun
+is made in the code with a test and its row is marked as awaiting a GPU rerun. This section was written and pushed before
+any rerun. **No pre-stated criterion of a counted row changes.** Every verdict or number that changes keeps its old value
+in the audit report (generated table against `1964b43`).
+
+**Audit re-analysis** (claim prefix "Audit:": post-hoc, never counted; criterion stated here before running).
+
+| Entry | Analysis | Criterion |
+|---|---|---|
+| copy-suppression | The confirmatory specificity row's control token is the most probable next token whose token id does not occur in the prompt. A prompt word in another tokenization passes that filter: `' Alice'` (GPT-2 id 14862) when the prompt starts with `'Alice'` (id 44484), `' King'` for `' king'`, `' up'` for `'Up'`, and plurals such as `' doors'` and `' passwords'`. In the stored run, 4 of the 9 prompts that fail the row have such a control (the stored `examples`). The word-level control is the most probable next token whose word form (lower-cased, surrounding whitespace stripped, a final "s" dropped from words longer than 3 characters) matches no word or punctuation mark of the prompt, split the same way; whitespace-only tokens are skipped. Code: `word_level_control` in `copy_suppression.py`, tested in `tests/test_audit3.py`. | As the confirmatory row: the direct effect on the copied token is below the word-level control's on ≥ 75% of the 24 prompts **and** negative on ≥ 75%; partial if one of the two holds. (Expectation from the stored examples, not a criterion: if the 4 contaminated failures flip, 19/24.) The counted confirmatory row keeps its pre-stated token-id control and verdict; this row is reported next to it. |
+
+**Verdict logic made to match the pre-stated text.**
+
+| Entry | Code before | Pre-stated text | Fix |
+|---|---|---|---|
+| jlens (audit row "the paper's pseudoinverse coordinate swap", post-hoc) | partial if the swap beats its random control by any amount (never fired: the row passes) | only a pass condition ("Independent audit" section above) | removed; the stored verdict cannot change, so there is no rerun |
+
+**Display fix** (no number changes). `site/public/data/<slug>.json` stored the page-template `summary` rounded to 4
+decimals, and the page templates round again for display. Five shown values were one unit off in the last digit (IOI
+90.6% for 90.7%, neuron-basis 34.2% for 34.1% and 328.8% for 328.7%, refusal 6.2% for 6.3%, induction 0.924 for 0.925). `common/io.write_entry` now
+writes the summary with the same 6 digits as `results/<slug>/metrics.json`, and the stored site summaries are copied from
+the metrics files (same numbers, more digits; checked to agree within rounding before copying). Test:
+`tests/test_audit3.py::test_site_summary_matches_results_summary`.
+
+**Label corrections without a rerun.** Strings in stored rows of entries whose computation did not change are corrected
+in the code and patched in `results/<slug>/replication.json` and `site/public/data/<slug>.json`; each patch is listed in
+the audit report.
+- `criterion` strings that leave out the partial clause pre-stated in the batch tables above (the code applies it):
+  actadd, attribution-graphs, belief-fractal, block-sparse-featurizers, calculator-probes, calendar-circles,
+  colour-bicone, curve-detectors, emotions, greater-than, ioi, jlens, manifold-steering, neuron-basis, number-helix,
+  othello-gpt, refusal-direction, sae-features, stories-in-space, world-model. copy-suppression row 2 gets its clause
+  through the rerun below.
+- calculator-probes row 3 printed a Python list (`hits [2]`) instead of `hits 2`.
+- `published` strings that the audit's source check finds wrong are corrected the same way and listed in the report.
+
+**Documentation corrections** (what the code did all along; no rerun).
+
+| Entry | Undisclosed detail | Effect on the verdict |
+|---|---|---|
+| colour-bicone (row 2) | The hue correlation uses only clearly coloured samples: HLS saturation > 0.3 and lightness in (0.2, 0.8) (`colour_bicone.py:49`). | Hue is undefined for greys, so the subset is reasonable, but it is a choice the criterion did not state. |
+| grokking (row 3) | A key frequency is a cluster of neurons' dominant frequencies that holds ≥ 2% of the periodic neurons (`grokking.py:118`). | The count of key frequencies (3–7 criterion) depends on this threshold. |
+| induction-heads (row 4) | "Total rise" is the largest max-induction score over the 18 checkpoints minus the step-0 score (`induction_heads.py:290`). | None found; stated for reproducibility. |
+| jlens (swap rows) | The swap success rate counts all 8 prompts, including the one the unswapped model already gets wrong (baseline correct 7/8 at every layer). | Restricting the rate to the 7 correctly answered prompts would move it by at most 1/7 (14 points). |
+| neuron-basis (row 1 CI) | The paired bootstrap resamples 48 consecutive 512-token chunks of the first 600,000 characters of the WikiText-103 test split (`neuron_basis.py:106-109`). Neighbouring chunks come from the same articles, so they are not independent. | The CI is probably too narrow. The row's verdict uses the point estimate. |
+| linebreak-manifold (row 2) | The 6-PC variance share is computed on per-count means with no noise floor (no split-half or shuffled-count reference). | Sampling noise in the means of rare counts spreads variance over many PCs, so the stored fail (66% vs 80%) may partly reflect estimation noise. |
+| attribution-graphs (row 1) | In the Dallas graph the intermediate is the public graph's human-curated "Texas" supernode. The Oakland and Shanghai graphs have no curated supernodes, so the code keeps their 30 most influential transcoder features and labels each by its `clerp` text or, if empty, by the Neuronpedia auto-interp label fetched at run time (`attribution_graphs.py:103-127`). | The three graphs are not grouped the same way, and live labels can change between runs. |
+| calculator-probes (row 1) | The 80/20 split is over prompts, not pairs: 57 of the 294 test prompts have their unordered pair {a, b} in training, 28 of them as the identical prompt (recomputed from the seed-0 sampling). | Some leakage into the held-out R². The confirmatory row (split by unordered pair) was pre-stated to address this. |
+| sae-manifolds (rows 2 and 4) | The regime rule counts a manifold as shattered only if more than k_i + 2 atoms each fire on ≥ 10% of its rows. Fine tiling by many atoms that each cover less than 10% leaves a small support and reads as capture. Shattering is 0% at every k, and k = 3 has 100% capture at the lowest restricted R². Row 2's restated thresholds (dilution rise ≥ 30 points, shattering higher at the smallest k; partial if both rise) were never written in this file. | Row 4's counted fail comes from a zero shattering drop. Under this rule that may reflect a rule that cannot detect fine shattering, not evidence against the paper's low-k regime. |
+| grokking-runs (H1, H2) | H1 counts a seed as a success if the test loss never drops (`t_te is None`), a rule not in the criterion (it never applied). The H2 ratio divides by the excluded loss at t1, which is below 1.5e-4 in 7 of the 11 seeds, so ratios reach 7.9e5×. The seed with the largest excluded loss at t1 (0.81) has ratio 12.6, just above the 10× threshold (exact values from the companion's `ckpt_metrics.npz`). | The ratio is ill-conditioned, but the rise itself is large: the excluded loss at t2 is 5.5–14.5 nats in every seed, above uniform guessing (ln 113 = 4.73). Both rows are post-hoc cross-checks of the companion project. |
+
+**Notes on counted rows** (shown under the row on the site and in the reports; no verdict changes).
+- copy-suppression confirmatory row: points to the audit row above.
+- number-helix row 2: the shuffled-helix control has a cross-validated R² of −0.107, so "≥ 0.1 above the shuffled
+  control" (partial) is met by almost any fit with R² above 0.
+- calendar-circles causal row: the random-plane control never produces the target answer (0% at all 7 layers; it moves
+  up to 7% of answers to another day), so the partial rule reduces to "success above 20% at some layer".
+- sae-manifolds row 4 and grokking-runs H2: as in the table above.
+
 ## Later batches (criteria are added here before each batch runs)
 
 | Batch | Entries | Models | Where |

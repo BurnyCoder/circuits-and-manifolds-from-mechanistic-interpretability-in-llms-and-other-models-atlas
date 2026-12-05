@@ -26,6 +26,8 @@ AUDIT_BASE = "cd88a13"
 AUDIT_END = AUDIT2_BASE = "3614d7d"
 # The commit holding the second audit's final results; its generated tables are read there from now on.
 AUDIT2_END = "bba4743"
+# Merge commit of the repository just before the third independent audit started (PR #10, 2026-12-05).
+AUDIT3_BASE = "1964b43"
 # Claims renamed by the first audit: new text -> text at AUDIT_BASE.
 RENAMED = {
     "Swapping J-space coefficients (NNLS variant; not the paper's gradient-pursuit decomposition) swaps the concept":
@@ -35,6 +37,8 @@ RENAMED = {
 RENAMED_2: dict[str, str] = {
     "Induction requires a previous-token head (composition type not isolated)": "Induction requires a previous-token head (K-composition)",
 }
+# Claims renamed by the third audit: new text -> text at AUDIT3_BASE.
+RENAMED_3: dict[str, str] = {}
 
 
 def _old_rows(path: str, rev: str) -> list[dict]:

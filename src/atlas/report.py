@@ -31,6 +31,8 @@ SCOREBOARD_FILES = [ROOT / "README.md", EXPERIMENTS / "experiments.md"]
 AUDITS = [
     {"file": REVIEWS / "independent-audit-2026-11-28.md", "base": vd.AUDIT_BASE, "end": vd.AUDIT_END, "renamed": vd.RENAMED},
     {"file": REVIEWS / "independent-audit-2-2026-11-29.md", "base": vd.AUDIT2_BASE, "end": vd.AUDIT2_END, "renamed": vd.RENAMED_2},
+    # Open audit: compared with the working tree until its final-results commit is set as its end.
+    {"file": REVIEWS / "independent-audit-3-2026-12-05.md", "base": vd.AUDIT3_BASE, "end": None, "renamed": vd.RENAMED_3},
 ]
 VERDICT_ICON = {"pass": "✅ pass", "partial": "🟡 partial", "fail": "❌ fail", "n/a": "n/a"}
 
