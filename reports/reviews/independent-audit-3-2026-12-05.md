@@ -197,7 +197,7 @@ This table lists value and verdict changes. Copy suppression was the only rerun,
 the earlier run changed. The rows listed here gain newly reported statistics (QK top-10) or corrected list formatting.
 
 <!-- table:audit-changes -->
-| Entry | Row | Before the audit (`1964b43`) | After the audit | Verdict |
+| Entry | Row | Before the audit (`1964b43`) | After the audit (`77baf73`) | Verdict |
 |---|---|---|---|---|
 | calculator-probes | Confirmatory: base-10 periods stand out at a fixed layer with an R² floor and nulls | pythia-2.8b layer 21 (⌊2n/3⌋), split by unordered pair: top-8 peaks with R² > 0.05: 2, 10, 71, 39, 150, 43, 44, 64; base-10 hits 2, 10 (R²(5) -0.01, R²(10) 0.09); label-permutation p 0.005, random-period-set p 0.0318. Other models: pythia-410m L16: hits none; pythia-1.4b L16: hits [2] | pythia-2.8b layer 21 (⌊2n/3⌋), split by unordered pair: top-8 peaks with R² > 0.05: 2, 10, 71, 39, 150, 43, 44, 64; base-10 hits 2, 10 (R²(5) -0.01, R²(10) 0.09); label-permutation p 0.005, random-period-set p 0.0318. Other models: pythia-410m L16: hits none; pythia-1.4b L16: hits 2 | partial (unchanged) |
 | copy-suppression | L10H7's QK circuit attends to tokens that are being predicted | 85.6% diagonal-max over 5000 tokens | 85.6% diagonal-max over 5000 tokens; 96.2% among the row's top 10 (reported) | pass (unchanged) |

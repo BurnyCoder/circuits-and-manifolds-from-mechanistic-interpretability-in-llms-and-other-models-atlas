@@ -28,6 +28,8 @@ AUDIT_END = AUDIT2_BASE = "3614d7d"
 AUDIT2_END = "bba4743"
 # Merge commit of the repository just before the third independent audit started (PR #10, 2026-12-05).
 AUDIT3_BASE = "1964b43"
+# The commit holding the third audit's final results (CPU rerun and label patches); its tables are read there from now on.
+AUDIT3_END = "77baf73"
 # Claims renamed by the first audit: new text -> text at AUDIT_BASE.
 RENAMED = {
     "Swapping J-space coefficients (NNLS variant; not the paper's gradient-pursuit decomposition) swaps the concept":
