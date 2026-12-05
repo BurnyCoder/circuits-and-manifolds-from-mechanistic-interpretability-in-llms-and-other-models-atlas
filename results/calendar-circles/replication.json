@@ -3,7 +3,7 @@
   "claim": "Days and months are arranged in cyclic order (GPT-2 small, layer 7)",
   "published": "circles for days, months, years in GPT-2 L7 (Fig. 1)",
   "ours": "days order 1.00 (p = 0.0028); months 1.00 (p = 5e-08); random-word control significant in 2.5% of 40 sets (93-word pool); class-mean variance in 2 PCs: days 0.68, months 0.42 vs random-set 95th pct 0.47 (7 words), 0.33 (12 words)",
-  "criterion": "both p < 0.05 and control false-positive rate \u2264 10%",
+  "criterion": "both p < 0.05 and control false-positive rate \u2264 10% (only one of days/months = partial)",
   "verdict": "pass",
   "note": "the cyclic-order score is 1.0 for any monotone angular order, open arcs included (PCA of an ordered, non-cyclic code gives such an arc), so this pass shows ordered angles, not a closed circle; see the circularity audit row"
  },
@@ -16,11 +16,12 @@
  },
  {
   "claim": "The circle is causally used for day arithmetic (Qwen3-1.7B)",
-  "published": "circular-probe patching shifts the answer in Mistral 7B / Llama 3 8B (\u00a75)",
+  "published": "circular-probe patching shifts the logit difference toward the target in Mistral 7B / Llama 3 8B (\u00a75, Fig. 6); the paper reports no success rate",
   "ours": "accuracy 68% on 63 prompts; best layer 5: patch success 30% [19, 45] vs 0% [0, 8] for a norm-matched random 2-D plane (n = 43; Wilson 95% CIs); success at all 7 layers tried: L2 19%, L5 30%, L8 12%, L11 23%, L14 12%, L17 19%, L20 9%; at layer 5 the patch moved 16% of answers to a day that is neither the clean answer nor the target (a pure scramble would hit the target 1/6 of the time)",
-  "criterion": "some layer reaches \u2265 50% success with its random-plane control \u2264 20% (every layer checked)",
+  "criterion": "some layer reaches \u2265 50% success with its random-plane control \u2264 20% (every layer checked; some layer's success > its random plane + 20 points = partial)",
   "verdict": "partial",
-  "post_hoc": "day-arithmetic templates changed after the smoke test showed this test failing"
+  "post_hoc": "day-arithmetic templates changed after the smoke test showed this test failing",
+  "note": "the random-plane control never produces the target answer (0% at all 7 layers), so the partial rule ('success > random plane + 20 points') reduces to 'success above 20% at some layer' (third audit)"
  },
  {
   "claim": "Audit: the day and month codes close into a circle, unlike ordered non-cyclic word sets",

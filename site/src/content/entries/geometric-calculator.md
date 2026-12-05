@@ -53,8 +53,8 @@ numbers alike.
 Adam-trained affine probes on the final token of "{a}+{b}=" (a, b ∈ 1…199) reliably recover
 $\sin/\cos(2\pi(a+b)/T)$ for $T \in \{2, 5, 10, 20, 50, 100\}$. These periods are not described as peaks: App. G.1
 reports significant $R^2$ for $T \in \{2, 5, 10, 20\}$, and for the larger periods "the signal remains strong but becomes
-more diffuse" (50 and 100 are kept for their high $R^2$). Distributed alignment search localizes the input, offset
-and output subspaces at layer 18; 28 MLP neurons (≈ 0.2% of the layer) write to those circles. Zeroing them drops weekday accuracy from 91.8% to 40.8% and addition from 94.6% to 24.1%;
+more diffuse" (50 and 100 are kept for their high $R^2$). Distributed alignment search localizes the subspaces around MLP 18 (the input
+just before MLP 18, the offset copied to the last position by layer 15, the output after layer 18; Fig. 2); 28 MLP neurons (≈ 0.2% of the layer) write to those circles. Zeroing them drops weekday accuracy from 91.8% to 40.8% and addition from 94.6% to 24.1%;
 patching addition results into calendar prompts converts the calendar answers.
 
 **What we measured** (ridge Fourier probes on a, b ∈ 1…99, {{model}}, layer {{layer}}; this layer was chosen by

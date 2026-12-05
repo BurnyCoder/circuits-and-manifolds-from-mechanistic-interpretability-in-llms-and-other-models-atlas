@@ -73,11 +73,12 @@ changes the answer accordingly, in a minority of prompts and only in a test whos
 
 ## How it works (technical)
 
-Engels et al. define *irreducible multi-dimensional features* (representations that cannot be split into independent
-1-D pieces) and find them by clustering sparse-autoencoder decoder directions; reconstructing activations from one
-cluster and projecting on its top principal components reveals circles for days, months and years (GPT-2 small layer 7,
-Mistral 7B). Interventions with circular probes on the top-5 PCs shift Mistral 7B and Llama 3 8B's answers in
-modular day/month arithmetic.
+Engels et al. define *irreducible multi-dimensional features* (representations that cannot be split into independent or
+non-co-occurring lower-dimensional features, their §3.1, Definition 2) and find them by clustering sparse-autoencoder decoder directions; reconstructing activations from one
+cluster and projecting on its top principal components reveals circles for days, months and years in GPT-2 small layer 7
+(Fig. 1), and for days and months in Mistral 7B (Fig. 15). Interventions with circular probes on the top-5 PCs shift
+Mistral 7B and Llama 3 8B's logit difference toward the target answer in modular day/month arithmetic (§5, Fig. 6); the
+paper reports no answer-flip rate, so our ≥ 50% success bar has no published counterpart.
 
 **What we measured:**
 

@@ -37,8 +37,9 @@ Neural networks seem to know far more concepts than they have neurons. How? Elha
 test: squeeze 5 features into 2 numbers and ask the network to reconstruct them. If the features are common (often
 present together), the network keeps only the two most important ones, each on its own axis. If they are rare, it
 discovers a trick: it stores **all five** at once, spread out like the points of a pentagon, and accepts a little
-interference when two happen to appear together. That trick is called *superposition*, and it is why single neurons in
-real models often respond to several unrelated things, the motivation for sparse autoencoders.
+interference when two happen to appear together. That trick is called *superposition*, and it is a
+leading explanation for why single neurons in real models often respond to several unrelated things, the motivation for
+sparse autoencoders.
 
 ## How it works (technical)
 
@@ -56,4 +57,5 @@ no pre-stated criterion and does not appear in the replication scoreboard.
 ## Limitations
 
 - A five-feature, two-dimensional toy; real models have millions of features and nonlinear interactions.
-- Results depend on random initialization and optimizer settings (try "re-initialize").
+- Results depend on random initialization and optimizer settings (try "re-initialize"). The defaults differ from the
+  official notebook's and sit near a transition between antipodal pairs and a pentagon (details under the controls).

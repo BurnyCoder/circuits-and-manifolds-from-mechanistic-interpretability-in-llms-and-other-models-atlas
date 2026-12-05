@@ -15,6 +15,7 @@ related: [calendar-circles, block-sparse-featurizers, toy-superposition]
 quote:
   text: When we train SAEs on actual neural network representations, we observe dilution.
   source: bhalla-blog
+  where: Section "Three ways SAE features can represent manifolds" of the blog post
 citations:
   - id: bhalla2026
     title: Do Sparse Autoencoders Capture Concept Manifolds?
@@ -75,11 +76,15 @@ present:
 
 ## Limitations
 
-- Our regime rule (support size and spread) is a simplification of the paper's Ising-coupling cohesion analysis. The
+- Our regime rule (support size and spread) is a simplification of the paper's Ising-coupling cohesion analysis
+  (App. G, Definition 6: shattering means many atoms with negative cohesion; dilution means near-zero cohesion). The
   same rule labels 100% of instances "capture" at k = 3, where restricted $R^2$ is lowest, so "no shattering at small k"
-  is a property of our label, not a demonstrated property of the SAE.
+  is a property of our label, not a demonstrated property of the SAE. It counts a manifold as shattered only if more
+  than k_i + 2 atoms each fire on ≥ 10% of its rows, so fine tiling by many atoms that each cover less reads as capture,
+  and a locality rule (spread < 0.5) cannot detect negative-cohesion or cross-manifold shattering (Fig. 4B: at low k,
+  atoms are "broadly shared").
 - Smaller training budget than the paper (App. E): 3,000 steps of 1,024 samples vs 10 epochs over 2 M samples
-  (≈ 19.5k steps), no dead-neuron reanimation term, k = 16 omitted from the paper's grid
+  (≈ 19.5k steps), squared-error loss vs the paper's ℓ1 reconstruction error plus a dead-neuron reanimation term, k = 16 omitted from the paper's grid
   (k ∈ {3, 4, 6, 8, 10, 14, 16, 20, 25}; 4 is the data's $L_0$, not a fixed setting), and 24,000 evaluation samples vs
   1 M. Under-training and dead atoms are an alternative explanation for the missing shattering and the lower absolute
   $R^2$.

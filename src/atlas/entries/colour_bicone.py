@@ -124,7 +124,7 @@ def compute(ctx) -> None:
     repl = [
         verdict_row(
             "Solid colors occupy a 3-D subspace of the FLUX VAE latent",
-            "first three PCs explain essentially 100% of variance (Pach et al. 2026, §3.2)",
+            "first three PCs \"account for 100% of the variance\" (Pach et al. 2026, §3.2)",
             f"top-3 PCs explain {var.sum() * 100:.2f}% over {n} colors (random-noise images: {var_noise.sum() * 100:.1f}%)",
             "≥ 95%",
             var.sum() >= 0.95,
@@ -133,7 +133,7 @@ def compute(ctx) -> None:
             "The subspace is HSL-like: lightness axis, hue angle, saturation radius",
             "PC1 = lightness; PC2–PC3 angle = hue; radius = saturation (bicone, Fig. 2)",
             f"corr(PC1, lightness) {r_light:.2f}; circular corr(angle, hue) {r_hue:.2f}; corr(radius, chroma) {r_sat:.2f}",
-            "all three ≥ 0.8",
+            "all three ≥ 0.8 (lightness and hue only = partial)",
             min(r_light, r_hue, r_sat) >= 0.8,
             partial=min(r_light, r_hue) >= 0.8,
         ),

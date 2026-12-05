@@ -31,6 +31,6 @@
   "conf_p_set": 0.031797,
   "conf_r2_T5": -0.006958,
   "conf_r2_T10": 0.085932,
-  "conf_other_models": "pythia-410m L16: hits none; pythia-1.4b L16: hits [2]"
+  "conf_other_models": "pythia-410m L16: hits none; pythia-1.4b L16: hits 2"
  }
 }

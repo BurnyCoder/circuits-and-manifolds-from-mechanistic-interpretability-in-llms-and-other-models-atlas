@@ -286,7 +286,7 @@ def compute(ctx) -> None:
     repl = [
         verdict_row(
             "Number embeddings are periodic with periods 2, 5, 10",
-            "Fourier peaks at T = 2, 5, 10 in GPT-J (Kantamneni & Tegmark Fig. 2); 2, 2.5, 5, 10 (Zhou et al. 2024)",
+            "token embeddings: periods 2, 2.5, 5, 10 (Zhou et al. 2024, §4.1); Kantamneni & Tegmark's Fig. 2 (T = 2, 5, 10) is GPT-J's layer-0 output, not its embeddings (audit row)",
             f"{summary['largest']}: strongest embedding periods {summary['top_periods']}",
             "at least two of {2, 5, 10} among the top-4 periods (±5%)",
             sum(any(abs(p - T) / T < 0.05 for p in top_periods) for T in (2, 5, 10)) >= 2,
@@ -297,7 +297,7 @@ def compute(ctx) -> None:
             # 4 decimals (independent audit 2026-11-29): fewer printed "helix 0.50"/"0.500" next to a partial verdict for 0.4998 < 0.5.
             f"{summary['largest']}: 5-fold CV R² over a, max over layers for each basis: helix {cvmax['helix']:.4f} (layer {cv_layer}) vs "
             f"{cvmax['shuffled helix (control)']:.3f} for a shuffled helix, {cvmax['linear only']:.3f} linear-only, {cvmax['circles only (no linear term)']:.3f} circles only",
-            "held-out helix R² ≥ 0.5 and ≥ 0.2 above the shuffled control (control fix 2026-11-28: CV, controls max-selected too)",
+            "held-out helix R² ≥ 0.5 and ≥ 0.2 above the shuffled control (≥ 0.1 above = partial; control fix 2026-11-28: CV, controls max-selected too)",
             cvmax["helix"] >= 0.5 and cvmax["helix"] - cvmax["shuffled helix (control)"] >= 0.2,
             partial=cvmax["helix"] - cvmax["shuffled helix (control)"] >= 0.1,
         ),
@@ -306,7 +306,7 @@ def compute(ctx) -> None:
             "GPT-J, a+b: helix 7.21 vs full 8.34 logit diff (86%); 9-D PCA baseline 6.13 (Table 1, whose caption notes the helix trails PCA on three other tasks)",
             f"{summary['largest']} layer {best_patch['layer']}: median recovery helix {summary['patch_helix'] * 100:.0f}%, full layer {summary['patch_full'] * 100:.0f}%, "
             f"PCA-9 {summary['patch_pca9'] * 100:.0f}%, linear-only {summary['patch_linear'] * 100:.0f}% (n = {best_patch['n']} correct prompts; accuracy {big['accuracy'] * 100:.0f}%)",
-            f"helix ≥ 50% of the full-layer recovery and ≥ linear-only; full-layer recovery ≥ 50% (m7 guard, 2026-11-28) (needs ≥ {MIN_PATCH_N} correctly solved prompts, else n/a)",
+            f"helix ≥ 50% of the full-layer recovery and ≥ linear-only; full-layer recovery ≥ 50% (m7 guard, 2026-11-28); helix > linear-only = partial (needs ≥ {MIN_PATCH_N} correctly solved prompts, else n/a)",
             # Too few solved prompts -> no verdict (small Pythia models rarely solve a+b; see planned-runs amendment).
             None
             if best_patch["n"] < MIN_PATCH_N

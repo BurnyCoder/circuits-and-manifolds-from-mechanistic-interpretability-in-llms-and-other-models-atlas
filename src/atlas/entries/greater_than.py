@@ -175,11 +175,11 @@ def compute(ctx) -> None:
         ),
         verdict_row(
             "The identified heads + MLPs 8–11 carry the computation",
-            "patching the circuit with '01' activations destroys PD; circuit alone keeps 89.5% (72.7 of 81.7 points)",
+            "patching the circuit with '01' activations destroys PD; circuit-only PD 72.7%, stated as 89.5% of the unpatched PD (§3.2; 72.7/81.7 = 89.0%)",
             # circuit-only here = all 137 non-circuit heads patched, MLPs untouched (see compute())
             f"heads patched → {heads_only * 100:.1f}%, MLPs 8–11 patched → {all_mlps * 100:.1f}%, both → {everything * 100:.1f}%; "
             f"circuit-only → {circ[0] * 100:.1f}% ({circ[0] / full[0] * 100:.0f}% of full)",
-            "patching heads+MLPs drops PD below 30% of full, and circuit-only keeps ≥ 60% of full",
+            "patching heads+MLPs drops PD below 30% of full, and circuit-only keeps ≥ 60% of full (first condition only = partial)",
             everything < 0.3 * full[0] and circ[0] >= 0.6 * full[0],
             partial=everything < 0.3 * full[0],
         ),

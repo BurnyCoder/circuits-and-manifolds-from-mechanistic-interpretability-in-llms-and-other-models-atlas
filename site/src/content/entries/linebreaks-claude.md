@@ -5,7 +5,7 @@ category: manifold
 collection: anthropic-tc
 models: [Claude 3.5 Haiku]
 fidelity: redrawn
-evidence: causal
+evidence: mixed
 order: 125
 summary: Claude counts characters on a rippled curve, and attention heads rotate that curve onto the line width to sense when a line is full. Live simulations of the mechanism.
 viz: linebreaks-claude
@@ -31,7 +31,7 @@ replications:
     url: https://t-tech-manifolds.hf.space/
     model: GPT-2, Pythia, Gemma, Qwen3, Llama
     outcome: partial
-    note: Decodable count, compact 6-PC curve and a helix with ~155-character period replicate (fixed width 150); the very-early-layer peak does not; QK twisting untested.
+    note: Decodable count, compact 6-PC curve and a helix with period ≈ 155 replicate at a fixed width of 150 (the source gives the period in tokens, T = 154.7, while its index counts characters, so the unit is ambiguous); the very-early-layer peak does not; QK twisting untested.
   - who: This atlas (Qwen3-1.7B)
     url: https://github.com/BurnyCoder/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/blob/main/src/atlas/entries/linebreak_manifold.py
     model: Qwen3-1.7B

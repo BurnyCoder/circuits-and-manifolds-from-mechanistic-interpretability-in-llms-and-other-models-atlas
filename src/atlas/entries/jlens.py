@@ -274,7 +274,7 @@ def compute(ctx) -> None:
     repl = [
         verdict_row(
             "The J-lens surfaces unspoken intermediate steps better than the logit lens",
-            "J-lens beats logit / tuned lens; intermediates (21, 42) become readable in middle layers (Claude)",
+            "J-lens more reliable than the logit lens, especially in early layers (the tuned lens is less useful than either); intermediates (21, 42) become readable in middle layers (Claude)",
             f"best rank of the intermediate token at the last position: median {summary['inter_median_rank_j']:g} (J-lens) vs {summary['inter_median_rank_logit']:g} (logit lens); "
             f"top-10 for {summary['inter_top10_j']}/{len(inter_j)} vs {summary['inter_top10_logit']}/{len(inter_l)}",
             "J-lens median rank lower than the logit lens's and ≥ half of intermediates reach the top 10",
@@ -283,10 +283,10 @@ def compute(ctx) -> None:
         ),
         verdict_row(
             "Swapping J-lens coordinates swaps the concept",
-            "France → China swaps change capital/language/continent answers together (76/192 top-1 across functions, Claude)",
+            "swaps (e.g. France → China) change capital/language/continent answers together: 76/192 top-1 over 12 swap pairs × 16 functions in 4 argument categories (Claude)",
             f"layer {best_swap['layer']}: target answer in top-5 for {wr(best_swap['top5_success'], best_swap['n'])} of {best_swap['n']} prompts "
             f"(random direction {wr(best_swap['random_top5'], best_swap['n'])}; Wilson 95% CIs; best of {len(swap)} layers)" + per_layer("top5_success", "random_top5"),
-            "≥ 50% and ≥ 30 points above the random-direction swap",
+            "≥ 50% and ≥ 30 points above the random-direction swap (≥ 20 points above = partial)",
             best_swap["top5_success"] >= 0.5 and best_swap["top5_success"] - best_swap["random_top5"] >= 0.3,
             partial=best_swap["top5_success"] - best_swap["random_top5"] >= 0.2,
         ),
@@ -295,7 +295,7 @@ def compute(ctx) -> None:
             "category (\"think of a {category}\") swap with the J-space component: 59% top-5 vs 5% for the non-J component (Claude)",
             f"layer {best_nnls['layer']}: target answer in top-5 for {wr(best_nnls['nnls_top5'], best_nnls['n'])} of {best_nnls['n']} prompts "
             f"(random vector {wr(best_nnls['nnls_random_top5'], best_nnls['n'])}; Wilson 95% CIs; best of {len(swap)} layers)" + per_layer("nnls_top5", "nnls_random_top5"),
-            "≥ 50% and ≥ 30 points above the random-vector swap (amendment 2026-11-27, same thresholds)",
+            "≥ 50% and ≥ 30 points above the random-vector swap (≥ 20 points above = partial; amendment 2026-11-27, same thresholds)",
             best_nnls["nnls_top5"] >= 0.5 and best_nnls["nnls_top5"] - best_nnls["nnls_random_top5"] >= 0.3,
             partial=best_nnls["nnls_top5"] - best_nnls["nnls_random_top5"] >= 0.2,
         ),
@@ -315,8 +315,9 @@ def compute(ctx) -> None:
             f"layer {best_pinv['layer']}: target answer top-1 for {wr(best_pinv['pinv_top1'], best_pinv['n'])} at α = 1 (random vector {wr(best_pinv['pinv_random_top1'], best_pinv['n'])}), "
             f"{wr(best_pinv['pinv2_top1'], best_pinv['n'])} at α = 2 (random {wr(best_pinv['pinv2_random_top1'], best_pinv['n'])}); {best_pinv['n']} prompts, Wilson 95% CIs",
             "top-1 ≥ 40% at α = 1 at the best swap layer and above the random control (pre-stated 2026-11-29, audit re-analysis)",
+            # Pass condition only, as pre-stated (third independent audit, 2026-12-05: a partial branch "above random" was never
+            # pre-stated; it never fired, since every layer passes).
             best_pinv["pinv_top1"] >= 0.4 and best_pinv["pinv_top1"] > best_pinv["pinv_random_top1"],
-            partial=best_pinv["pinv_top1"] > best_pinv["pinv_random_top1"],
         ),
     ]
     write_entry(SLUG, {"grids": grids, "ranks": ranks, "swap": swap, "confirm": confirm, "n_layers": nl}, summary, repl, models=[MODEL, "neuronpedia/jacobian-lens"], runtime_s=time.time() - t0, ndigits=3)

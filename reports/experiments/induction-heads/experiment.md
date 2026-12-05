@@ -23,16 +23,19 @@ induction heads, (2) they causally implement copying of repeated sequences, (3) 
 causal test; non-repeated tokens implicitly via the first repeat.
 
 **Why these settings.** Short repeated random-token sequences follow ARENA's induction chapter / TransformerLens demo;
-128 sequences give bootstrap CIs on loss of about ±0.15 nats. Pythia checkpoints are log-spaced early because Olsson et al.
-place the phase change at 2.5–5B tokens; Pythia logs 2,097,152 tokens per step, so step 1,000 ≈ 2.1B tokens.
+128 sequences give bootstrap CIs on loss of about ±0.15 nats. Pythia's released checkpoints are log-spaced early (steps
+1, 2, 4, …, 512, then every 1,000 steps; fixed by [Biderman et al. 2023](https://arxiv.org/abs/2304.01373)); we use the
+early ones because [Olsson et al.](https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html)
+place the phase change at roughly 2.5–5B tokens (about 1–3B in their small models). Pythia trains on 2,097,152 tokens
+per step, so step 1,000 ≈ 2.1B tokens.
 
 ## Results vs published claims
 
 <!-- table:replication -->
 | Claim | Published | Ours | Criterion | Verdict |
 |---|---|---|---|---|
-| A 2-layer attention-only model forms induction heads in layer 1 | Induction heads need ≥2 layers (Elhage et al. 2021); score defined by Olsson et al. 2022 | max layer-1 induction score 0.65 vs 0.031 at random init | trained max score > 0.3 and > 10× the random-init score | ✅ pass |
-| Induction heads causally implement in-context copying | Ablating induction heads removes in-context learning in small attn-only models (Olsson et al., Argument 3) | repeat loss 2.68 [2.55, 2.83] → 12.45 [12.33, 12.56] nats when ablated (non-induction L1 head sets, mean over 7 sets: 2.77 [2.63, 2.92]; worst set 3.37) | ablation raises repeat loss by > 1 nat and > 3× the random-head control's increase | ✅ pass |
+| A 2-layer attention-only model forms induction heads in layer 1 | Induction heads need ≥2 layers (Elhage et al. 2021); prefix-matching score of Olsson et al. 2022 (their definition also requires copying, not tested here) | max layer-1 induction score 0.65 vs 0.031 at random init | trained max score > 0.3 and > 10× the random-init score | ✅ pass |
+| Induction heads causally implement in-context copying | Ablating induction heads greatly reduces in-context learning in small attn-only models (Olsson et al., Argument 3) | repeat loss 2.68 [2.55, 2.83] → 12.45 [12.33, 12.56] nats when ablated (non-induction L1 head sets, mean over 7 sets: 2.77 [2.63, 2.92]; worst set 3.37) | ablation raises repeat loss by > 1 nat and > 3× the random-head control's increase | ✅ pass |
 | Induction requires a previous-token head (composition type not isolated) | Induction head keys read a previous-token head's output (K-composition; Elhage et al. 2021) | zero-ablating prev-token head 0.3 (its output removed from every layer-1 query, key and value) raises repeat loss to 11.22 nats; this shows the dependence, not that it runs through the keys | ablation raises repeat loss by > 1 nat | ✅ pass |
 | Induction heads form abruptly early in training (phase change) | ICL score jumps in a narrow window at ~2.5–5B tokens in Anthropic's models (Olsson et al., Argument 1) | Pythia-160M: largest jump in max induction score between 1.07B and 2.10B tokens (0.03 at init → 0.96 final) | largest single-interval jump occurs before 20B tokens and accounts for > 50% of the total rise | ✅ pass |
 <!-- /table:replication -->

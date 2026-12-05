@@ -40,7 +40,7 @@ replications:
     url: https://github.com/BurnyCoder/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/blob/main/src/atlas/entries/number_helix.py
     model: Pythia 160M → 2.8B
     outcome: ours
-    note: "First test of the helix below 6B parameters that we know of: embedding spectra, cross-validated helix fits with shuffled controls, and activation patching against PCA-9 and random 9-D subspaces."
+    note: "First test of the helix below 6B parameters that we know of: embedding spectra, cross-validated helix fits with shuffled controls, and activation patching against PCA-9 and random 9-D subspaces. Related: Štefánik et al. 2025 (https://arxiv.org/abs/2510.26285) study sinusoidal number representations across model families, without the helix basis or patching."
   - who: Neuronpedia, The Circuits Research Landscape (attribution graphs)
     url: https://www.neuronpedia.org/graph/info
     model: attribution graphs (model not stated)
@@ -72,7 +72,7 @@ layers 9–14 move helix(a) and helix(b) to the last token, and MLPs 14–18 bui
   magnitude; Kantamneni & Tegmark say they are cautious of low-frequency Fourier components (§4.2), yet their helix
   keeps T = 100. Isolated peaks at 10, 5 and 2 do appear in every model's spectrum.
 - Audit re-analysis, done the paper's way (Kantamneni & Tegmark §4.1: the residual stream after layer 0 for every
-  integer 0–360, high-frequency band T ≤ 20): the three strongest periods are {{layer0_top3_high}} in {{largest}}
+  integer 0–360; the paper reads T = 2, 5, 10 off Fig. 2, and the high-frequency band T ≤ 20 is ours): the three strongest periods are {{layer0_top3_high}} in {{largest}}
   ({{layer0_hits}} of 2, 5, 10); per model: {{layer0_hits_by_model}}. We use 361 integers (0…360); the paper's
   h⁰₃₆₀ has 360 rows, and its App. B notes that T = 2 is not identified with 361 points.
 - At layer {{best_layer}} the helix predicts held-out numbers' activations with $R^2$ = {{helix_test_r2}}, versus

@@ -5,7 +5,7 @@ category: manifold
 collection: anthropic-tc
 models: [Qwen3-1.7B, GPT-2 small]
 fidelity: replicated
-evidence: correlational
+evidence: mixed
 order: 120
 summary: Claude tracks how many characters it has written on a twisting, rippled curve to know when to break a line. In Qwen3-1.7B (and GPT-2) the count is decodable (whether above our pre-stated 0.7 bar is inconclusive on fresh data), but our per-count means are far less compact than Claude's or the open T-Tech replication's, for reasons not tested (mixed line widths alone do not explain it, since Anthropic's own data mixed widths too).
 viz: linebreak
@@ -44,9 +44,9 @@ replications:
     note: Probes by layer with a shuffled-label control, per-count mean geometry, cosine ringing, and newline-prediction AUC.
   - who: Sinii & Balagansky (T-Tech), "Chasing the Counting Manifold in Open LLMs"
     url: https://t-tech-manifolds.hf.space/
-    model: probes on 7 models (Llama-3.1-8B, Gemma-2-9B, Qwen3-8B, Pythia-160M/410M, Gemma-3-4B, GPT-2); Qwen3 0.6B–8B on newline accuracy only
+    model: probes on 7 models (Llama-3.1-8B, Gemma-2-9B, Qwen3-8B, Pythia-160M/410M, Gemma-3-4B, GPT-2); newline accuracy also scored for Qwen3 models from 0.6B up and for the GPT-2, Pythia and Gemma families
     outcome: partial
-    note: Linear decodability (R² up to 0.87; GPT-2 only 0.36), compactness (PC1–6 hold 96.6–98.7% in the stronger models, 81.7% for GPT-2) and a helix with period ≈ 155 replicate (the source writes "T=154.7 tokens" while its index counts characters since the last newline, so the unit is ambiguous), all at a fixed 150-character width; Anthropic's very-early-layer peak does not; no ablations or QK-twisting analysis.
+    note: Linear decodability (R² up to 0.87; GPT-2 only 0.36), compactness (PC1–6 hold 96.6–98.7% in the stronger models, 81.7% for GPT-2) and a helix with period ≈ 155 replicate (the source gives the period in tokens, T = 154.7, while its index counts characters since the last newline, so the unit is ambiguous), all at a fixed 150-character width; Anthropic's very-early-layer peak does not; no ablations or QK-twisting analysis.
   - who: statescope, counting pathway in a hybrid model
     url: https://github.com/mconcat/statescope
     model: Qwen3.5-0.8B (GatedDeltaNet hybrid)
@@ -97,7 +97,8 @@ reaches $R^2$ = 0.985.
   less compact, though: Gurnee et al.'s data also used mixed widths (newlines every k characters, k = 15…150, §1.1)
   and still put 95% of the variance in 6 PCs (§2.2, Fig. 6). Only T-Tech's open-model results (≥ 96.6% in 6 PCs) used
   a fixed width (150 characters). The compactness fail may still come from another part of our pipeline (untested).
-- Our period estimate (~186 characters from a phase-slope fit) differs from T-Tech's 155 mostly by method: our
-  1.93°/character turn matches their Qwen3-8B mean turn of 1.90° per step. (T-Tech write "T=154.7 tokens", while
-  their index counts characters since the last newline, so the unit of their period is ambiguous.)
+- Our period estimate (~186 characters from a phase-slope fit) differs from T-Tech's 155, but T-Tech's own Qwen3-8B
+  numbers disagree in the same way: their phase fit gives T = 154.2, while their mean turn of 1.90° per step implies
+  360/1.90 ≈ 189, close to our 1.93°/character. The cause of the gap is untested. (T-Tech give the period in tokens, T = 154.7,
+  while their index counts characters since the last newline, so the unit of their period is ambiguous.)
 - Probes see a subsample of tokens; the manifold uses per-count means over all tokens.

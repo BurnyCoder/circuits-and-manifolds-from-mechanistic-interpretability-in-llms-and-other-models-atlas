@@ -68,3 +68,18 @@ def test_only_the_newest_audit_is_open():
     from atlas import report
 
     assert all(a["end"] for a in report.AUDITS[:-1])
+
+
+def test_label_changes_lists_wording_edits_only(tmp_path, monkeypatch):
+    """Third audit: stored label patches (published / criterion / note) are listed; value and verdict edits are not."""
+    old = [{"claim": "a", "verdict": "pass", "ours": "1", "criterion": "> 1", "published": "p"}]
+    new = [{"claim": "a", "verdict": "pass", "ours": "1b", "criterion": "> 1 (= partial)", "published": "p", "note": "n"},
+           {"claim": "Audit: added", "verdict": "pass", "ours": "5", "criterion": "c"}]
+    (tmp_path / "toy").mkdir()
+    (tmp_path / "toy" / "replication.json").write_text(json.dumps(new), encoding="utf-8")
+    monkeypatch.setattr(verdict_diff, "RESULTS", tmp_path)
+    monkeypatch.setattr(verdict_diff, "ROOT", tmp_path)
+    monkeypatch.setattr(verdict_diff, "_old_rows", lambda path, rev: old)
+    got = [(c, f, o, n) for _, c, f, o, n in verdict_diff.label_changes("base")]
+    assert got == [("a", "criterion", "> 1", "> 1 (= partial)"), ("a", "note", "", "n")]
+    assert "Audit: added" not in verdict_diff.label_table("base")

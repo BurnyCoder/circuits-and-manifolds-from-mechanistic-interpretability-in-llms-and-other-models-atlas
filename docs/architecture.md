@@ -6,8 +6,9 @@ static React site that renders them.
 ```mermaid
 flowchart LR
   subgraph Models["Open models & data"]
-    TL["TransformerLens<br/>GPT-2, attn-only-2l, Othello-GPT"]
-    HF["Hugging Face<br/>Pythia, Qwen3, Qwen2.5, GPT-2 XL, FLUX VAE"]
+    TL["TransformerLens<br/>GPT-2, GPT-2 XL, attn-only-2l, Othello-GPT"]
+    HF["Hugging Face<br/>Pythia, Qwen3, Qwen2.5, FLUX VAE"]
+    LU["Lucent<br/>InceptionV1 (Lucid weights)"]
     OWN["Trained here<br/>mod-add 1L, Mess3, mountain-car"]
     NP["Neuronpedia (read-only)<br/>Gemma-2-2B graphs, features"]
   end
@@ -27,7 +28,7 @@ flowchart LR
     VZ["viz/registry.ts → viz/entries/*.tsx<br/>D3 · Plotly · KaTeX"]
     PG["pages: Atlas · Models · Replications · Methods · Sources"]
   end
-  TL & HF & OWN & NP --> ENT
+  TL & HF & LU & OWN & NP --> ENT
   RUN --> ENT --> COM
   ENT --> SD & RS
   RS --> REP --> MD

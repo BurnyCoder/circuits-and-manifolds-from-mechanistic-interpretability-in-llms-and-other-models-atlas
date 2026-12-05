@@ -1,13 +1,13 @@
 {
  "meta": {
   "slug": "copy-suppression",
-  "generated": "2026-11-29 17:27 UTC",
-  "git_commit": "5bb74482665c61ef32a89b781279f665f67ec089",
+  "generated": "2026-12-05 12:45 UTC",
+  "git_commit": "d059f95b5fc620e251314a2eda84b943b77d8a40",
   "src_dirty_at_start": false,
   "models": [
    "gpt2"
   ],
-  "runtime_s": 6.342879,
+  "runtime_s": 246.241421,
   "quick": false
  },
  "summary": {
@@ -15,6 +15,7 @@
   "ov_top10": 0.6658,
   "ov_bottom5": 0.9396,
   "qk_diag": 0.856,
+  "qk_top10": 0.962,
   "ctrl_top10_median": 0.0,
   "ctrl_top10_max": 0.4012,
   "ctrl_top10_argmax": "11.10",
@@ -27,12 +28,16 @@
   "mean_attn_copy": 0.335905,
   "n_below_control": 15,
   "n_control_negative": 21,
+  "n_below_control_word": 19,
+  "n_control_changed_word": 5,
   "full_n_tokens": 50257,
   "full_ov_top10": 0.840361,
   "full_ov_bottom5": 0.987982,
   "full_qk_diag": 0.802555,
+  "full_qk_top10": 0.974033,
   "full_noattn_ov_top10": 0.925901,
   "full_noattn_ov_bottom5": 0.994608,
-  "full_noattn_qk_diag": 0.850906
+  "full_noattn_qk_diag": 0.850906,
+  "full_noattn_qk_top10": 0.986589
  }
 }

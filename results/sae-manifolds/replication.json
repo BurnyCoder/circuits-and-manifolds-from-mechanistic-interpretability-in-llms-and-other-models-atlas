@@ -15,7 +15,8 @@
   "criterion": "dilution at the largest k \u2265 30 points above the smallest k and shattering higher at the smallest k (amendment: the pre-stated claim had the direction reversed relative to the paper)",
   "verdict": "fail",
   "post_hoc": "claim restated (direction corrected) after a full run",
-  "retest": "fail"
+  "retest": "fail",
+  "note": "the regime rule calls a manifold shattered only if more than k_i + 2 atoms each fire on \u2265 10% of its rows, so fine tiling by many atoms that each cover less reads as capture; shattering is 0% at every k"
  },
  {
   "claim": "Confirmatory: subspace capture has an interior sparsity optimum (fresh seeds)",
@@ -29,6 +30,7 @@
   "published": "low k: shattering; high k: dilution (Fig. 4B)",
   "ours": "held-out seeds: dilution rises by 99 points [94, 100] from k = 3 to 25; shattering drops by 0 points",
   "criterion": "dilution rise \u2265 30 points with CI > 0 and shattering drop > 0; partial if both > 0 (pre-stated 2026-11-28)",
-  "verdict": "fail"
+  "verdict": "fail",
+  "note": "the fail comes from a zero shattering drop, and the regime rule cannot register fine shattering (more than k_i + 2 atoms each firing on \u2265 10% of the rows are needed); shattering is 0% at every k, so this is not evidence against the paper's low-k regime"
  }
 ]

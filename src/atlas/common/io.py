@@ -84,9 +84,13 @@ def write_entry(
         # Smoke-test (--quick) outputs are flagged so atlas.report never puts them in result tables.
         "quick": os.environ.get("ATLAS_QUICK") == "1",
     }
-    site = {"meta": meta, "summary": summary, "replication": replication or [], **payload}
+    # The summary keeps the same 6 digits as results/<slug>/metrics.json: the page templates round it once for display,
+    # and a 4-digit copy rounded twice put five shown values one unit off in the last digit (third independent audit,
+    # 2026-12-05; tests/test_audit3.py). The visualization payload stays at ``ndigits`` to keep the files small.
+    site = to_jsonable({"meta": meta, "summary": None, "replication": replication or [], **payload}, ndigits)
+    site["summary"] = to_jsonable(summary, 6)
     SITE_DATA.mkdir(parents=True, exist_ok=True)
-    (SITE_DATA / f"{slug}.json").write_text(json.dumps(to_jsonable(site, ndigits), separators=(",", ":")), encoding="utf-8")
+    (SITE_DATA / f"{slug}.json").write_text(json.dumps(site, separators=(",", ":")), encoding="utf-8")
     out = RESULTS / slug
     out.mkdir(parents=True, exist_ok=True)
     (out / "metrics.json").write_text(

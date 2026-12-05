@@ -280,7 +280,7 @@ def compute(ctx) -> None:
         ),
         verdict_row(
             "The board is linearly decodable relative to the current player",
-            "linear mine/theirs probes ≥ 99% from layer 4 (99.0%), peak 99.6%; black/white ≈ 75% (Nanda et al. Table 1)",
+            "linear mine/theirs probes ≥ 99% from x4, the residual stream after 4 layers (99.0%), peak 99.6%; black/white ≈ 75% (Nanda et al. Table 1)",
             f"mine/theirs {acc['mine/theirs'][best] * 100:.1f}% [{acc_ci[1] * 100:.1f}, {acc_ci[2] * 100:.1f}] (best: {'embeddings' if best == 0 else f'output of block {best - 1}'}; "
             "labels relative to the player who just moved; occupied squares only "
             f"{occ_acc[best] * 100:.1f}% [{occ_ci[1] * 100:.1f}, {occ_ci[2] * 100:.1f}]; 95% CIs over test games); black/white {max(acc['black/white']) * 100:.1f}%; "
@@ -295,7 +295,7 @@ def compute(ctx) -> None:
             f"output of block {L} (best of blocks 3–5 by test-set probe accuracy), one position: error (false positives + false negatives, "
             f"as in the papers) {err_mean['intervention']:.2f} vs {err_mean['no intervention']:.2f} without intervention and "
             f"{err_mean['random direction']:.2f} for a random direction of the same size (n = {len(errs['intervention'])})",
-            "intervention error < 50% of the no-intervention error and below the random-direction error",
+            "intervention error < 50% of the no-intervention error and below the random-direction error (below the no-intervention error only = partial)",
             err_mean["intervention"] < 0.5 * err_mean["no intervention"] and err_mean["intervention"] < err_mean["random direction"],
             partial=err_mean["intervention"] < err_mean["no intervention"],
         ),

@@ -1,7 +1,7 @@
 [
  {
   "claim": "Number embeddings are periodic with periods 2, 5, 10",
-  "published": "Fourier peaks at T = 2, 5, 10 in GPT-J (Kantamneni & Tegmark Fig. 2); 2, 2.5, 5, 10 (Zhou et al. 2024)",
+  "published": "token embeddings: periods 2, 2.5, 5, 10 (Zhou et al. 2024, \u00a74.1); Kantamneni & Tegmark's Fig. 2 (T = 2, 5, 10) is GPT-J's layer-0 output, not its embeddings (audit row)",
   "ours": "pythia-2.8b: strongest embedding periods 100, 50, 33.3, 2",
   "criterion": "at least two of {2, 5, 10} among the top-4 periods (\u00b15%)",
   "verdict": "fail",
@@ -11,14 +11,15 @@
   "claim": "Numbers lie on a generalized helix (T = 2, 5, 10, 100)",
   "published": "helix fits the residual stream of GPT-J / Pythia-6.9B / Llama-3.1-8B",
   "ours": "pythia-2.8b: 5-fold CV R\u00b2 over a, max over layers for each basis: helix 0.4998 (layer 11) vs -0.107 for a shuffled helix, 0.259 linear-only, 0.379 circles only",
-  "criterion": "held-out helix R\u00b2 \u2265 0.5 and \u2265 0.2 above the shuffled control (control fix 2026-11-28: CV, controls max-selected too)",
-  "verdict": "partial"
+  "criterion": "held-out helix R\u00b2 \u2265 0.5 and \u2265 0.2 above the shuffled control (\u2265 0.1 above = partial; control fix 2026-11-28: CV, controls max-selected too)",
+  "verdict": "partial",
+  "note": "the shuffled-helix control overfits (cross-validated R\u00b2 \u22120.107), so the partial bar '\u2265 0.1 above the control' is met by almost any fit with R\u00b2 above 0; the helix's own R\u00b2 (0.4998) is just under the 0.5 bar"
  },
  {
   "claim": "Patching along the helix recovers most of the full-layer effect",
   "published": "GPT-J, a+b: helix 7.21 vs full 8.34 logit diff (86%); 9-D PCA baseline 6.13 (Table 1, whose caption notes the helix trails PCA on three other tasks)",
   "ours": "pythia-2.8b layer 1: median recovery helix 76%, full layer 100%, PCA-9 80%, linear-only 4% (n = 80 correct prompts; accuracy 85%)",
-  "criterion": "helix \u2265 50% of the full-layer recovery and \u2265 linear-only; full-layer recovery \u2265 50% (m7 guard, 2026-11-28) (needs \u2265 20 correctly solved prompts, else n/a)",
+  "criterion": "helix \u2265 50% of the full-layer recovery and \u2265 linear-only; full-layer recovery \u2265 50% (m7 guard, 2026-11-28); helix > linear-only = partial (needs \u2265 20 correctly solved prompts, else n/a)",
   "verdict": "pass",
   "retest": "partial"
  },

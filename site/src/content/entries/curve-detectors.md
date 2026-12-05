@@ -62,7 +62,9 @@ Each stimulus is a black arc on white whose midpoint sits at the image center an
 $\theta$ (radii 15–110 px), plus straight lines. We read each neuron's activation at the center of the 28×28 mixed3b map
 (max over the central 3×3) and summarize its orientation tuning at its best radius with the selectivity
 $S = |\sum_\theta r_\theta e^{i\theta}| / \sum_\theta r_\theta$ on rectified responses (1 = fires for a single angle,
-0 = equally for all).
+0 = equally for all). This is 1 − circular variance, the standard orientation-selectivity index of V1 studies
+([Ringach, Shapley & Hawken 2002](https://doi.org/10.1523/JNEUROSCI.22-13-05639.2002)), which use 2θ for axial
+orientation; we use θ because a curve's bulge direction is 360°-periodic.
 
 **What we measured:**
 
@@ -77,8 +79,10 @@ $S = |\sum_\theta r_\theta e^{i\theta}| / \sum_\theta r_\theta$ on rectified res
 ## Limitations
 
 - Synthetic stimuli test only one aspect; the original article also uses dataset examples, attribution and a human
-  comparison, and the follow-up "Curve Circuits" explains how the detectors are built from earlier layers.
+  comparison, and the follow-up "[Curve Circuits](https://distill.pub/2020/circuits/curve-circuits/)" (Cammarata et al. 2021)
+  explains how the detectors are built from earlier layers.
 - Feature visualizations depend on optimization settings (Lucent defaults, 512 steps).
 - Reading only the central position ignores the (translation-equivariant) responses elsewhere in the map.
-- Lucent 0.1.8's local response normalisation parameters differ from Lucid's original model (Lucent PR #51, unmerged).
+- Lucent 0.1.8's local response normalisation parameters differ from Lucid's original model
+  ([Lucent PR #51](https://github.com/greentfrapp/lucent/pull/51), closed without merging).
   With the PR's parameters every verdict is unchanged (second audit), but activation magnitudes differ.

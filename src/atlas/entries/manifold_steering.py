@@ -210,7 +210,7 @@ def compute(ctx) -> None:
             "weekdays, Llama-3.1-8B: E_BC 0.34 (manifold) vs 0.93 (linear)",
             f"Qwen3-1.7B layer {best['layer']}: E_BC {best['E_manifold']:.3f} {c('E_man_ci')} (manifold) vs {best['E_linear']:.3f} {c('E_lin_ci')} (linear) "
             f"over {best['n_paths']} paths from {best['n_sources']} source prompts (95% CIs over source prompts)",
-            "manifold E_BC < 0.7 × linear E_BC",
+            "manifold E_BC < 0.7 × linear E_BC (< linear = partial)",
             best["E_manifold"] < 0.7 * best["E_linear"],
             partial=best["E_manifold"] < best["E_linear"],
         ),
@@ -219,7 +219,7 @@ def compute(ctx) -> None:
             "manifold steering moves Mon → Tue → Wed; linear steering cuts across",
             f"fraction of path points predicting an intermediate day: {best['via_manifold'] * 100:.0f}% {c('via_man_ci', True)} (manifold) vs "
             f"{best['via_linear'] * 100:.0f}% {c('via_lin_ci', True)} (linear); piecewise-linear through the same centroids {best['via_polyline'] * 100:.0f}%",
-            "manifold ≥ linear + 15 points",
+            "manifold ≥ linear + 15 points (> linear = partial)",
             best["via_manifold"] >= best["via_linear"] + 0.15,
             partial=best["via_manifold"] > best["via_linear"],
         ),
@@ -236,7 +236,7 @@ def compute(ctx) -> None:
             "weekdays, Llama-3.1-8B: E_BC 0.34 (manifold) vs 0.93 (linear); behaviour space includes an 'other' class (Wurgaft et al. §2.1, App. A)",
             f"Qwen3-1.7B layer {best['layer']}: E_BC {best['E_manifold_other']:.3f} {c('E_man8_ci')} (manifold) vs {best['E_linear_other']:.3f} {c('E_lin8_ci')} (linear), "
             f"full-softmax day probabilities plus 'other' mass, same paths",
-            "manifold E_BC < 0.7 × linear E_BC (pre-stated 2026-11-29, audit re-analysis)",
+            "manifold E_BC < 0.7 × linear E_BC (< linear = partial; pre-stated 2026-11-29, audit re-analysis)",
             best["E_manifold_other"] < 0.7 * best["E_linear_other"],
             partial=best["E_manifold_other"] < best["E_linear_other"],
         ),

@@ -258,14 +258,14 @@ def compute(ctx) -> None:
     repl = [
         verdict_row(
             "A 2-layer attention-only model forms induction heads in layer 1",
-            "Induction heads need ≥2 layers (Elhage et al. 2021); score defined by Olsson et al. 2022",
+            "Induction heads need ≥2 layers (Elhage et al. 2021); prefix-matching score of Olsson et al. 2022 (their definition also requires copying, not tested here)",
             f"max layer-1 induction score {ind_max:.2f} vs {rand_max:.3f} at random init",
             "trained max score > 0.3 and > 10× the random-init score",
             ind_max > 0.3 and ind_max > 10 * rand_max,
         ),
         verdict_row(
             "Induction heads causally implement in-context copying",
-            "Ablating induction heads removes in-context learning in small attn-only models (Olsson et al., Argument 3)",
+            "Ablating induction heads greatly reduces in-context learning in small attn-only models (Olsson et al., Argument 3)",
             f"repeat loss {ci_str(*ab['clean'])} → {ci_str(*ab['ablate induction heads'])} nats when ablated "
             f"(non-induction L1 head sets, mean over {len(a2['ctrl_sets'])} sets: {ci_str(*ab['ablate random L1 heads (control)'])}; worst set {ab['ablate worst non-induction L1 head set (control max)'][0]:.2f})",
             "ablation raises repeat loss by > 1 nat and > 3× the random-head control's increase",

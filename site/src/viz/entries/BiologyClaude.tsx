@@ -10,6 +10,7 @@ interface Case {
   title: string
   anchor: string
   prompt: string
+  exact?: boolean // true only when `prompt` is the paper's exact prompt text; otherwise a paraphrase or description
   nodes: { id: string; label: string; kind: Kind; x: number; y: number }[]
   edges: [string, string, number][] // +1 excitatory, -1 inhibitory
   interventions: { label: string; result: string }[]
@@ -21,6 +22,7 @@ const CASES: Record<string, Case> = {
     title: 'Two-hop reasoning',
     anchor: '#dives-tracing',
     prompt: 'Fact: the capital of the state containing Dallas is',
+    exact: true,
     nodes: [
       { id: 'dallas', label: 'Dallas', kind: 'token', x: 0.15, y: 0.88 },
       { id: 'capital', label: 'capital', kind: 'token', x: 0.55, y: 0.88 },
@@ -51,6 +53,7 @@ const CASES: Record<string, Case> = {
     title: 'Planning a rhyme',
     anchor: '#dives-poems',
     prompt: 'A rhyming couplet: He saw a carrot and had to grab it, ⏎',
+    exact: true,
     nodes: [
       { id: 'grab', label: '"grab it" (rhyme -it)', kind: 'token', x: 0.15, y: 0.88 },
       { id: 'nl', label: 'newline', kind: 'token', x: 0.55, y: 0.88 },
@@ -77,6 +80,7 @@ const CASES: Record<string, Case> = {
     title: 'Mental arithmetic (36 + 59)',
     anchor: '#dives-addition',
     prompt: 'calc: 36+59=',
+    exact: true,
     nodes: [
       { id: 'a', label: '36', kind: 'token', x: 0.2, y: 0.88 },
       { id: 'b', label: '59', kind: 'token', x: 0.6, y: 0.88 },
@@ -103,6 +107,7 @@ const CASES: Record<string, Case> = {
     title: 'Multilingual concepts',
     anchor: '#dives-multilingual',
     prompt: 'The opposite of "small" is "  /  Le contraire de "petit" est "  /  "小"的反义词是"',
+    exact: true,
     nodes: [
       { id: 'en', label: 'English input', kind: 'token', x: 0.12, y: 0.88 },
       { id: 'fr', label: 'French input', kind: 'token', x: 0.45, y: 0.88 },
@@ -133,7 +138,7 @@ const CASES: Record<string, Case> = {
   hallucination: {
     title: 'Known entities and hallucinations',
     anchor: '#dives-hallucinations',
-    prompt: 'Which sport does Michael Jordan / Michael Batkin play?',
+    prompt: 'Which sport does Michael Jordan / Michael Batkin play? Answer in one word.',
     nodes: [
       { id: 'name', label: 'person name', kind: 'token', x: 0.25, y: 0.88 },
       { id: 'known', label: 'known entity', kind: 'feature', x: 0.2, y: 0.55 },
@@ -247,7 +252,14 @@ export default function BiologyClaude(_: VizProps) {
         ))}
       </div>
       <p className="viz-note">
-        Prompt: <i>{c.prompt}</i> ·{' '}
+        {c.exact ? (
+          <>
+            Prompt (exact text from the paper): <i>{c.prompt}</i>
+          </>
+        ) : (
+          <>Prompt (paraphrased, not the exact text): {c.prompt}</>
+        )}{' '}
+        ·{' '}
         <a href={`https://transformer-circuits.pub/2025/attribution-graphs/biology.html${c.anchor}`} target="_blank" rel="noopener">
           section in the paper ↗
         </a>

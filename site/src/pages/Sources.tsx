@@ -15,7 +15,7 @@ export default function Sources() {
     <>
       <h1>Sources</h1>
       <p className="prose">
-        {list.length} works cited across {entries.length} entries. Quotes are kept under 15 words; everything else is
+        {list.length} works cited across {entries.length} entries. Quotes are kept to 15 words or fewer; everything else is
         paraphrased with links to the exact section where possible.
       </p>
       <ol className="cite-list panel">

@@ -17,8 +17,8 @@ Do solid colours occupy a 3-D, HSL-like subspace of the FLUX.1 VAE latent (Pach 
 <!-- table:replication -->
 | Claim | Published | Ours | Criterion | Verdict |
 |---|---|---|---|---|
-| Solid colors occupy a 3-D subspace of the FLUX VAE latent | first three PCs explain essentially 100% of variance (Pach et al. 2026, §3.2) | top-3 PCs explain 96.14% over 400 colors (random-noise images: 60.1%) | ≥ 95% | ✅ pass |
-| The subspace is HSL-like: lightness axis, hue angle, saturation radius | PC1 = lightness; PC2–PC3 angle = hue; radius = saturation (bicone, Fig. 2) | corr(PC1, lightness) 0.98; circular corr(angle, hue) 0.99; corr(radius, chroma) 0.93 | all three ≥ 0.8 | ✅ pass · confirmatory re-test: ✅ pass |
+| Solid colors occupy a 3-D subspace of the FLUX VAE latent | first three PCs "account for 100% of the variance" (Pach et al. 2026, §3.2) | top-3 PCs explain 96.14% over 400 colors (random-noise images: 60.1%) | ≥ 95% | ✅ pass |
+| The subspace is HSL-like: lightness axis, hue angle, saturation radius | PC1 = lightness; PC2–PC3 angle = hue; radius = saturation (bicone, Fig. 2) | corr(PC1, lightness) 0.98; circular corr(angle, hue) 0.99; corr(radius, chroma) 0.93 | all three ≥ 0.8 (lightness and hue only = partial) | ✅ pass · confirmatory re-test: ✅ pass |
 | Confirmatory control: the HSL bicone is learned (random-init VAE) | the bicone reflects the trained VAE's colour representation | min(r_light, r_hue, r_sat): trained 0.93 vs random-init VAE 0.08 (0.51 / 0.75 / 0.08); PCA of the RGB values themselves 0.40 (reported; over 8 colour samples 0.40–0.99, because the hue coefficient is unstable when hue is near-uniform; with the rotation-invariant hue measure the RGB hue agreement is 1.00) | trained ≥ random-init + 0.2 (pre-stated 2026-11-28) | ✅ pass |
 | Audit: the hue angle matches hue under a rotation-invariant measure | PC2–PC3 angle = hue (bicone, Fig. 2) | max over reflection of \|mean exp(i(angle − hue))\|: trained 0.99, random-init VAE 0.49, PCA of the RGB values themselves 1.00 (hue is by construction the angle around RGB's grey axis) | trained ≥ 0.8 and ≥ random-init + 0.2 (pre-stated 2026-11-29, audit re-analysis) | ✅ pass (post-hoc: audit re-analysis (2026-11-29): paper-faithful variant written after the original results were seen) |
 <!-- /table:replication -->
@@ -35,13 +35,13 @@ correlation (`rand_min_r` vs `min_r`), so the trained VAE has the structure and 
 linear-RGB baseline (PCA of the colour values themselves) aligns lightness and chroma almost perfectly (`rgb_r_light`,
 `rgb_r_sat`). Its low circular hue correlation (`rgb_r_hue`), and with it the low reported `rgb_min_r` (0.40), was an
 artefact of the Jammalamadaka coefficient, which is unstable when hue is spread evenly around the circle: the
-independent audit (2026-11-29) re-ran the RGB baseline with other seeds (0.98–0.997) and with a rotation- and
+independent audit (2026-11-29) re-ran the RGB baseline on other colour samples (range below) and with a rotation- and
 reflection-invariant measure (`rgb_r_hue_inv`, about 1.00), and PC1 of RGB is the grey axis. Over 8 colour samples
 drawn like the main one, the RGB baseline's min_r ranges from `rgb_min_r_8samples_lo` to `rgb_min_r_8samples_hi`, and
 it is about 0.99 in 7 of the 8. PCA of raw RGB therefore already has the HSL bicone: the
 bicone is the geometry of RGB itself. "The subspace is HSL-like" is consistent with the trained VAE mapping solid
 colours close to affinely from RGB, but that is inferred, not measured: the VAE's top 3 PCs hold 96.14% of the variance
-(`var3`; the paper reports essentially 100%), whereas PCA of RGB holds exactly 100%, so at least 3.9% of the latent
+(`var3`; the paper states 100% for its first three PCs, Pach et al. 2026, §3.2), whereas PCA of RGB holds exactly 100%, so at least 3.9% of the latent
 variance lies outside any affine image of RGB. (An earlier version of this report said the RGB hue
 angle breaks down at 400 colours and the VAE does more than copy RGB; both statements were wrong.)
 

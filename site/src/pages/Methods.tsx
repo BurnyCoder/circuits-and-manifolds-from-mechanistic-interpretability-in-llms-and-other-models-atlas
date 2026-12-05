@@ -1,5 +1,5 @@
 // Methods glossary: the techniques used across the atlas, in plain words + one-line technical definitions + sources.
-const METHODS: { name: string; plain: string; tech: string; src: [string, string] }[] = [
+const METHODS: { name: string; plain: string; tech: string; src: [string, string]; also?: [string, string] }[] = [
   {
     name: 'Attention pattern',
     plain: 'Which earlier tokens a head is "looking at" when processing the current token.',
@@ -9,8 +9,8 @@ const METHODS: { name: string; plain: string; tech: string; src: [string, string
   {
     name: 'Ablation (zero / mean)',
     plain: 'Switch a component off and see what breaks.',
-    tech: 'Replace a component’s output with 0 or with its mean over a reference distribution, then measure the metric.',
-    src: ['Wang et al. 2022, §4', 'https://arxiv.org/abs/2211.00593'],
+    tech: 'Replace a component’s output with 0 (zero ablation) or with its mean over a reference distribution (mean ablation, the variant Wang et al. use), then measure the metric.',
+    src: ['Wang et al. 2022, §2.1', 'https://arxiv.org/abs/2211.00593'],
   },
   {
     name: 'Activation patching',
@@ -28,7 +28,8 @@ const METHODS: { name: string; plain: string; tech: string; src: [string, string
     name: 'Direct logit attribution',
     plain: 'How much a component directly pushes a particular answer up or down.',
     tech: 'Project the component’s residual-stream output (÷ final LayerNorm scale) onto W_U[answer] − W_U[alternative].',
-    src: ['Elhage et al. 2021', 'https://transformer-circuits.pub/2021/framework/index.html'],
+    src: ['Elhage et al. 2021 (residual-stream decomposition)', 'https://transformer-circuits.pub/2021/framework/index.html'],
+    also: ['Nanda 2022, glossary (the term)', 'https://www.neelnanda.io/mechanistic-interpretability/glossary'],
   },
   {
     name: 'Linear probe',
@@ -45,7 +46,7 @@ const METHODS: { name: string; plain: string; tech: string; src: [string, string
   {
     name: 'Sparse autoencoder (SAE)',
     plain: 'Learns a large dictionary of directions so each activation is a sparse combination of interpretable "features".',
-    tech: 'x ≈ W_dec · f(W_enc x + b), f sparse (ReLU+L1, TopK, JumpReLU).',
+    tech: 'x̂ = W_dec · f(W_enc (x − b_dec) + b_enc) + b_dec, f sparse (ReLU+L1, TopK, JumpReLU).',
     src: ['Bricken et al. 2023', 'https://transformer-circuits.pub/2023/monosemantic-features'],
   },
   {
@@ -57,8 +58,9 @@ const METHODS: { name: string; plain: string; tech: string; src: [string, string
   {
     name: 'Steering vector',
     plain: 'Add a direction to the activations to push behavior (e.g. more positive, more refusing).',
-    tech: 'h ← h + α·v, v often a difference of means between contrastive prompts.',
-    src: ['Turner et al. 2023', 'https://arxiv.org/abs/2308.10248'],
+    tech: 'h ← h + α·v, with v the activation difference of one contrastive prompt pair (ActAdd) or a mean difference over many pairs (CAA).',
+    src: ['Turner et al. 2023 (ActAdd)', 'https://arxiv.org/abs/2308.10248'],
+    also: ['Panickssery et al. 2023 (CAA)', 'https://arxiv.org/abs/2312.06681'],
   },
   {
     name: 'Logit lens',
@@ -77,6 +79,7 @@ const METHODS: { name: string; plain: string; tech: string; src: [string, string
     plain: 'Related values (days, numbers, colors, positions) lie on a smooth curved shape in activation space, not on a straight line.',
     tech: 'Low-dimensional curve/surface fitted through class means (PCA, splines); tested by steering along vs across it.',
     src: ['Engels et al. 2024', 'https://arxiv.org/abs/2405.14860'],
+    also: ['Wurgaft et al. 2026 (steering along vs across)', 'https://arxiv.org/abs/2605.05115'],
   },
 ]
 
@@ -98,6 +101,14 @@ export default function Methods() {
               <a href={m.src[1]} target="_blank" rel="noopener">
                 {m.src[0]}
               </a>
+              {m.also && (
+                <>
+                  {'; '}
+                  <a href={m.also[1]} target="_blank" rel="noopener">
+                    {m.also[0]}
+                  </a>
+                </>
+              )}
             </p>
           </div>
         ))}

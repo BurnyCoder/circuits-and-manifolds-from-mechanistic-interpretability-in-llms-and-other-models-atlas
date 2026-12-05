@@ -14,10 +14,12 @@ How every 🟢 *recomputed* entry turns a published claim into a verdict.
 3. **Controls.** Causal claims get a matched random control where one is natural: random heads of the same count,
    random directions of the same norm, shuffled labels, or a random-initialised model. Probe claims get a random-init
    or shuffled-label baseline. Exceptions without a control: stories-in-space row 1 (probe), the induction
-   previous-token ablation and the IOI negative-name-mover DLA (independent audit, 2026-11-29). The second audit
+   previous-token ablation and the IOI negative-name-mover DLA (first independent audit, 2026-11-28/29). The second audit
    (2026-11-29) adds: copy-suppression row 3 (a causal claim; a control token appears only in its confirmatory row),
    emotions row 2 (arousal correlation, no null), linebreak row 3 (early-layer ratio), grokking rows 2–3 and number-helix
-   row 1 (spectral counts).
+   row 1 (spectral counts). The third audit (2026-12-05) adds: emotions row 3 (dose slopes; sugar appears only in its
+   confirmatory row), calendar row 2 (SAE reconstruction), linebreak row 2 (variance held by 6 PCs) and sae-features
+   row 2 (steering lift, post-hoc).
 4. **Uncertainty.** Where a row reports a CI, rates carry Wilson 95% intervals (`atlas.common.stats.wilson_ci` /
    `rate_str`), and means, R² values and differences carry 95% percentile-bootstrap CIs over the independent unit:
    prompts, steering paths (clustered by source prompt), documents, stories, games, rollouts, or seeds × instances
@@ -44,7 +46,7 @@ How every 🟢 *recomputed* entry turns a published claim into a verdict.
    - **Confirmatory rows** (claim text starts with "Confirmatory:"): a new pre-stated test of a claim whose earlier
      row was weak, post-hoc or noisy, written into `planned-runs.md` before it ran (review follow-ups, 2026-11-28:
      commit `3090314`, pushed before its runs; the J-lens test in `8d1376e`, committed before its run but pushed only
-     after it, per the remote's reflog; second independent audit). Where the earlier analysis had already seen the data, the confirmatory test uses
+     after it, per the local reflog of `origin`). Where the earlier analysis had already seen the data, the confirmatory test uses
      fresh data (new documents, stories, prompts or seeds) or a new control. These rows count in the tally; the
      earlier rows keep their own verdicts and flags.
 
@@ -71,7 +73,7 @@ How every 🟢 *recomputed* entry turns a published claim into a verdict.
   noise. The confirmatory linebreak and stories rows choose the layer on validation groups of fresh data instead.
 - Several claims per entry and many entries: we do not correct for multiple comparisons. Verdicts are descriptive
   replication checks, not hypothesis tests with a family-wise error guarantee.
-- Best-of-several selection without correction (independent audit, 2026-11-29): calendar causal row (7 layers),
+- Best-of-several selection without correction (first independent audit, 2026-11-28/29): calendar causal row (7 layers),
   J-lens swap rows (best of 6 swap layers; a rule in the code from its first commit, and the only layer that reaches the
   partial bar), manifold-steering rows 1–2 (best layer ratio), number-helix patching row (4
   layers), calculator-probes rows 1–2 (layer chosen by a statistic that favours the hypothesis), linebreak and stories
@@ -85,7 +87,15 @@ How every 🟢 *recomputed* entry turns a published claim into a verdict.
   - the calendar cyclic-order score: 1.0 for any monotone angular order, open arcs included, so it cannot tell a circle
     from an ordered arc (second audit; see the circularity audit row);
   - the Othello random-direction control: leaves the mean error unchanged, so it is nearly uninformative;
-  - copy-suppression row 3: L10H7's direct effect is negative on most control tokens too.
+  - copy-suppression row 3: L10H7's direct effect is negative on most control tokens too;
+  - copy-suppression confirmatory row: the control token is filtered by token id, so in 4 of the 9 failing prompts it
+    is the prompt's own word in another form (third audit; see the word-level audit row);
+  - sae-manifolds rows 2 and 4: the regime rule cannot register shattering by many atoms that each cover < 10% of rows
+    (third audit);
+  - number-helix row 2: the shuffled control overfits (CV R² −0.107), so its partial bar holds for almost any fit;
+  - calendar causal row: the random-plane control never produces the target, so the partial bar reduces to
+    "> 20% at some layer";
+  - grokking-runs H2: a ratio over excluded losses below 1.5e-4 in 7 of 11 seeds (ill-conditioned).
 
   The refusal distinct-3 check was at ceiling (1.00 vs 1.00). It can fail on repetition loops, but it cannot detect
   non-repetitive incoherence. These cases carry notes in the verdict tables. A fail there is not evidence against the

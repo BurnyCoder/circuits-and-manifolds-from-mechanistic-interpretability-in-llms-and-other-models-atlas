@@ -5,7 +5,8 @@ replace MLPs by transcoder features, freeze attention, and draw the graph of dir
 embeddings, error nodes and output logits on one prompt. Case studies (Claude 3.5 Haiku): Lindsey et al. 2025, "On the
 Biology of a Large Language Model" (https://transformer-circuits.pub/2025/attribution-graphs/biology.html).
 Open replication: circuit-tracer (Hanna & Piotrowski with Anthropic, MIT) + Neuronpedia, which host *featured* Gemma-2-2B
-graphs (GemmaScope transcoders) for the same prompts, with human-labelled supernodes. We fetch those public graphs
+graphs (per-layer GemmaScope transcoders, not cross-layer transcoders) for some of the same prompts; 4 of the 9 graphs used
+here (Dallas and the three antonym graphs) have human-labelled supernodes. We fetch those public graphs
 read-only (GET /api/graph/{model}/{slug} -> graph JSON; no graphs are generated or uploaded by us), aggregate them to
 their labelled supernodes, and run simple structural checks:
 - two-hop factual recall: is there a positive path Dallas → "Texas" supernode → "Austin" (and a direct shortcut)?
@@ -324,7 +325,7 @@ def compute(ctx) -> None:
             "Two-hop factual recall goes through an intermediate concept",
             "Dallas → Texas → Austin path plus a direct shortcut (Claude 3.5 Haiku)",
             f"positive embedding → intermediate → answer path in {n_paths}/{len(two_hop)} public Gemma-2-2B graphs (Dallas, Oakland, Shanghai)",
-            "path present in all checked graphs",
+            "path present in all checked graphs (in ≥ 1 = partial)",
             n_paths == len(two_hop) and len(two_hop) > 0,
             partial=n_paths > 0,
         ),

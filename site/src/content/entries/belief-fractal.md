@@ -44,7 +44,7 @@ an observer updates beliefs as $\eta \leftarrow \eta T^{(t)} / (\eta T^{(t)} \ma
 distribution depends on the history only through $\eta$, an optimal predictor must carry $\eta$; the paper shows an affine
 map from the final residual stream recovers it (their Fig. 5C, arXiv v3; regression MSE ≈ 4e-4 before the final
 LayerNorm, Fig. S1) and that for other processes the belief geometry can be spread across layers. The paper's controls are
-training checkpoints and shuffled beliefs (Fig. 6); it has no random-init network.
+training checkpoints and shuffled beliefs (Fig. 6); it has no explicit random-init control.
 
 **What we measured** ({{steps}} training steps):
 

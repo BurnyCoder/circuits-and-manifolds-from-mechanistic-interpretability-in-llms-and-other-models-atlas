@@ -76,9 +76,9 @@ saying 49) and editing those concepts changes the answer. We use a lens fitted f
 
 $J_\ell = \mathbb{E}\big[\partial h_{\text{final}, t'} / \partial h_{\ell, t}\big]$, averaged over prompts and positions; the
 lens reads $\text{softmax}(W_U\, \text{norm}(J_\ell h_\ell))$ (the logit lens is $J_\ell = I$). In Claude Sonnet 4.5 the readable
-band spans roughly 38–92% of depth with ~25 concepts at a time; swapping the J-lens coordinates of two concepts (France →
-China) changes capital, language and continent answers together (76/192 top-1 across 16 functions; 101/192 at double
-strength). A separate "think of a {category}" swap succeeds in the top 5 for 59% of trials with the J-space component of
+band spans roughly 38–92% of depth with concepts "on the order of tens" at a time (decompositions use k = 25); swapping
+the J-lens coordinates of two concepts (e.g. France → China) changes capital, language and continent answers together
+(76/192 top-1 over 12 swap pairs × 16 functions in 4 argument categories; 101/192 at double strength). A separate "think of a {category}" swap succeeds in the top 5 for 59% of trials with the J-space component of
 the concept vector vs 5% with the rest.
 
 **What we measured** (Qwen3-1.7B, pre-fitted lens over {{n_layers_lens}} layers):
@@ -101,7 +101,9 @@ the concept vector vs 5% with the rest.
   audit re-analysis) makes the other country's answer the top prediction for {{pinv_top1|pct}} of prompts at α = 1
   ({{pinv2_top1|pct}} at α = 2; random vector {{pinv_random_top1|pct}}). This is not comparable with the paper's
   76/192 (40%) top-1, which measures generalisation across functions (16 function templates × 12 swap pairs) in
-  Claude; ours is 8 single-template country prompts at the best of 6 layers.
+  Claude; ours is 8 single-template country prompts at the best of 6 layers. Ours also edits one position (the last
+  country token) at one layer, while the paper clamps the swapped vector at every token position across a band of
+  intermediate layers (third independent audit, 2026-12-05).
 - Layer indexing (fixed by the independent audit, 2026-11-29): the lens matrix for layer ℓ is fitted on the output of
   block ℓ; an earlier version applied it one block early. The fix improved the swaps (projection swap 1/8 → 2/8 top-5,
   NNLS swap 1/8 → 2/8) but shrank the J-lens's rank advantage: the intermediates' median best rank went from 4 vs 9

@@ -19,6 +19,7 @@ related: [sae-features, curve-detectors, goodfire-neurons-claims]
 quote:
   text: We find that neurons are sparse, concisely describable, and predictable units of computation.
   source: tigges2026
+  where: Opening section of the post, before its first subheading
 citations:
   - id: tigges2026
     title: Neurons as an Interpretable Basis
@@ -70,12 +71,12 @@ neurons, which makes describing what they do feasible. We repeat this on an open
 
 A SwiGLU MLP computes $a = \text{SiLU}(w_g^\top x)\,(w_u^\top x)$ for every neuron and writes $\sum_n a_n W_{\text{down}}[:, n]$.
 Goodfire rank the router-weighted $|a|$ per token across the routed neurons of each layer of Qwen3.6-35B-A3B and keep the top 320 of 4,096
-(92.2% of routed cells zeroed; their text says "we leave the shared expert neurons unchanged", and with 512 neurons
-per expert, a figure we derive from 20,480 shared neurons ÷ 40 layers, 832 of 4,608 active neurons per token are kept,
+(92.2% of routed cells zeroed; the post leaves the shared expert's neurons unchanged and states that each expert has
+512 neurons, so 832 of 4,608 active neurons per token are kept,
 81.9% zeroed overall): web-text loss 1.886 → 1.940 (KL 0.140), while keeping a random 64 of 512 per expert
 gives 4.214. They
 also split activations by the signs of gate and up (Q1 g>0,u>0; Q2 g>0,u<0; Q3 g<0,u<0; Q4 g<0,u>0): 71–72% of activations
-are gate-closed (Q3/Q4), yet the top-100 most important cells (by RelP) are mostly gate-open (Q1/Q2); the
+are gate-closed (Q3/Q4), yet the top-100 most important cells (by RelP, [Rezaei Jafari et al. 2025](https://arxiv.org/abs/2508.21258)) are mostly gate-open (Q1/Q2); the
 gate-open share falls for larger cell sets (≈ 52–57% for the top 8,000).
 
 **What we measured** (Qwen3-1.7B, 28 layers × 6,144 neurons, {{n_tokens}} WikiText-103 tokens):
@@ -103,5 +104,6 @@ gate-open share falls for larger cell sets (≈ 52–57% for the top 8,000).
   routed neurons is 0.24% of a layer's routed neurons) and a dense shared expert stays intact, so 92.2% "zeroed" in the
   MoE is about 82% of the active neurons; our pre-stated rows compare at 92.2% of all neurons, which is harsher.
 - We do not reproduce the description, detection, simulation or input-synthesis evaluations (they use large LLM pipelines).
-- Critiques worth reading: Neel Nanda's comment on the "already clean" essay (superposition is still real; weak
-  activations are not fully addressed) and the question whether +2.9% loss counts as "functionally sparse".
+- Critiques worth reading: Neel Nanda's
+  [comment](https://www.lesswrong.com/posts/x4kvabkF2Jk8GLZp8/linkpost-neural-networks-are-already-clean/comment/7wcSqBNzQF2o9SHyY)
+  on the "already clean" essay (superposition is still real; weak activations are not fully addressed) and the question whether +2.9% loss counts as "functionally sparse".

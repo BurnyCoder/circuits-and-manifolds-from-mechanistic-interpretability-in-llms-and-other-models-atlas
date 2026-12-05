@@ -17,6 +17,7 @@ related: [emotions, manifold-steering, belief-fractal]
 quote:
   text: As an LLM reads sentence by sentence, its internal activations move through conceptual space
   source: stories-blog
+  where: Opening paragraph of the blog post
 citations:
   - id: bigelow2026
     title: "Stories in Space: In-Context Learning Trajectories in Conceptual Belief Space"
@@ -31,7 +32,7 @@ citations:
     url: https://www.goodfire.com/research/stories-in-space
   - id: simplestories
     title: SimpleStories dataset
-    authors: SimpleStories authors
+    authors: Finke, Sreedhara, Dooms, Allen et al. (paper arXiv 2504.09184, https://arxiv.org/abs/2504.09184)
     year: 2025
     url: https://huggingface.co/datasets/SimpleStories/SimpleStories
   - id: warriner2013
@@ -56,15 +57,15 @@ layout matches how humans place emotions by pleasantness and intensity.
 
 ## How it works (technical)
 
-For each story prefix the behavioural readout is the expected 0–9 rating (single-digit answers) from the model's digit probabilities, one query
-per emotion. Ridge probes map the prefix's final-token activation to the six ratings; in Llama-3.1-8B-Instruct (layer 9)
+For each story prefix the behavioural readout is the expected rating from the model's digit probabilities, one query
+per emotion (the paper asks for an integer 0–10; we use 0–9 because Qwen splits "10" into two tokens). Ridge probes map the prefix's final-token activation to the six ratings; in Llama-3.1-8B-Instruct (layer 9)
 the probes reach RMSE 0.09; the distances between the six emotion-concept centroids of the behaviour and activation
-manifolds (UMAP and PCA, built from the 1,000 sentences that most activate each concept) correlate at Pearson r = .92
-(6 concepts, hence 15 distances), and the emotions' layout matches human valence–arousal ratings (r = .93). The paper samples 2,500 stories, 500
+manifolds (low-dimensional UMAP/PCA embeddings built from the 1,000 sentences that most activate each concept) correlate at Pearson r = .92
+(6 concepts, hence 15 distances), and the behaviour manifold's layout matches human valence–arousal ratings (r = .93, against Russell & Mehrabian 1977). The paper samples 2,500 stories, 500
 per style (adventure, classic, lighthearted, melancholy, tragic).
 
 **What we measured** ({{n_stories}} SimpleStories, {{n_prefixes}} prefixes): held-out-story probe $R^2$ =
-{{best_r2}} at layer {{best_layer}}. Representational similarity across {{n_rsa_prefixes}} prefixes: pairwise distances
+{{best_r2}} at layer {{best_layer}}. Representational similarity analysis ([Kriegeskorte et al. 2008](https://doi.org/10.3389/neuro.06.004.2008)) across {{n_rsa_prefixes}} prefixes: pairwise distances
 between rating vectors and between activations correlate at Spearman r = {{r_geom}}. Shuffling whole stories' ratings
 gives at most {{r_geom_null95}} (95th percentile).
 
@@ -79,7 +80,7 @@ story-shuffle 95th percentile of {{f_rsa_null95}} (above chance, far below the 0
 - Smaller instruct model; trajectories use human norms of the six emotion words to place ratings in 2-D, a simplification
   of the paper's UMAP/PCA spaces; steering experiments are not reproduced.
 - Our geometry test is a prefix-level Spearman RSA over hundreds of prefixes; the paper's r = .92 is a Pearson
-  correlation of centroid distances (6 concepts, hence 15 distances) between UMAP and PCA manifolds. Ours is a
+  correlation of centroid distances (6 concepts, hence 15 distances) between the behaviour and activation manifolds. Ours is a
   different and much stronger requirement, so its fail does not contradict the paper's value; the paper's centroid
   analysis was not run.
 - We draw 160 random test-split stories, of which only a minority are melancholic or tragic (the paper stratifies 40%

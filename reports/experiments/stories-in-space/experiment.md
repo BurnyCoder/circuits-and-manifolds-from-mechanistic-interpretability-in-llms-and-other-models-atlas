@@ -17,8 +17,8 @@ Qwen2.5-1.5B-Instruct reads 160 SimpleStories sentence by sentence (all prefixes
 <!-- table:replication -->
 | Claim | Published | Ours | Criterion | Verdict |
 |---|---|---|---|---|
-| The model's running emotional reading is linearly decodable | ridge probes predict per-sentence emotion ratings (RMSE 0.09) from layer-9 activations (Llama-3.1-8B-Instruct) | held-out-story R² 0.54 at layer 23 (1681 prefixes from 160 stories) | R² ≥ 0.5 | ✅ pass · confirmatory re-test: 🟡 partial · ⚠ layer chosen as the best on the test stories (optimistic); see the confirmatory row |
-| Behaviour and activation geometry agree | distance-matrix correlation r = .92 (emotions) | RSA Spearman r = 0.11 over 600 prefixes (story-shuffle null 95th percentile 0.06) | r ≥ 0.6 (amendment 2026-11-27: computed over prefixes, not 3–6 emotion centroids) | ❌ fail (post-hoc: RSA replaced the centroid analysis after the smoke test) · confirmatory re-test: ❌ fail |
+| The model's running emotional reading is linearly decodable | ridge probes predict per-sentence emotion ratings (RMSE 0.09) from layer-9 activations (Llama-3.1-8B-Instruct) | held-out-story R² 0.54 at layer 23 (1681 prefixes from 160 stories) | R² ≥ 0.5 (≥ 0.3 = partial) | ✅ pass · confirmatory re-test: 🟡 partial · ⚠ layer chosen as the best on the test stories (optimistic); see the confirmatory row |
+| Behaviour and activation geometry agree | distance-matrix correlation r = .92 (emotions) | RSA Spearman r = 0.11 over 600 prefixes (story-shuffle null 95th percentile 0.06) | r ≥ 0.6 (≥ 0.3 = partial; amendment 2026-11-27: computed over prefixes, not 3–6 emotion centroids) | ❌ fail (post-hoc: RSA replaced the centroid analysis after the smoke test) · confirmatory re-test: ❌ fail |
 | Confirmatory: the running emotional reading is linearly decodable (fresh stories) | ridge probes predict per-sentence emotion ratings (RMSE 0.09) from layer-9 activations (Llama-3.1-8B-Instruct) | 200 fresh stories (40 test): R² 0.53 [0.46, 0.57] at validation-chosen layer 17; bag-of-words baseline on the prefix text 0.32 | CI rule at 0.5 (pre-stated 2026-11-28) | 🟡 partial |
 | Confirmatory: behaviour and activation geometry agree (fresh stories) | distance-matrix correlation r = .92 (emotions) | RSA Spearman r = 0.13 at layer 17 over 600 prefixes (story-shuffle null 95th percentile 0.07) | r ≥ 0.6 and above the null's 95th percentile; partial if r ≥ 0.3 and above it (pre-stated 2026-11-28) | ❌ fail |
 <!-- /table:replication -->
@@ -30,7 +30,9 @@ a few hundredths, only a third of layers reach it, and the layer is the argmax o
 baseline; the confirmatory run adds a bag-of-words ridge, below.) Behaviour and activation geometry agree only weakly: the RSA correlation
 (post-hoc, it replaced the centroid analysis after the smoke test) is above the story-shuffle null. It is not
 comparable with the paper's r = .92, which correlates the distances between six concept centroids (6 concepts, hence
-15 distances; Pearson, UMAP and PCA manifolds of the 1,000 most activating sentences per concept); our prefix-level RSA is a much stronger requirement. Details: [methods review](../../reviews/methods-review.md), M9.
+15 distances; Pearson, between the behaviour manifold and the activation manifold, each a low-dimensional UMAP/PCA
+embedding built from the 1,000 most activating sentences per concept); our prefix-level RSA
+([Kriegeskorte et al. 2008](https://doi.org/10.3389/neuro.06.004.2008)) is a much stronger requirement. Details: [methods review](../../reviews/methods-review.md), M9.
 
 **Confirmatory re-tests (pre-stated 2026-11-28).** 200 fresh SimpleStories (the next qualifying stories after the main
 run's 160), the layer chosen on validation stories, and a bootstrap over the 40 test stories.

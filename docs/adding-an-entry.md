@@ -20,7 +20,7 @@
 4. **Test.** Add synthetic ground-truth tests for any new math in `tests/`, then run:
    `uv run python -m atlas.run --entries <module> --quick`, then a full run.
 5. **Content.** Create `site/src/content/entries/<slug>.md` with frontmatter (see `EntryMeta` in
-   `site/src/lib/types.ts`) and the sections *In plain words*, *How it works (technical)*, *What we found*,
+   `site/src/lib/types.ts`) and the sections *In plain words*, *How it works (technical)* (with its *What we measured* list) and
    *Limitations*. Every number comes from `{{templates}}`; every claim from the literature gets a citation.
 6. **Visualization.** Add `site/src/viz/entries/<Name>.tsx` and register its key in `site/src/viz/registry.ts`. Optionally
    add a schematic thumbnail in `site/src/viz/thumbs.tsx` and `locations` for the Model Explorer.

@@ -17,8 +17,8 @@ Does a small transformer trained on the Mess3 hidden Markov process linearly rep
 <!-- table:replication -->
 | Claim | Published | Ours | Criterion | Verdict |
 |---|---|---|---|---|
-| Belief states are linearly decodable from the final residual stream | Mess3: linear regression recovers the belief fractal (Fig. 5C; MSE ≈ 4e-4 before the final LayerNorm, Fig. S1) | held-out R² 0.975 (MSE 3.99e-03) after 30000 steps vs 0.932 at initialization | R² ≥ 0.9 and ≥ 0.3 above the random-init control | ❌ fail · ⚠ criterion unattainable: with the untrained control at R² 0.932, a pass needed R² ≥ 1.23 and a partial ≥ 1.13, above the maximum of 1 (second audit). The current token alone determines most of the belief, so the untrained network already decodes it well; the fail shows the test was insensitive, not that beliefs are absent |
-| The model approaches the optimal predictor | validation loss near the theoretical optimum (Fig. S2) | final loss 0.8034 nats vs optimal 0.8032 and uniform 1.0986 | excess loss < 10% of the uniform-to-optimal gap | ✅ pass |
+| Belief states are linearly decodable from the final residual stream | Mess3: linear regression recovers the belief fractal (Fig. 5C; MSE ≈ 4e-4 before the final LayerNorm, Fig. S1) | held-out R² 0.975 (MSE 3.99e-03) after 30000 steps vs 0.932 at initialization | R² ≥ 0.9 and ≥ 0.3 above the random-init control (≥ 0.2 above = partial) | ❌ fail · ⚠ criterion unattainable: with the untrained control at R² 0.932, a pass needed R² ≥ 1.23 and a partial ≥ 1.13, above the maximum of 1 (second audit). The current token alone determines most of the belief, so the untrained network already decodes it well; the fail shows the test was insensitive, not that beliefs are absent |
+| The model approaches the optimal predictor | validation loss, normalized to the optimum, falls as the regression MSE falls (Fig. S2); the paper states no final excess loss | final loss 0.8034 nats vs optimal 0.8032 and uniform 1.0986 | excess loss < 10% of the uniform-to-optimal gap | ✅ pass |
 <!-- /table:replication -->
 
 ## Interpretation

@@ -26,6 +26,10 @@ AUDIT_BASE = "cd88a13"
 AUDIT_END = AUDIT2_BASE = "3614d7d"
 # The commit holding the second audit's final results; its generated tables are read there from now on.
 AUDIT2_END = "bba4743"
+# Merge commit of the repository just before the third independent audit started (PR #10, 2026-12-05).
+AUDIT3_BASE = "1964b43"
+# The commit holding the third audit's final results (CPU rerun and label patches); its tables are read there from now on.
+AUDIT3_END = "77baf73"
 # Claims renamed by the first audit: new text -> text at AUDIT_BASE.
 RENAMED = {
     "Swapping J-space coefficients (NNLS variant; not the paper's gradient-pursuit decomposition) swaps the concept":
@@ -35,6 +39,8 @@ RENAMED = {
 RENAMED_2: dict[str, str] = {
     "Induction requires a previous-token head (composition type not isolated)": "Induction requires a previous-token head (K-composition)",
 }
+# Claims renamed by the third audit: new text -> text at AUDIT3_BASE.
+RENAMED_3: dict[str, str] = {}
 
 
 def _old_rows(path: str, rev: str) -> list[dict]:
@@ -88,6 +94,39 @@ def table(rev: str = AUDIT_BASE, end: str | None = None, renamed: dict | None = 
         v_old, v_new = _verdict(prev), _verdict(row)
         verdict = f"**{v_old} → {v_new}**" if v_old != v_new else f"{v_new} (unchanged)"
         lines.append(f"| {slug} | {cell(claim)} | {cell(prev.get('ours', ''))} | {cell(row.get('ours', ''))} | {verdict} |")
+    return "\n".join(lines)
+
+
+# Row fields that carry wording rather than measurements; ``label_table`` lists their edits (third audit).
+LABEL_FIELDS = ("published", "criterion", "note")
+
+
+def label_changes(rev: str, end: str | None = None, renamed: dict | None = None) -> list[tuple[str, str, str, str, str]]:
+    """(slug, claim, field, old text, new text) for every ``LABEL_FIELDS`` edit between ``rev`` and ``end`` in rows that
+    existed at ``rev``: the stored label patches an audit made without rerunning, plus wording changed by reruns."""
+    renamed = {} if renamed is None else renamed
+    out = []
+    for f in sorted(RESULTS.glob("*/replication.json")):
+        old = {r["claim"]: r for r in _old_rows(f.relative_to(ROOT).as_posix(), rev)}
+        for row in rows_at(f, end):
+            prev = old.get(renamed.get(row["claim"], row["claim"]))
+            for field in LABEL_FIELDS if prev else ():
+                if prev.get(field, "") != row.get(field, ""):
+                    out.append((f.parent.name, row["claim"], field, prev.get(field, ""), row.get(field, "")))
+    return out
+
+
+def label_table(rev: str, end: str | None = None, renamed: dict | None = None) -> str:
+    """Markdown table of ``label_changes``; an empty cell means the field did not exist."""
+    try:
+        rows = label_changes(rev, end, renamed)
+    except (OSError, subprocess.SubprocessError):
+        return f"(git is not available, so the comparison with `{rev}` could not be generated.)"
+    def cell(t: object) -> str:  # keep Markdown table cells intact
+        return str(t).replace("|", "\\|").replace("\n", " ")
+
+    lines = [f"| Entry | Row | Field | Before (`{rev}`) | After |", "|---|---|---|---|---|"]
+    lines += [f"| {s} | {cell(c)} | {fl} | {cell(o)} | {cell(n)} |" for s, c, fl, o, n in rows]
     return "\n".join(lines)
 
 

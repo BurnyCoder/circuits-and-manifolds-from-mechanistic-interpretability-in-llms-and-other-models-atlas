@@ -5,8 +5,9 @@ The Geometry of a Counting Task" (https://transformer-circuits.pub/2025/linebrea
 Claude 3.5 Haiku the number of characters since the last newline is encoded early (probe R² 0.985 after layer 1) on a
 curved, "rippled" low-dimensional manifold (top 6 PCs of per-count means hold 95% of variance), whose cosine-similarity
 matrix "rings" (diagonal band + echoes). Open replication: Sinii & Balagansky 2026 (T-Tech, "Chasing the Counting
-Manifold in Open LLMs", Apache-2.0) found linear decodability (Qwen3-8B R² 0.852 at L5) and a helix with period ~155
-characters, but not the very-early-layer peak.
+Manifold in Open LLMs", CC BY 4.0; code corl-team/counting_manifolds, Apache-2.0) found linear decodability (Qwen3-8B
+R² 0.852 at L5) and a helix with period ≈ 155 (the source writes "tokens" while its index counts characters), but not
+the very-early-layer peak.
 We wrap WikiText-103 paragraphs at widths 40–150 characters and, for every token, record the characters since the
 last newline. Per layer: ridge-probe R² (held-out documents) vs a shuffled-label control, PCA of per-count mean
 activations (variance in 6 PCs, 3-D curve), the cosine "ringing" matrix, and the model's newline behaviour (AUC of

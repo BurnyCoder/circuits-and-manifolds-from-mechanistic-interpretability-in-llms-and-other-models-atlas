@@ -40,8 +40,9 @@ replications:
 ## In plain words
 
 Evo 2 is a language model trained on DNA. Goodfire fed it chunks of genomes from more than 2,400 bacterial species and
-asked whether its internal representations know how species are related. They do, but not with straight-line distances.
-Species sit on a curved surface, and the distance measured *along* that surface tracks the evolutionary tree, much like
+asked whether its internal representations know how species are related. They do. Straight-line (cosine) distance is
+only monotonically related to evolutionary distance; distance along the manifold is roughly linear in it. Species sit
+on a curved surface, and the distance measured *along* that surface tracks the evolutionary tree, much like
 the distance between two cities measured along the Earth's surface rather than through it.
 
 ## How it works (technical)

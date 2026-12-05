@@ -29,7 +29,7 @@ export default function About() {
         Recomputed entries are produced by <code>uv run python -m atlas.run</code>, which writes one JSON file per entry.
         Key numbers in the entry pages are filled in from those files through templates. Some explanatory prose still
         quotes values by hand, and the independent audit (reports/reviews/independent-audit-2026-11-28.md) checked those
-        against the result files, and a second independent audit (reports/reviews/independent-audit-2-2026-11-29.md) re-checked them. Every recomputed or open-replication entry shows the published value next to ours with a pass criterion. Most criteria
+        against the result files, and a second independent audit (reports/reviews/independent-audit-2-2026-11-29.md) re-checked them, and a third (reports/reviews/independent-audit-3-2026-12-05.md) checked them against the sources. Every entry recomputed by the pipeline or shown as an open replication lists the published value next to ours with a pass criterion (the in-browser toy-superposition demo has no verdict rows). Most criteria
         were written before the run; rows whose analysis was chosen after results were seen are marked post-hoc and not
         counted.
       </p>

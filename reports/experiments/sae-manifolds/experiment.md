@@ -18,9 +18,9 @@ When does a TopK SAE capture a concept manifold with a compact group of atoms, a
 | Claim | Published | Ours | Criterion | Verdict |
 |---|---|---|---|---|
 | Subspace capture has a sparsity sweet spot | restricted R² (k_i atoms reconstruct each manifold from superposed codes) peaks near k = 4 (Bhalla et al. 2026, Fig. 4A) | mean restricted R² peaks at k = 6 (0.53; 0.42 at k = 3, 0.48 at k = 25); regime label 'capture' for up to 100% of 48 manifolds | restricted-R² peak at k ∈ {3, 4, 6} (amendment 2026-11-27: the paper's capture score; was 'capture fraction') | ✅ pass (post-hoc: metric switched to restricted R² after a full run whose log showed its peak) · confirmatory re-test: ✅ pass |
-| Sparsity moves the SAE from shattering (small k) to dilution (large k) | low k: shattered across atoms; intermediate k: capture; high k: redundant atoms lose specificity (dilution) (Fig. 4B) | shattering 0% at k = 3 → 0% at k = 25; dilution 0% → 100% | dilution at the largest k ≥ 30 points above the smallest k and shattering higher at the smallest k (amendment: the pre-stated claim had the direction reversed relative to the paper) | ❌ fail (post-hoc: claim restated (direction corrected) after a full run) · confirmatory re-test: ❌ fail |
+| Sparsity moves the SAE from shattering (small k) to dilution (large k) | low k: shattered across atoms; intermediate k: capture; high k: redundant atoms lose specificity (dilution) (Fig. 4B) | shattering 0% at k = 3 → 0% at k = 25; dilution 0% → 100% | dilution at the largest k ≥ 30 points above the smallest k and shattering higher at the smallest k (amendment: the pre-stated claim had the direction reversed relative to the paper) | ❌ fail (post-hoc: claim restated (direction corrected) after a full run) · confirmatory re-test: ❌ fail · ⚠ the regime rule calls a manifold shattered only if more than k_i + 2 atoms each fire on ≥ 10% of its rows, so fine tiling by many atoms that each cover less reads as capture; shattering is 0% at every k |
 | Confirmatory: subspace capture has an interior sparsity optimum (fresh seeds) | restricted R² peaks near k = 4 (Bhalla et al. 2026, Fig. 4A) | k* = 6 on 3 selection seeds; on 3 held-out seeds R²(k*) − max(R²(3), R²(25)) = 0.075 [0.034, 0.121] (95% CI, seeds × instances); held-out R² by k: k=3: 0.42, k=4: 0.50, k=6: 0.54, k=8: 0.51, k=10: 0.51, k=14: 0.50, k=20: 0.48, k=25: 0.47. Originally pre-stated metric: capture fraction peaks at k = 3 (max 100%) | k* ∈ {4, 6} and CI of Δ > 0; partial if k* ∈ {8, …, 20} and CI > 0 (pre-stated 2026-11-28) | ✅ pass |
-| Confirmatory: low k shatters, high k dilutes (fresh seeds) | low k: shattering; high k: dilution (Fig. 4B) | held-out seeds: dilution rises by 99 points [94, 100] from k = 3 to 25; shattering drops by 0 points | dilution rise ≥ 30 points with CI > 0 and shattering drop > 0; partial if both > 0 (pre-stated 2026-11-28) | ❌ fail |
+| Confirmatory: low k shatters, high k dilutes (fresh seeds) | low k: shattering; high k: dilution (Fig. 4B) | held-out seeds: dilution rises by 99 points [94, 100] from k = 3 to 25; shattering drops by 0 points | dilution rise ≥ 30 points with CI > 0 and shattering drop > 0; partial if both > 0 (pre-stated 2026-11-28) | ❌ fail · ⚠ the fail comes from a zero shattering drop, and the regime rule cannot register fine shattering (more than k_i + 2 atoms each firing on ≥ 10% of the rows are needed); shattering is 0% at every k, so this is not evidence against the paper's low-k regime |
 <!-- /table:replication -->
 
 ## Interpretation
@@ -49,8 +49,12 @@ same 48 instances and steps.
 
 ## Limitations
 
-- The regime label (support × spread thresholds) is ours; the paper classifies regimes by Ising-coupling cohesion.
-- Training budget below the paper's (3,000 vs ≈ 19.5k steps; no dead-neuron reanimation; k = 16 omitted from the
+- The regime label (support × spread thresholds) is ours; the paper classifies regimes by Ising-coupling cohesion
+  (App. G, Definition 6). Our rule counts a manifold as shattered only if more than k_i + 2 atoms each fire on ≥ 10% of
+  its rows, so fine tiling by many atoms that each cover less reads as capture, and the locality rule cannot detect
+  negative-cohesion or cross-manifold shattering (third audit; note on the confirmatory row).
+- Training budget below the paper's (3,000 vs ≈ 19.5k steps; squared-error loss vs the paper's ℓ1 reconstruction error
+  plus a dead-neuron reanimation term; k = 16 omitted from the
   paper's grid k ∈ {3, 4, 6, 8, 10, 14, 16, 20, 25}; 24k vs 1 M evaluation samples).
 - Restricted-R² atom selection removes each chosen atom's projection one at a time from uncentred data (the paper's
   App. E wording). Goodfire's released code ([goodfire-ai/sae-manifold](https://github.com/goodfire-ai/sae-manifold),

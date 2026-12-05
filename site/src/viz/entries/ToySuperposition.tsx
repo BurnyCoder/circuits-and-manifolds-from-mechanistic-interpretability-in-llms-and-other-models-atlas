@@ -132,6 +132,13 @@ export default function ToySuperposition(_: VizProps) {
           re-initialize
         </button>
       </div>
+      {/* Official settings: https://github.com/anthropics/toy-models-of-superposition (toy_models.ipynb, optimize() and the intro config). */}
+      <p className="viz-note">
+        These defaults differ from the official notebook: here importance decay 0.8, 1 − S = 0.1, Adam at lr 0.01, 4,000 steps
+        × batch 256; there importance 0.9<sup>i</sup>, 1 − S swept from 1 to 0.05, AdamW at lr 10<sup>−3</sup>, 10,000 steps × batch
+        1,024. At these defaults the geometry sits near a transition, so different runs (try “re-initialize”) can give
+        antipodal pairs or a pentagon; importance decay 0.9 gives a pentagon more reliably.
+      </p>
       <div className="two-col">
         <svg viewBox={`0 0 ${S} ${S}`} style={{ width: '100%', maxWidth: 360 }} role="img" aria-label="feature directions">
           <defs>
