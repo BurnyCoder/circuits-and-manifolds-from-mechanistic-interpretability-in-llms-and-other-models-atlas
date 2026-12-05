@@ -1,5 +1,7 @@
 # Atlas of Circuits & Manifolds
 
+Interactive colourful atlas of various popular circuits and manifolds from various mechanistic interpretability papers that I find interesting! 
+
 **An interactive, cited field guide to the mechanisms found inside neural networks.** It covers attention-head
 circuits, curved representation manifolds, interpretable neurons, sparse-autoencoder (SAE) features, steering vectors,
 attribution graphs and lenses. Wherever we can run the model (open, and small enough for an 8 GB GPU), the data is
