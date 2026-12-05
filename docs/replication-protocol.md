@@ -87,7 +87,15 @@ How every 🟢 *recomputed* entry turns a published claim into a verdict.
   - the calendar cyclic-order score: 1.0 for any monotone angular order, open arcs included, so it cannot tell a circle
     from an ordered arc (second audit; see the circularity audit row);
   - the Othello random-direction control: leaves the mean error unchanged, so it is nearly uninformative;
-  - copy-suppression row 3: L10H7's direct effect is negative on most control tokens too.
+  - copy-suppression row 3: L10H7's direct effect is negative on most control tokens too;
+  - copy-suppression confirmatory row: the control token is filtered by token id, so in 4 of the 9 failing prompts it
+    is the prompt's own word in another form (third audit; see the word-level audit row);
+  - sae-manifolds rows 2 and 4: the regime rule cannot register shattering by many atoms that each cover < 10% of rows
+    (third audit);
+  - number-helix row 2: the shuffled control overfits (CV R² −0.107), so its partial bar holds for almost any fit;
+  - calendar causal row: the random-plane control never produces the target, so the partial bar reduces to
+    "> 20% at some layer";
+  - grokking-runs H2: a ratio over excluded losses below 1.5e-4 in 7 of 11 seeds (ill-conditioned).
 
   The refusal distinct-3 check was at ceiling (1.00 vs 1.00). It can fail on repetition loops, but it cannot detect
   non-repetitive incoherence. These cases carry notes in the verdict tables. A fail there is not evidence against the
