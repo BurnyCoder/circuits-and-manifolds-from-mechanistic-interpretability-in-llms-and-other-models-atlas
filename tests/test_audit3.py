@@ -54,7 +54,7 @@ def test_ov_qk_stats_chunking_changes_nothing_and_top10_bounds_argmax():
     from atlas.entries.copy_suppression import effective_embedding, ov_qk_stats
 
     torch.manual_seed(0)
-    cfg = HookedTransformerConfig(n_layers=1, d_model=16, n_heads=2, d_head=8, d_mlp=32, d_vocab=60, n_ctx=8, act_fn="relu")
+    cfg = HookedTransformerConfig(n_layers=1, d_model=16, n_heads=2, d_head=8, d_mlp=32, d_vocab=60, n_ctx=8, act_fn="relu", device="cpu")  # CPU only: the audit uses no GPU
     model = HookedTransformer(cfg)
     src = torch.arange(5, 45)
     emb = effective_embedding(model, src)

@@ -9,9 +9,9 @@
  },
  {
   "claim": "L10H7's QK circuit attends to tokens that are being predicted",
-  "published": "95.72% of rows have the diagonal as maximum",
-  "ours": "85.6% diagonal-max over 5000 tokens",
-  "criterion": "> 50% diagonal-max",
+  "published": "diagonal is the row maximum for 71.24% of tokens and among the row's top 10 for 95.72% (all tokens; authors' notebook; \u00a73.2 calls the 95.72% 'the largest in their respective rows')",
+  "ours": "85.6% diagonal-max over 5000 tokens; 96.2% among the row's top 10 (reported)",
+  "criterion": "> 50% diagonal-max (20\u201350% = partial)",
   "verdict": "pass"
  },
  {
@@ -28,14 +28,23 @@
   "published": "copy suppression lowers the logit of tokens that appear earlier in the context (McDougall et al.)",
   "ours": "direct effect lower on the copied token than on a control token (most probable next token not in the prompt) on 62% [43, 79] of 24 prompts; negative on 100% [86, 100] (Wilson 95% CIs); the direct effect on the control token is negative too on 21/24 (reported)",
   "criterion": "both \u2265 75% of the 24 prompts; partial if one holds (pre-stated 2026-11-28)",
-  "verdict": "partial"
+  "verdict": "partial",
+  "note": "the control is filtered by token id, so in 4 of the 9 failing prompts it is a prompt word in another form (' Alice' for 'Alice', ' King' for 'king', plurals ' doors' and ' passwords'); see the word-level audit row (third audit)"
  },
  {
   "claim": "Audit: the paper's OV statistic over the full vocabulary",
-  "published": "84.70% diagonal among 10 most negative, 98.86% in bottom 5% (OV, \u00a73.1); 95.72% QK diagonal-max (\u00a73.2)",
-  "ours": "effective embedding W_E + layer-0 self-attention + MLP0 (no position; a variant some of the paper's scripts use), all 50257 tokens: OV 84.04% top-10, 98.80% bottom 5%; QK diagonal-max 80.26%. With the paper's App. I definition (W_E + MLP0, attention ablated; reported): OV 92.59% top-10, 99.46% bottom 5%; QK 85.09%",
+  "published": "84.70% diagonal among 10 most negative, 98.86% in bottom 5% (OV, \u00a73.1); QK diagonal the row maximum for 71.24%, among the top 10 for 95.72% (\u00a73.2 text: 'the largest'; authors' notebook)",
+  "ours": "effective embedding W_E + layer-0 self-attention + MLP0 (no position; the variant of the authors' notebook that produced \u00a73.1\u20133.2), all 50257 tokens: OV 84.04% top-10, 98.80% bottom 5%; QK diagonal-max 80.26%, top-10 97.40%. With the App. I text's definition (W_E + MLP0, attention ablated; reported): OV 92.59% top-10, 99.46% bottom 5%; QK diagonal-max 85.09%, top-10 98.66%",
   "criterion": "> 50% top-10 (pre-stated 2026-11-29, audit re-analysis)",
   "verdict": "pass",
   "post_hoc": "audit re-analysis (2026-11-29): paper-faithful variant written after the original results were seen"
+ },
+ {
+  "claim": "Audit: L10H7 suppresses the copied token below a word-level control token",
+  "published": "copy suppression lowers the logit of tokens that appear earlier in the context (McDougall et al.)",
+  "ours": "direct effect lower on the copied token than on the word-level control (most probable next token whose word form, ignoring case, leading space and a plural 's', is not in the prompt) on 79% [60, 91] of 24 prompts (token-id control: 15/24; the control changes on 5 prompts); negative on 100% [86, 100] (Wilson 95% CIs)",
+  "criterion": "both \u2265 75% of the 24 prompts; partial if one holds (as the confirmatory row; pre-stated 2026-12-05, third audit)",
+  "verdict": "pass",
+  "post_hoc": "audit re-analysis (2026-12-05, third audit): word-level control written after the confirmatory row's controls were seen"
  }
 ]
