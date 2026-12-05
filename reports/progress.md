@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-11-29 (CET, the +0100 of the commit timestamps), after the second independent audit. Plan: [plan.md](plan.md) · pre-stated criteria and dated amendments:
+Updated 2026-12-05 (CET), after the third independent audit. Plan: [plan.md](plan.md) · pre-stated criteria and dated amendments:
 [planned-runs.md](planned-runs.md) · results: [experiments/experiments.md](experiments/experiments.md) · live site:
 https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretability-in-llms-and-other-models-atlas/
 
@@ -21,6 +21,7 @@ https://burnycoder.github.io/circuits-and-manifolds-from-mechanistic-interpretab
 | Review follow-ups (CIs everywhere, larger n, new pre-stated tests for post-hoc rows) | ✅ 2026-11-28: 18 confirmatory tests and 9 control fixes pre-registered (`3090314`), implemented (`b4059db`), smoke-tested and run in full (21 entries, clean `src/`); CIs in all entries except those listed in M8; status per item in [reviews/response-to-review.md](reviews/response-to-review.md) |
 | Independent audit (2026-11-28/29) | ✅ every entry, redraw, review and page re-checked against the papers and `results/`; 2 code bugs fixed (manifold-steering E_BC, J-lens layer indexing), 9 paper-faithful audit rows and 6 bug-fix amendments pre-registered (`8590e27`) and run; ~50 prose and ~30 citation corrections; tally corrections; [reviews/independent-audit-2026-11-28.md](reviews/independent-audit-2026-11-28.md) |
 | Second independent audit (2026-11-29) | ✅ every verdict row re-derived from code and results (all follow; tally reproduced); eight source-level audits without using earlier reviews; verdict logic made to match the pre-stated text, Othello error metric and SAE-features background fixed, ActAdd control fixed, reported additions and a circularity audit row pre-registered (`b866544`, `5bb7448`) and run on 16 entries; label patches for 5 entries; ~70 text and citation corrections; [reviews/independent-audit-2-2026-11-29.md](reviews/independent-audit-2-2026-11-29.md) |
+| Third independent audit (2026-12-05, no GPU) | ✅ every verdict row re-derived and every claim source-checked with fresh agents; copy-suppression word-level control re-analysis pre-registered and rerun on the CPU (19/24, post-hoc); the QK comparator corrected (top-10 95.72% vs diagonal-max 71.24%); notes on four insensitive rules; 35 criterion and 13 published label patches; README, glossary, evidence labels, model specs, redraws and both literature reviews corrected; counted tally unchanged ([reviews/independent-audit-3-2026-12-05.md](reviews/independent-audit-3-2026-12-05.md)) |
 | Stretch entries | ⏳ |
 
 Roughly 90% of the plan is done. Remaining: a few review items (CIs for belief-fractal and colour-bicone, attribution

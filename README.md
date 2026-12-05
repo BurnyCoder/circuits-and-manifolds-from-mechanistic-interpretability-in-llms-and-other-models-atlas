@@ -32,7 +32,9 @@ ran (audits found exceptions; those rows are flagged post-hoc and not counted).
   the confirmatory re-test of the same claim and ⚠ notes where a verdict does not mean what it seems to. A second
   independent audit
   ([`reports/reviews/independent-audit-2-2026-11-29.md`](reports/reviews/independent-audit-2-2026-11-29.md)) redid
-  every check without using the earlier reviews as evidence (see "Second independent audit" below).
+  every check without using the earlier reviews as evidence (see "Second independent audit" below), and a third
+  ([`reports/reviews/independent-audit-3-2026-12-05.md`](reports/reviews/independent-audit-3-2026-12-05.md)) did so
+  again, without a GPU, with a source check of every claim.
   Findings we could not recompute are 🟠 interactive redraws/simulations built from the published numbers, shown next to
   open-model replications by others. These are closed Claude models, plus open models too large for an 8 GB GPU (Evo 2,
   whose 7B version matches the analysed layer count; the 7–8B persona-vector models). Everything is cited and deep-linked. Each entry has at most one
@@ -164,6 +166,19 @@ is qualitative and links each point to an entry report. A review and two audits 
   - non-specific or uninformative controls (copy suppression, Othello);
   - clustered CIs (IOI, greater-than);
   - about 70 factual corrections about the sources.
+- A third independent audit
+  ([`reports/reviews/independent-audit-3-2026-12-05.md`](reports/reviews/independent-audit-3-2026-12-05.md), no GPU)
+  again redid every check from scratch. No counted verdict changed. It found:
+  - a flawed control in the copy-suppression confirmatory row: the control token is filtered by token id, so in 4 of
+    the 9 failing prompts it is the prompt's own word in another form (" Alice" for "Alice", plurals). A pre-registered
+    word-level re-analysis gives 19 of 24 (pass as a point estimate, Wilson CI 60–91%; post-hoc, not counted);
+  - that two audits compared our copy-suppression QK diagonal-max with a published top-10 rate (the authors' notebook
+    prints 71.24% for the diagonal-max and 95.72% for the top 10);
+  - four pre-stated rules that cannot register the effect they test (sae-manifolds regime rule, number-helix shuffled
+    control, calendar random-plane control, grokking-runs H2 ratio), now noted on their rows;
+  - stored labels that misstated a criterion's partial clause (35) or a source (13), double rounding on the site,
+    overstated novelty claims, wrong glossary citations and model specs, inconsistent evidence labels, and about 150
+    problems in the literature and state-of-the-art reviews.
 
   The affected entries were rerun from a clean, pushed tree.
 
@@ -469,6 +484,14 @@ results to `results/`, site data to `site/public/data/`.
 - [x] Second independent audit (2026-11-29): code-vs-criterion check of every verdict row, eight source-level audits,
       verdict-logic fixes, metric and control fixes, reported additions, a circularity audit row, about 70 text and
       citation corrections ([`reports/reviews/independent-audit-2-2026-11-29.md`](reports/reviews/independent-audit-2-2026-11-29.md)).
+- [x] Third independent audit (2026-12-05, no GPU): source check of every claim, a word-level copy-suppression control
+      (CPU rerun), notes on four insensitive rules, label patches, citation and text corrections
+      ([`reports/reviews/independent-audit-3-2026-12-05.md`](reports/reviews/independent-audit-3-2026-12-05.md)).
+- [ ] Open from the third audit:
+  - redesign the phylogeny redraw toy, which does not show the published effect;
+  - a larger, independently written prompt set for the word-level copy-suppression control (its CI spans the bar);
+  - the block-sparse TopK baseline matched to Fel et al.'s b_i-atom evaluation (needs training);
+  - isolate the remaining copy-suppression QK gap (ours 80.3% vs 71.24% diagonal-max).
 - [ ] Open from the second audit:
   - a discriminating copy-suppression control in the pre-stated row (the direct effect is negative on most control
     tokens);

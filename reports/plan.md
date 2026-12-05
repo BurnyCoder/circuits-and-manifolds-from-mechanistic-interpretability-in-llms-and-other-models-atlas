@@ -192,8 +192,9 @@ HF: models we train (modular addition ×3 seeds, Mess3 belief model, mountain-ca
 9. Section-C stretch entries as time allows; final README/docs/progress; final check against CLAUDE.md.
 10. Done after the plan was approved: an adversarial methods review with pre-registered confirmatory tests (2026-11-28),
     an independent audit (2026-11-28/29) and a second independent audit (2026-11-29; it re-derived every verdict from
-    code and results, audited every entry against its source, and pre-registered its fixes before rerunning). Reports in
-    `reports/reviews/`.
+    code and results, audited every entry against its source, and pre-registered its fixes before rerunning), and a
+    third independent audit (2026-12-05, no GPU; source check of every claim, a pre-registered word-level
+    copy-suppression control rerun on the CPU, notes on four insensitive rules). Reports in `reports/reviews/`.
 
 ## Verification
 - `uv run pytest` and `npm --prefix site run test` pass; `npm --prefix site run build` has no TS errors.
